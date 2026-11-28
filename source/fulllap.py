@@ -2,7 +2,7 @@
 Pieces are projected onto a smoothed full-lap centerline; overlaps are tapered together, gaps are eased across.
 Run after smooth_lines.py.  Usage: python3 -I source/fulllap.py"""
 import json,math
-ST=2.0; CLAMP=9.0
+ST=2.0; CLAMP=13.0
 D=json.load(open('data.json')); t=[x for x in D['tracks'] if x['track']=='COTA'][0]; C=t['corners']; G=C['geo']
 order=['T1','T2','T3','T4','T5','T6','6A','6B','T12','T13','T14','T15','T16-T18','T19','T20']
 F=[list(map(float,p)) for p in C['full']]

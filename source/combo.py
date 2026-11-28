@@ -10,12 +10,13 @@ F0={'S2':('S2','S2'),'S3-4':('S3','S4'),'S5':('S5','S5'),'S6-7':('S6','S7')}
 R={r['t']:r for r in C['rows']}
 def tier(pct): return 'locked in' if pct<=1.5 else 'small gain' if pct<=3 else 'getting there' if pct<=5 else 'needs work'
 def segs(P,flags,sty):
-    out=[];cur=[P[0]];cd=flags[0]=='1'
+    def kind(c): return 'grey_dotted' if c=='1' else ('green_off' if c=='2' else sty)
+    out=[];cur=[P[0]];ck=kind(flags[0])
     for k in range(1,len(P)):
-        d=flags[k]=='1'
-        if d==cd:cur.append(P[k])
-        else:cur.append(P[k]);out.append(['grey_dotted' if cd else sty,cur]);cur=[P[k]];cd=d
-    out.append(['grey_dotted' if cd else sty,cur]);return out
+        kk=kind(flags[k])
+        if kk==ck:cur.append(P[k])
+        else:cur.append(P[k]);out.append([ck,cur]);cur=[P[k]];ck=kk
+    out.append([ck,cur]);return out
 cg={};cr=[]
 for name,gk,members,label in GROUPS:
     a,b=F0[gk];f0=SEC[a]['f0'];f1=SEC[b]['f1'];i0=int(round(f0*n));i1=min(n,int(round(f1*n)))

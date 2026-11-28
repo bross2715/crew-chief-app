@@ -4,7 +4,7 @@ Reads raw lines from source/raw_lines.json; writes tg/you/pro + smoothed cl back
 Each output line: s=[[style,[[x,y]...]]...] at 2 m spacing, a0=0, st=2, covered parts solid, extended parts grey_dotted.
 Usage: python3 -I source/smooth_lines.py"""
 import json,math
-ST=2.0; CLAMP=9.0; SIG=6.0
+ST=2.0; CLAMP=13.0; SIG=6.0
 D=json.load(open('data.json')); t=[x for x in D['tracks'] if x['track']=='COTA'][0]; G=t['corners']['geo']
 R=json.load(open('source/raw_lines.json'))
 STY={'tg':'green_solid','you':'orange_dashed','pro':'white_solid'}
@@ -56,6 +56,8 @@ def gsm(v,sig):
 def read(sgs,cl,cum,n):
     """own offsets on the full 2 m grid (None where no read)"""
     pts=[q for st,P in sgs for q in P]
+    pts=[q for q in pts if min(math.hypot(q[0]-c[0],q[1]-c[1]) for c in cl)<22.0]
+    if len(pts)<2: return None
     pr=[project(q,cl,cum) for q in pts]
     if pr[-1][0]-pr[0][0]<0: pr=pr[::-1]
     A=[];O=[];m=-1e9
