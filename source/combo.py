@@ -9,11 +9,14 @@ GROUPS=[('T2-T6','S2',['T2','T3','T4','T5','T6'],'Esses T2 to T6'),('6A-T12','S3
 F0={'S2':('S2','S2'),'S3-4':('S3','S4'),'S5':('S5','S5'),'S6-7':('S6','S7')}
 R={r['t']:r for r in C['rows']}
 def tier(pct): return 'locked in' if pct<=1.5 else 'small gain' if pct<=3 else 'getting there' if pct<=5 else 'needs work'
-def segs(P,flags,sty):
-    def kind(c): return 'grey_dotted' if c=='1' else ('green_off' if c=='2' else sty)
-    out=[];cur=[P[0]];ck=kind(flags[0])
+def segs(P,flags,sty,ped=None):
+    def kind(k):
+        c=flags[k]
+        if ped: return 'p_'+ped[k]+('_off' if c=='2' else '')
+        return 'grey_dotted' if c=='1' else sty
+    out=[];cur=[P[0]];ck=kind(0)
     for k in range(1,len(P)):
-        kk=kind(flags[k])
+        kk=kind(k)
         if kk==ck:cur.append(P[k])
         else:cur.append(P[k]);out.append([ck,cur]);cur=[P[k]];ck=kk
     out.append([ck,cur]);return out
@@ -36,7 +39,7 @@ for name,gk,members,label in GROUPS:
          "The single turn gaps add to only %.2f s, so they read low: they come from one lap each. Trust this section number."%(gap,pct,per,ssum))
     mk=[m for q in members for m in (C['geo'].get(q,{}).get('mk') or [])]
     cg[name]={'combo':True,'mk':mk,'label':label,'dir':'','st':stt,'cl':cl,'eh':eh,'tgmph':None,'tw':tw,'yw':yw,'fix':tip,
-        'tg':{'s':segs(sl(fl['tg']),ftg,'green_solid'),'a0':0.0,'st':st},'you':{'s':segs(sl(fl['you']),fyo,'orange_dashed'),'a0':0.0,'st':st}}
+        'tg':{'s':segs(sl(fl['tg']),ftg,'green_solid',sl(fl['ptg'])),'a0':0.0,'st':st},'you':{'s':segs(sl(fl['you']),fyo,'orange_dashed'),'a0':0.0,'st':st}}
     cr.append({'t':name,'dir':'','raw':None,'sc':round(gap,2),'st':stt,'you':ymin,'pro':pmin,'tip':tip,'combo':True,'label':label})
 C['cg']=cg;C['cr']=cr
 json.dump(D,open('data.json','w'),separators=(',',':'),ensure_ascii=False)
