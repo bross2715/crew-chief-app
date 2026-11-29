@@ -499,7 +499,7 @@ h+=hotCard(L);
 h+='<details><summary>All laps</summary><div class="card"><div style="max-height:420px;overflow:auto">'+lapList(L,[],t.pb,t.track,t)+'</div></div></details><details><summary>Notes and open questions</summary><div class="card"><div style="max-height:420px;overflow:auto">'+feed(t)+'</div></div></details>';
 return h}
 
-var runSel="B";
+var runSel="I";
 var runPick=null;
 function duel(l2,t2,gap){return'<div class="duel"><div class="d1"><span>Pro Line</span><b>1:38.431</b></div><div class="d2"><span>'+esc(l2)+'</span><em>+'+gap.toFixed(3)+'s</em><b>'+t2+'</b></div></div>'}
 var MP=null;
@@ -853,7 +853,7 @@ document.getElementById("shr").addEventListener("click",function(){try{navigator
 function openTrack(n){snapI=1e9;render(n);window.scrollTo(0,0);try{history.replaceState(null,"","#"+encodeURIComponent(n))}catch(x){}}
 function goHome(){renderHome();window.scrollTo(0,0);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}}
 function boot(){var h="";try{h=decodeURIComponent((location.hash||"").slice(1))}catch(x){}
-var pr=h.split("/");h=pr[0];if(pr[1]&&/^(setup|track|fix|times|runs)$/.test(pr[1]))crewTab=pr[1];if(pr[2]&&/^(N24|A|B|C|D)$/.test(pr[2]))runSel=pr[2];if(pr[3])runPick=/^S\d$/.test(pr[3])?{k:'s',id:pr[3]}:{k:'t',id:pr[3]};if(h&&ALL.indexOf(h)>=0)openTrack(h);else renderHome()}
+var pr=h.split("/");h=pr[0];if(pr[1]&&/^(setup|track|fix|times|runs)$/.test(pr[1]))crewTab=pr[1];if(pr[2]&&/^(N24|[A-Z])$/.test(pr[2]))runSel=pr[2];if(pr[3])runPick=/^S\d$/.test(pr[3])?{k:'s',id:pr[3]}:{k:'t',id:pr[3]};if(h&&ALL.indexOf(h)>=0)openTrack(h);else renderHome()}
 if(D&&MAPS)boot();else{document.getElementById("main").innerHTML='<div class="mut" style="padding:48px 8px">Loading Crew Chief HQ...</div>';
 Promise.all([fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}),fetch("maps.json").then(function(r){return r.json()})]).then(function(a){D=a[0];MAPS=a[1];boot()}).catch(function(){document.getElementById("main").innerHTML='<div class="mut" style="padding:48px 8px">Could not load data. Check your connection and reopen.</div>'})}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!D_EMBED){try{navigator.serviceWorker.register('sw.js')}catch(x){}}
