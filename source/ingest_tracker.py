@@ -14,6 +14,9 @@ META = {
     'R7R': ('Run 7', 'race', True),
     'TW1': ('Run 8', 'race', True),
     'TW2': ('Run 9 and 10', 'practice', True),
+    'TW3': ('Run 11', 'practice', True),
+    'KT1': ('Run 12', 'race', True),
+    'KT2': ('Run 13', 'race', True),
 }
 K = {'S1': 'S1', 'S2': 'S2', 'S3-4': 'S3+S4', 'S5': 'S5', 'S6-7': 'S6+S7'}
 LEAGUE_SCALE = 98.8 / 94.717  # Pro Line group sum x this = 1:38.8, Brandon's target lap (Grokbot best-3 average, DE-28)
@@ -27,16 +30,22 @@ def main(path):
         if s['id'] not in META:
             raise SystemExit('Add %s to META first' % s['id'])
         tag, kind, rb = META[s['id']]
-        g = s['summary']['groups']
+        g = s['summary'].get('groups')
+        if g is None:  # newer sessions: build from the clean laps that have groups
+            import statistics as ST
+            g = {}
+            for v in K.values():
+                xs = [l['groups'][v] for l in s['laps'] if l.get('clean') and l.get('groups') and l['groups'].get(v) is not None]
+                g[v] = {'median_valid': ST.median(xs) if xs else None, 'n_valid': len(xs), 'iqr': None}
         gap, iq, nv = {}, {}, {}
         for k, v in K.items():
             m = g[v]['median_valid']
             # old-clock sessions: S1 and S6+S7 are not trusted
-            gap[k] = None if (not rb and k in ('S1', 'S6-7')) else round(m - tg[k], 2)
+            gap[k] = None if (m is None or (not rb and k in ('S1', 'S6-7'))) else round(m - tg[k], 2)
             iq[k] = g[v].get('iqr')
             nv[k] = g[v]['n_valid']
         out.append({'id': s['id'], 'tag': tag + ' · ' + kind.capitalize(), 'kind': kind,
-                    'laps': s['summary']['laps_recorded'], 'gap': gap, 'tg': tg, 'iqr': iq, 'n': nv, 'rebased': rb})
+                    'laps': s['summary'].get('laps_recorded', len(s['laps'])), 'gap': gap, 'tg': tg, 'iqr': iq, 'n': nv, 'rebased': rb})
     d = json.load(open('data.json'))
     for t in d['tracks']:
         if t['track'] == 'COTA':

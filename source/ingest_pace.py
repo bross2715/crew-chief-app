@@ -3,7 +3,7 @@ Usage: python3 -I source/ingest_pace.py /home/claude/crew-chief-hq/feedback/cota
 import json,statistics as S,sys
 T=json.load(open(sys.argv[1])); D=json.load(open('data.json'))
 t=[x for x in D['tracks'] if x['track']=='COTA'][0]; c=t['crew']
-MAP={'N24':'N24','B':'B','D':'D','E':'R27','G':'R7P','H':'R7R','I':'TW1','J':'TW2','K':'TW2'}
+MAP={'N24':'N24','B':'B','D':'D','E':'R27','G':'R7P','H':'R7R','I':'TW1','J':'TW2','K':'TW2','L':'TW3','M':'KT1','N':'KT2'}
 LAPS={'J':range(1,8),'K':range(9,18)}
 sess={s['id']:s for s in T['sessions']}
 def ps(x):
