@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crew Chief HQ</title>__PWA__
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,800&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Personal Best Sim</title>__PWA__
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,800&family=JetBrains+Mono:wght@500;700&family=Exo+2:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
 :root{--t2:#cfd5de;--c3:#121922;--bg:#070a0f;--c1:#0d1219;--c2:#131a24;--line:rgba(130,185,255,.13);--grid:rgba(95,208,255,.07);--txt:#f2f4f7;--mut:#8591a3;--green:#2fe07f;--gold:#ffd23f;--red:#ff4d5a;--brand:#e8334a;--blue:#5aa7ff;--cy:#5fd0ff;--hd:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--bd:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -315,7 +315,142 @@ body.dro #dr{transform:none}body.dro #scr{opacity:1;pointer-events:auto}
 #dr .di.on{background:var(--brand);color:#fff}#dr .di small{margin-left:auto;color:var(--mut);font-size:12px;font-weight:600}#dr .di.on small{color:#ffe3e6}
 #sb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:55;display:none;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--c1);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #sb.on{display:flex}#sb button{width:54px;height:46px;border-radius:999px;border:0;background:var(--c2);color:var(--txt);font-size:26px;font-weight:700;line-height:1}#sb .sl{min-width:128px;text-align:center;font-family:var(--hd);font-weight:800;font-size:22px;letter-spacing:.4px;line-height:1.05}#sb .sl small{display:block;font-family:var(--bd);font-weight:600;font-size:11px;color:var(--mut);letter-spacing:.3px}
-</style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><div class="tt" id="tbt">Crew Chief HQ</div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
+
+/* ===== Personal Best Sim: sidebar shell and theme ===== */
+:root{--side:#090C12;--bg:#0E1420;--c1:#151E2B;--c2:#1A2535;--c3:#202C3E;--line:#2C3746;--txt:#F4F1E8;--t2:#D9D5C9;--mut:#9CA6B5;--brand:#FFC76B;--acc:#FFC76B;--accf:#FFC76B;--onacc:#16110A;--seg:#17476E;--you:#38bdf8;--tgt:#22c55e;--grid:rgba(244,241,232,.05);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--wide:"Exo 2","Barlow",sans-serif;color-scheme:dark}
+html[data-th=light]{--side:#ECE6D6;--bg:#F5F1E7;--c1:#FFFDF8;--c2:#F7F2E7;--c3:#EDE6D6;--line:#D8CFBB;--txt:#1A2030;--t2:#363D4D;--mut:#5C6474;--brand:#8F5400;--acc:#8F5400;--accf:#E7A83A;--onacc:#1A1206;--seg:#0F5C3E;--you:#0B78B0;--tgt:#128A46;--grid:rgba(26,32,48,.06);color-scheme:light}
+html,html[data-th=light]{background:var(--bg)!important}
+body,html[data-th=light] body{background:var(--bg)!important}
+.lbl:before{background:var(--acc)}
+.send,.hero2 .go,#sheet .bt button.go{background:var(--accf)!important;color:var(--onacc)!important;border-color:var(--accf)!important}
+#sheet{border-top-color:var(--accf)}
+.cmp,html[data-th=light] .cmp{background:var(--c2);border-color:var(--line)}
+.cmc,.hdr .res b,td.n,.lap b,.hl b,.spr b,.ff .sc,.stbl td b{font-family:var(--mono)}
+#tb{background:var(--bg)}
+/* header */
+.pb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:10px}
+.pb-top .hdr{flex:1 1 320px;padding:0 2px 4px}
+.hdr h1{font:italic 800 clamp(40px,6vw,60px)/1 var(--wide);letter-spacing:0;text-transform:uppercase}
+.pb-meta{font-size:clamp(14px,1.6vw,18px);color:var(--t2);margin-top:8px}
+.pb-nx{color:var(--acc);font-weight:700}
+/* sidebar */
+#dr{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 18px) 14px 18px;width:min(86%,300px);max-width:300px}
+.pb-sbh{display:flex;align-items:flex-start;justify-content:center;gap:8px;margin-bottom:22px;position:relative}
+.pb-sbh .pb-x{position:absolute;right:-4px;top:-6px}
+#dr .pb-logo{display:flex;flex-direction:column;align-items:center;background:none!important;border:0!important;padding:0!important;cursor:pointer;color:var(--txt)!important;width:100%}
+.pb-mark{display:block;width:150px;aspect-ratio:720/170;background-color:var(--txt);-webkit-mask:url("__PBMARK__") center/contain no-repeat;mask:url("__PBMARK__") center/contain no-repeat}
+.pb-word{display:block;margin-top:10px;font:italic 800 17px/1.1 var(--wide);letter-spacing:.015em;text-transform:uppercase;white-space:nowrap}
+.pb-lbl{display:block;font:700 10.5px var(--bd);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 2px 6px}
+.pb-circ{margin-bottom:26px}
+#dr select{width:100%;appearance:none;-webkit-appearance:none;background:var(--c1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a93a3' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:11px 32px 11px 14px;font:700 15px var(--bd)}
+.pb-nav{display:flex;flex-direction:column;gap:8px}
+.pb-nvw{position:relative;margin-right:-14px}
+#dr .pb-nv{display:flex;align-items:center;gap:14px;width:calc(100% - 14px);text-align:left;border:0;background:transparent;color:var(--txt);padding:13px 18px 13px 14px;font:700 19px var(--bd);letter-spacing:0;cursor:pointer;border-radius:8px 0 0 8px}
+#dr .pb-nv svg{width:24px;height:24px;flex:none}
+#dr .pb-nv:hover{background:var(--c1)}
+#dr .pb-nv.off{opacity:.45;cursor:default}
+#dr .pb-nv.on{color:var(--onacc);background:var(--accf);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%)}
+.pb-nvw.on:after{content:"";position:absolute;left:calc(100% - 14px);right:0;top:50%;height:1px;background:var(--accf)}
+#dr .pb-nv:focus-visible,#dr select:focus-visible,#dr .pb-th button:focus-visible,#dr .pb-logo:focus-visible{outline:2px solid var(--accf);outline-offset:2px}
+.pb-note{font-size:12px;color:var(--mut);margin:10px 2px 0}
+.pb-foot{margin-top:auto;padding-top:24px}
+.pb-th{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--c1)}
+#dr .pb-th button{display:flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:var(--mut);font:700 14px var(--bd);padding:9px 0;border-radius:999px;cursor:pointer;min-height:40px}
+#dr .pb-th button svg{width:18px;height:18px}
+#dr .pb-th button.on{background:var(--accf);color:var(--onacc)}
+/* view switch and segmented control */
+.pb-views{display:flex;gap:4px;margin:8px 0 0;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--c1);width:fit-content;max-width:100%;overflow-x:auto}
+.pb-views:empty{display:none}
+#pbv button{border:0;background:transparent;color:var(--mut);font:700 14px var(--bd);padding:8px 18px;border-radius:999px;min-height:38px;cursor:pointer;white-space:nowrap}
+#pbv button.on,.seg button.on,.seg button[aria-pressed=true]{background:var(--seg)!important;color:#fff!important}
+#pbv button:focus-visible{outline:2px solid var(--accf);outline-offset:1px}
+.seg{border:1px solid var(--line);background:var(--c1);margin:10px 0 8px}
+.seg button{min-height:38px;color:var(--mut);font-size:14px}
+/* fix view */
+.pb-fix{display:grid;gap:14px;align-items:start}
+.pb-fixl,.pb-fixr{min-width:0}
+.pb-fix .card{margin-bottom:12px}
+.pbff{padding:16px 14px 12px}
+.pb-ffh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.pb-ffh h3{font:700 22px var(--bd);margin:0}
+.pb-ffh span{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.pb-ffh b{font:700 17px var(--mono);background:var(--c3);border-radius:8px;padding:4px 11px}
+.ff{display:grid;grid-template-columns:58px 52px 1fr;gap:10px;align-items:center;border-radius:8px;padding:11px 8px;margin:0;border-top:1px solid var(--line);cursor:pointer}
+.ff:first-of-type{border-top:0}
+.ff:hover{background:var(--c2)}
+.ff.on{background:var(--c3);border-top-color:transparent}
+.ff:focus-visible{outline:2px solid var(--accf);outline-offset:-2px}
+.ff .sc{font-size:34px}
+.ffn{font:800 22px/1 var(--hd);border-left:1px solid var(--line);padding-left:12px;letter-spacing:.02em}
+.ffb{min-width:0}
+.ffb em.pb-lost{display:block;font:700 12px var(--mono);font-style:normal;color:var(--txt)}
+.ffb p{margin:3px 0 0;font-size:13px;line-height:1.35;color:var(--t2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pb-how{margin:8px 4px 0}
+.pb-how summary{font-size:11px}
+.pb-how .mut{margin-top:6px;line-height:1.45}
+.pb-th2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;flex-wrap:wrap}
+.pb-tt{display:flex;align-items:center;gap:10px;min-width:0}
+.pb-ttx{min-width:0}
+.pb-ttx b{display:block;font:700 24px/1.15 var(--bd)}
+.pb-ttx small{display:block;font:600 11.5px var(--mono);color:var(--mut);margin-top:2px}
+.pb-arw{width:40px;height:40px;flex:none;border:1px solid var(--line);background:var(--c2);color:var(--txt);border-radius:8px;font-size:24px;line-height:1;cursor:pointer}
+.pb-arw:focus-visible{outline:2px solid var(--accf);outline-offset:2px}
+.pb-dp{background:var(--accf);color:var(--onacc);border-radius:10px;padding:6px 14px;text-align:right;flex:none}
+.pb-dp small{display:block;font:700 9.5px var(--bd);letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.pb-dp b{font:700 21px/1.1 var(--mono)}
+.pb-jump{margin-top:2px}
+.pb-jump .cchips{padding:2px 0 8px}
+.pb-jump .cchip{padding:5px 10px;font-size:11.5px}
+.pb-jump .bigl{display:none}
+.czc .lvt{display:grid;grid-template-columns:repeat(4,1fr);flex-wrap:nowrap;gap:8px;margin:8px 0 8px}
+.czc .lvt button{flex:initial;justify-content:flex-start;gap:9px;min-height:42px;padding:0 10px;border:1px solid var(--line);background:var(--c2);color:var(--txt);border-radius:8px;font:700 13.5px var(--bd);min-width:0;white-space:nowrap}
+.czc .lvt button:before{content:"";width:18px;height:18px;border:2px solid var(--mut);border-radius:4px;flex:none;box-sizing:border-box}
+.czc .lvt button.on:before{background:var(--accf) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.5l2.3 2.3 4.7-5' fill='none' stroke='%2316110A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:var(--accf)}
+.czc .lvt button i{order:3;margin-left:auto;width:30px;height:4px;border-radius:3px;opacity:1}
+.czc .lvt button:not(.on){color:var(--mut)}
+.czc .lvt button:not(.on) i{opacity:.35}
+.czc .cmp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;margin-top:10px}
+.czc .cmh{order:0;display:block;flex:0 1 auto;font-size:13.5px}
+.czc .cmh>b{display:none}
+.pb-rd{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pb-rd small{font:700 9.5px var(--bd);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.pb-rd b{font:700 14px var(--mono)}
+.pb-rd i{color:var(--line);font-style:normal}
+.czc .cmb{display:contents}
+.czc .cmb button{order:1;min-height:38px;padding:0 12px;background:var(--c1);border:1px solid var(--line);color:var(--txt);border-radius:8px;font:700 13px var(--bd)}
+.czc .cmb button.on{border-color:var(--accf);color:var(--acc)}
+.czc .cmp input[type=range]{order:5;flex:1 1 180px;min-width:140px;width:auto;accent-color:var(--accf)}
+.czc .cmc{order:6;margin:0;font:700 14px var(--mono);color:var(--txt)}
+.pb-try{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--c2);border-radius:8px;padding:12px 14px;margin:10px 0 0}
+.pb-try svg{width:22px;height:22px;flex:none;color:var(--acc);margin-top:2px}
+.pb-try em{display:block;font:700 10.5px var(--bd);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-style:normal;margin-bottom:2px}
+.pb-try span{font-size:15px;line-height:1.45;color:var(--txt)}
+.pb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0 4px}
+.pb-st{background:var(--c2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.pb-st small{display:block;font:700 10px var(--bd);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.pb-st b{display:block;font:700 16px/1.25 var(--mono);margin-top:3px;overflow-wrap:anywhere}
+.pb-st i{display:block;font:500 11.5px/1.35 var(--bd);font-style:normal;color:var(--t2);margin-top:2px}
+.pb-deep:empty{display:none}
+.pb-fixr .lbl{font:700 20px var(--bd);color:var(--txt);text-transform:none;letter-spacing:0;margin-bottom:6px}
+.pb-fixr .lbl:before{display:none}
+.pb-fixr .lbl em{font:500 12px var(--bd);color:var(--mut)}
+.mo a{border-color:var(--acc);color:var(--acc)}
+.mo a:before{content:"\25B6";font-size:9px;margin-right:7px}
+@media(min-width:1000px){
+#tb,#scr,#dr .pb-x{display:none!important}
+#dr{transform:none!important;transition:none;width:272px;max-width:none;z-index:40}
+.wrap{margin:0 0 0 272px!important;max-width:none!important;padding:26px 34px 64px!important}
+#main{max-width:1320px;margin:0 auto}
+#sb{left:calc(50% + 136px)}
+.pb-fixr .czc .cmap{height:clamp(320px,50vh,560px)}
+}
+@media(min-width:1180px){
+.pb-fix{grid-template-columns:minmax(330px,420px) minmax(0,1fr)}
+}
+@media(max-width:999px){.pb-views{width:100%}#pbv button{flex:1}.czc .lvt{grid-template-columns:repeat(2,1fr)}.pb-sbh .pb-x{display:block}}
+@media(max-width:560px){.ff{grid-template-columns:50px 44px 1fr;gap:8px}.pb-ttx b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){#dr{transition:none}}
+</style></head><body><div id="tb"><button class="hb" data-menu aria-label="Open menu" aria-expanded="false" aria-controls="dr">&#9776;</button><div class="tt" id="tbt">Personal Best Sim</div></div><div id="scr" data-menu></div><aside id="dr" aria-label="Main navigation"></aside><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d5a"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#2ee27a"/></linearGradient>
 </defs></svg>
@@ -482,7 +617,7 @@ function hero(n,extra,full){var no=raceNo(n),t=trk(n),q=resultOf(n),st;
 if(!no)st='Off this season\'s schedule';else if(no<=RACED)st=(q?'Raced':'Raced, not driven by you');else st=(no===RACED+1?'Next race':'Upcoming');
 var chips='<span class="chip '+(no===RACED+1?'k':'')+'">'+st+'</span><span class="chip">'+kind(n)+'</span>'+(t&&t.ai?'<span class="chip">AI '+t.ai+'</span>':'')+(t&&t.active?'<span class="chip on">Active track</span>':'')+(n==="Atlanta"?'<span class="chip">Map: EchoPark</span>':'');
 var res=q?'<div class="res"><div><small>Qualified</small><b>P'+q.qual+'</b></div><div><small>Finished</small><b>P'+q.fin+'</b></div><div><small>Field</small><b>'+q.field+'</b></div></div>':'';
-if(t&&t.report&&!full)return'<div class="hdr"><div class="rn">'+(no?'Race '+no+' of '+SCHED.length:'Not on the schedule')+'</div><h1>'+esc(n)+'</h1><div class="chips">'+chips+'</div>'+res+(extra||'')+'</div>';return'<section class="hero2"><div class="hmap play">'+mapSvg2(n,true)+'</div><div><div class="rn">'+(no?'Race '+no+' of '+SCHED.length:'Not on the schedule')+'</div><h1>'+esc(n)+'</h1><div class="chips">'+chips+'</div>'+res+(extra||'')+'</div></section>'}
+if(t&&t.report&&!full){var mt=[no?'Race '+no+' of '+SCHED.length:'Not on the schedule','<span class="'+(no===RACED+1?'pb-nx':'')+'">'+st+'</span>',kind(n)];if(t.ai)mt.push('AI '+t.ai);if(t.active)mt.push('Active track');if(n==="Atlanta")mt.push('Map: EchoPark');return'<div class="hdr"><h1>'+esc(n)+'</h1><div class="pb-meta">'+mt.join(' &middot; ')+'</div>'+res+(extra||'')+'</div>'}return'<section class="hero2"><div class="hmap play">'+mapSvg2(n,true)+'</div><div><div class="rn">'+(no?'Race '+no+' of '+SCHED.length:'Not on the schedule')+'</div><h1>'+esc(n)+'</h1><div class="chips">'+chips+'</div>'+res+(extra||'')+'</div></section>'}
 function bar(n){var i=ALL.indexOf(n);return'<div class="bar"><button data-home>Circuits</button><span class="sp"></span><button class="thb" data-theme aria-label="Day or night mode">'+(document.documentElement.getAttribute("data-th")==="light"?"\u263E":"\u2600")+'</button><button class="sq" data-nav="-1" aria-label="Previous circuit">&lsaquo;</button><button class="sq" data-nav="1" aria-label="Next circuit">&rsaquo;</button></div>'}
 function tile(n){var no=raceNo(n),q=resultOf(n),t=trk(n),cl='tile';var sub;
 if(no&&no<=RACED){cl+=q?' raced':' nodrive';sub=q?'Q P'+q.qual+' &middot; F P'+q.fin:'Not driven'}
@@ -511,9 +646,11 @@ else{h+='<div class="card" style="grid-column:span 12"><div class="lbl">No data 
 document.getElementById("main").innerHTML=h}
 
 var crewTab="setup";
-function setCrewTab(k){crewTab=k;var t=trk(cur);if(!t)return;document.getElementById("cbody").innerHTML=crewBody(t);Array.prototype.forEach.call(document.querySelectorAll(".ctabs button"),function(b){b.classList.toggle("on",b.getAttribute("data-ctab")===k)});if(k==="track"&&!(t.corners&&t.corners.full))repInit();window.scrollTo(0,0)}
-function setupTab(t){var c=t.crew,n=c.next,ch=n.change,h='<div class="ptl"><b>Crew chief</b><span>your setup guy</span></div>';
+function setCrewTab(k){crewTab=k;if(k==="fix"||k==="track")lastFix=k;if(k==="plan"||k==="times"||k==="runs")lastPlan=k;var t=trk(cur);if(!t)return;document.getElementById("cbody").innerHTML=crewBody(t);var pv=document.getElementById("pbv");if(pv)pv.innerHTML=viewsHtml();if(k==="track"&&!(t.corners&&t.corners.full))repInit();window.scrollTo(0,0);try{history.replaceState(null,"","#"+encodeURIComponent(cur)+(k==="setup"?"":"/"+k))}catch(e){}}
+function planTab(t){var c=t.crew,n=c.next,ch=n.change,h='<div class="ptl"><b>Race plan</b><span>load, drive, report</span></div>';
 h+='<div class="card nxt"><div class="lbl">Load before you drive<em>'+esc(n.title)+'</em></div><div class="chg"><b>'+esc(ch.name)+'</b><span>'+ch.from+'<i>&rarr;</i>'+ch.to+'</span></div><div class="mut sm" style="color:var(--t2)">'+esc(ch.why)+'</div><div class="mut sm" style="margin-top:6px"><b class="y">'+esc(n.hold)+'</b></div><ol>'+n.plan.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ol><h4 class="ch4">Drive this</h4><div class="tgt">'+n.targets.map(function(x){return'<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>'}).join('')+'</div><div class="mut sm" style="margin-top:8px"><b>Send me after:</b> '+esc(n.report)+'</div><div class="mut sm" style="margin-top:4px">'+esc(n.race)+'</div>'+(n.then?'<div class="mut sm" style="margin-top:8px;color:var(--t2)"><b class="y">After that</b> '+esc(n.then)+'</div>':'')+'</div>';
+return h}
+function setupTab(t){var c=t.crew,n=c.next,ch=n.change,h='<div class="ptl"><b>Garage</b><span>car setup, controller, test history</span></div>';
 var grp={Steering:[],Braking:[],Throttle:[]};t.controller.rows.forEach(function(r){var k=/^Braking/.test(r[0])?'Braking':/^Throttle/.test(r[0])?'Throttle':'Steering';grp[k].push(r)});
 h+='<div class="card"><div class="lbl">Controller settings<em>'+esc(t.controller.device)+'</em></div><div class="cg3">'+Object.keys(grp).map(function(k){return'<div class="cgp"><h4>'+k+'</h4><div class="gr">'+grp[k].map(function(r){var on=r[0]===ch.name;return'<div class="'+(on?'chd':'')+'"><small>'+esc(r[0].replace(/^(Braking|Throttle) /,''))+'</small><b>'+(on?ch.from+'&rarr;'+ch.to:r[1])+'</b></div>'}).join('')+'</div></div>'}).join('')+'</div><div class="mut sm" style="margin-top:8px">Menu: Settings, Adv. Controls, Car Handling Config, Custom. Steering Dead Zone stays 0. Values are proposed from community guides, only the ones in the Tested list are proven on this track.</div></div>';
 var k=c.car;h+='<div class="card"><div class="lbl">Race car setup<em>garage</em></div><div class="car4"><div class="tp lf"><small>LEFT FRONT</small><b>'+k.lf+'</b><em>'+k.unit+'</em></div><div class="tp rf"><small>RIGHT FRONT</small><b>'+k.rf+'</b><em>'+k.unit+'</em></div><div class="mid">'+carBody()+'</div><div class="tp lr"><small>LEFT REAR</small><b>'+k.lr+'</b><em>'+k.unit+'</em></div><div class="tp rr"><small>RIGHT REAR</small><b>'+k.rr+'</b><em>'+k.unit+'</em></div></div><div class="pr2"><span>Preset <b>'+esc(k.preset)+'</b></span><span>Wedge <b>'+k.wedge+'</b></span></div><div class="mut sm" style="margin-top:8px;text-align:center">'+esc(k.note)+' '+esc(k.loose)+'</div></div>';
@@ -741,6 +878,24 @@ Array.prototype.forEach.call(el.querySelectorAll("[data-tr]"),function(b){var k=
 Array.prototype.forEach.call(el.querySelectorAll("[data-trz]"),function(b){b.addEventListener("click",function(){S.zw=Math.max(80,Math.min(420,S.zw*(b.getAttribute("data-trz")==="in"?.78:1.28)));vb();draw(0,false)})});
 rg.addEventListener("input",function(){S.play=false;S.hold=0;document.getElementById("trb").textContent="Play";S.T=rg.value/1000*mx;draw(0,true)});
 var pb=document.getElementById("trb");if(pb)pb.textContent=S.play?"Pause":"Play";draw(0,true);requestAnimationFrame(tick)}
+function pbWide(){return !!(window.matchMedia&&matchMedia("(min-width:1180px)").matches)}
+function pbPedal(g){var sg=g&&g.you&&g.you.s;if(!sg)return null;var segs=[],tot=0;sg.forEach(function(x){if(!/^p_/.test(x[0]))return;var pts=x[1],L=0;for(var i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push([x[0].charAt(2),L]);tot+=L});if(!tot)return null;var acc=0,at=null;for(var k=0;k<segs.length;k++){if(segs[k][0]==='f'&&at==null)at=acc;acc+=segs[k][1]}return{pct:at==null?null:Math.round(100*at/tot)}}
+function pbHead(t,g,row,C,stc){var o=ordT(t),i=o.indexOf(cornSel),A=atl(C,cornSel),nm=g.combo?esc(g.label):(A&&A.name?esc(A.name):esc(g.dir==='L'?'Left turn':'Right turn')),sub=(g.combo?'':esc(g.dir==='L'?'left':'right')+' &middot; ')+(i>=0?'turn '+(i+1)+' of '+o.length:''),dl=CM&&CM.read?CM.gap:null;
+return'<div class="pb-th2"><div class="pb-tt"><button class="pb-arw" data-step="-1" aria-label="Previous turn">&lsaquo;</button><div class="pb-ttx"><b>'+esc(cornSel)+' &middot; '+nm+'</b><small>'+sub+'</small></div><button class="pb-arw" data-step="1" aria-label="Next turn">&rsaquo;</button></div>'+(dl==null?'':'<div class="pb-dp" title="Replay delta: your time through this turn minus the target, measured in the replay below"><small>Replay delta</small><b>'+(dl>=0?'+':'')+dl.toFixed(2)+' s</b></div>')+'</div>'}
+function pbTry(t,g){var note=g.combo?(g.fix||'').split('. Slowest')[0]+'.':cue(g.lap||g.cue||g.fix,170);return note?'<div class="pb-try"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg><div><em>Try next lap</em><span>'+esc(note)+'</span></div></div>':''}
+function pbStats(t,g,row,C){var T=[];
+var ref=g.ref&&g.ref.indexOf("CAN'T")!==0?g.ref:null,bm=g.spd&&g.spd.b;
+T.push(['Braking point',ref?esc(ref):'no marker seen',bm?'target brake speed '+bm+' mph':'']);
+var yv=row&&row.you&&row.you[0],tv=g.tgmph,pv=row&&row.pro&&row.pro[0],sp=[];
+if(tv)sp.push('Target '+tv+(yv?' ('+(tv-yv>0?'+':'')+(tv-yv)+')':''));if(pv)sp.push('Pro Line '+pv);
+T.push(['Apex speed',yv?yv+' mph':'not read',sp.join(' &middot; ')]);
+var pd=pbPedal(g),ex=g.spd&&g.spd.x;
+T.push(['Throttle pickup',pd&&pd.pct!=null?'full gas at '+pd.pct+'%':(ex?'exit '+ex+' mph':'not read'),pd&&pd.pct!=null?'of the mapped zone, from your line':(ex?'target exit speed':'')]);
+var nm=[['you','You'],['tg','Target'],['pro','Pro Line'],['pk','Peak']].filter(function(x){return lineVis[x[0]]&&(x[0]==='you'||(g[x[0]]&&g[x[0]].s&&g[x[0]].s.length))}).map(function(x){return x[1]});
+T.push(['Line comparison',esc(nm.join(' + '))||'none',g.yl&&!g.combo?esc(cue(g.yl,64)):'toggle lines above']);
+var S=cornerScores(t).filter(function(x){return x.t===cornSel})[0],lost=S?S.lost:(row&&row.sc!=null?Math.max(0,row.sc):null);
+T.push(['Fix First loss',lost==null?'not read':(lost>0.04?'-'+lost.toFixed(lost>=1?1:2)+' s a lap':'on target'),'time lost per lap vs target, not the replay delta']);
+return'<div class="pb-stats" role="list">'+T.map(function(x){return'<div class="pb-st" role="listitem"><small>'+x[0]+'</small><b>'+x[1]+'</b>'+(x[2]?'<i>'+x[2]+'</i>':'')+'</div>'}).join('')+'</div>'}
 function cornerMapCard(t){var C=t&&t.corners,G=C&&C.geo;if(!G||!C.full)return'';var order=C.rows.map(function(r){return r.t});var CG=C.cg||{},CR=C.cr||[];if(!G[cornSel]&&!CG[cornSel])cornSel="T1";
 var stc={"locked in":"green","small gain":"amber","getting there":"orange","needs work":"red"},col={green:"#22c55e",amber:"#f5c518",orange:"#ff8a1f",red:"#ef4444",'':"#6b7686"};
 function rowOf(n){return C.rows.concat(CR).filter(function(x){return x.t===n})[0]}
@@ -757,11 +912,11 @@ var sf=C.sf,sfp=id(sf[0],sf[1]),ang=sf[2]-90;sv+='<g transform="translate('+sfp[
 order.forEach(function(n){var g=G[n];if(!g)return;var m=g.zone[Math.floor(g.zone.length/2)],dx=m[0]-cx,dy=m[1]-cy,l=Math.sqrt(dx*dx+dy*dy)||1,bx=m[0]+dx/l*u*20,by=m[1]+dy/l*u*20,r=rowOf(n),c=col[stc[r.st]||''],sel=n===cornSel,lab=n==='T16-T18'?'16-18':n.replace('T','');
 sv+='<g class="cb2" data-cturn="'+n+'"><line x1="'+m[0]+'" y1="'+(-m[1])+'" x2="'+bx+'" y2="'+(-by)+'" stroke="'+c+'" stroke-width="'+(u*1)+'"/><circle cx="'+bx+'" cy="'+(-by)+'" r="'+(u*(sel?11:9))+'" fill="'+(sel?c:'#0f1115')+'" stroke="'+c+'" stroke-width="'+(u*2)+'"/><text x="'+bx+'" y="'+(-by+u*3.4)+'" font-size="'+(u*(lab.length>2?6.5:9.5))+'" font-weight="800" text-anchor="middle" fill="'+(sel?'#06090d':'#fff')+'">'+esc(lab)+'</text></g>'});
 sv+='</svg>';
-h=h0;var top3=C.rows.filter(function(r){return r.sc!=null&&r.sc>.1}).sort(function(a,b){return b.sc-a.sc}).slice(0,3),stc2={"locked in":"green","small gain":"amber","getting there":"orange","needs work":"red"};var bigl=top3.length?'<div class="bigl"><span>Fix first</span>'+top3.map(function(r){return'<button data-cturn="'+esc(r.t)+'">'+esc(r.t)+' +'+r.sc.toFixed(2)+' s</button>'}).join('')+'</div>':'';
+h='';var top3=C.rows.filter(function(r){return r.sc!=null&&r.sc>.1}).sort(function(a,b){return b.sc-a.sc}).slice(0,3),stc2={"locked in":"green","small gain":"amber","getting there":"orange","needs work":"red"};var bigl=top3.length?'<div class="bigl"><span>Fix first</span>'+top3.map(function(r){return'<button data-cturn="'+esc(r.t)+'">'+esc(r.t)+' +'+r.sc.toFixed(2)+' s</button>'}).join('')+'</div>':'';
 // zoom card
 var g=G[cornSel]||CG[cornSel],row=rowOf(cornSel),chips=CR.map(function(r){return r.t}).concat(order).map(function(n){var r=rowOf(n),tr=stc[r.st]||'';return'<button class="cchip '+tr+(n===cornSel?' on':'')+'" data-cturn="'+n+'">'+esc(n)+'</button>'}).join('');
-h+='<div class="card czc" id="czoom" style="grid-column:span 12;margin-top:0"><div class="cchips">'+chips+'</div>'+bigl;
-if(!g){return h+'<div class="sub" style="margin:12px 0 0">'+esc(cornSel)+' could not be read from the video, so there is nothing to draw yet.</div></div>'}
+h+='<div class="card czc" id="czoom" style="grid-column:span 12;margin-top:0">';
+if(!g){return h+h0+'<div class="cchips">'+chips+'</div>'+bigl+'<div class="sub" style="margin:12px 0 0">'+esc(cornSel)+' could not be read from the video, so there is nothing to draw yet.</div></div>'}
 var ea=g.eh*Math.PI/180,cs=Math.cos(ea),sn=Math.sin(ea),tf=function(x,y){return[x*cs-y*sn,-(x*sn+y*cs)]};
 var cl=g.cl,Lp=offs(cl,7.5),Rp=offs(cl,-7.5),all=Lp.concat(Rp).map(function(q){return tf(q[0],q[1])}),ax=all.map(function(q){return q[0]}),ay=all.map(function(q){return q[1]}),a0=Math.min.apply(null,ax),a1=Math.max.apply(null,ax),b0=Math.min.apply(null,ay),b1=Math.max.apply(null,ay),w2=Math.max(a1-a0,b1-b0*0+(b1-b0)*0),u2=Math.max(a1-a0,(b1-b0)*0.8)/340,p2=u2*28;
 var vb=[a0-p2,b0-p2,a1-a0+2*p2,b1-b0+2*p2];if(g.combo)u2=u2*1.3;
@@ -787,11 +942,11 @@ z+='<circle id="cmdT" r="'+(u2*6)+'" fill="#22c55e" stroke="#0b1118" stroke-widt
 z+='<g transform="translate('+(vb[0]+vb[2]-u2*16)+' '+(vb[1]+u2*30)+')"><path d="M0 '+(u2*16)+'L0 0M0 0L'+(-u2*5)+' '+(u2*7)+'M0 0L'+(u2*5)+' '+(u2*7)+'" stroke="#2b3340" stroke-width="'+(u2*1.6)+'" fill="none"/><text x="0" y="'+(u2*28)+'" font-size="'+(u2*9)+'" fill="#2b3340" text-anchor="middle">drive</text></g></svg>';
 var spr='';if(!g.combo){var yv=row&&row.you&&row.you[0],tv=g.tgmph;if(yv||tv)spr='<div class="spr"><span>Slowest <b class="y">'+(yv||'-')+'</b> you</span><span><b class="t">'+(tv||'-')+'</b> target</span>'+(yv&&tv?'<span class="d">'+(tv-yv>0?'+':'')+(tv-yv)+' mph</span>':'')+(g.spd&&g.spd.b?'<span>Brake <b>'+g.spd.b+'</b></span>':'')+'</div>'}
 var lost=row&&row.sc!=null?(row.sc>0?'+':'')+row.sc.toFixed(2)+' s':'not read';
-h+='<div class="chd"><b>'+esc(cornSel)+'</b><span>'+(g.combo?esc(g.label):((atl(C,cornSel)&&atl(C,cornSel).name?esc(atl(C,cornSel).name)+' &middot; ':'')+esc(g.dir==='L'?'left':'right')))+'</span><span class="pill '+(stc[g.st]||'')+'">'+esc(lost)+'</span></div>';
-h+='<div class="lvt" role="group" aria-label="Show or hide lines">'+[['you','You','#38bdf8'],['tg','Target','#22c55e'],['pro','Pro Line','#ffffff'],['pk','Peak','#a78bfa']].filter(function(x){return x[0]==='you'||(x[0]==='tg'?!!g.tg:x[0]==='pk'?!!g.pk:true)}).map(function(x){return'<button data-lv="'+x[0]+'" aria-pressed="'+(lineVis[x[0]]?'true':'false')+'" class="'+(lineVis[x[0]]?'on':'')+'"><i style="background:'+x[2]+'"></i>'+x[1]+'</button>'}).join('')+'</div><div class="pleg"><i style="background:#ef4444"></i>brake<i style="background:#facc15"></i>lift<i style="background:#a3e635"></i>part gas<i style="background:#22c55e"></i>full gas<span>dashed = off track</span></div>'+spr+z+(CM?'<div class="cmp" id="cmrp"><div class="cmh"><b>Watch the turn</b><span class="mut sm">1x is real time</span><span>Time through it: <b style="color:#38bdf8">You '+CM.ty.toFixed(2)+' s</b> &middot; <b style="color:#22c55e">Target '+CM.tt.toFixed(2)+' s</b> &middot; <b class="'+(CM.gap>.05?'r':'g')+'">'+(CM.gap>=0?'+':'')+CM.gap.toFixed(2)+' s</b></span></div><div class="cmb"><button data-cm="play" id="cmb">Pause</button><button data-cm="0.25">0.25x</button><button data-cm="0.5">0.5x</button><button data-cm="1" class="on">1x</button><button data-cm="2">2x</button><span class="cmc" id="cmc">0.00 s</span></div><input type="range" id="cmr" min="0" max="1000" value="0" aria-label="Scrub through the turn"><div class="mut sm cmn" style="margin-top:6px">'+(CM.read?(g.combo?'The times are measured: the target and your median over every lap of your last race (+-0.5 s). Dots move at an even pace, so braking is not shown. ':'The gap is read from your video (+-0.3 s). '):'')+'The total time and speed shape are estimated from your slowest point, not telemetry.</div></div>':'')+(CM?'':'<div class="mut sm cmn" style="margin-top:8px">Not enough reads to time this turn yet.</div>')+'<div class="mut sm czx" style="margin-top:6px">Thin and faint = could not be read.</div>';
+h+=pbHead(t,g,row,C,stc)+h0+'<div class="pb-jump"><div class="cchips">'+chips+'</div>'+bigl+'</div>';
+h+='<div class="lvt" role="group" aria-label="Show or hide lines">'+[['you','You','#38bdf8'],['tg','Target','#22c55e'],['pro','Pro Line','#ffffff'],['pk','Peak','#a78bfa']].filter(function(x){return x[0]==='you'||(x[0]==='tg'?!!g.tg:x[0]==='pk'?!!g.pk:true)}).map(function(x){return'<button data-lv="'+x[0]+'" aria-pressed="'+(lineVis[x[0]]?'true':'false')+'" class="'+(lineVis[x[0]]?'on':'')+'"><i style="background:'+x[2]+'"></i>'+x[1]+'</button>'}).join('')+'</div><div class="pleg"><i style="background:#ef4444"></i>brake<i style="background:#facc15"></i>lift<i style="background:#a3e635"></i>part gas<i style="background:#22c55e"></i>full gas<span>dashed = off track</span></div>'+spr+z+(CM?'<div class="cmp" id="cmrp"><div class="cmh"><b>Watch the turn</b><span class="mut sm">1x is real time</span><span class="pb-rd"><small>Replay delta</small><b style="color:var(--you)">You '+CM.ty.toFixed(2)+' s</b><i>|</i><b style="color:var(--tgt)">Target '+CM.tt.toFixed(2)+' s</b><i>|</i><b>'+(CM.gap>=0?'+':'')+CM.gap.toFixed(2)+' s</b></span></div><div class="cmb"><button data-cm="play" id="cmb">Pause</button><button data-cm="0.25">0.25x</button><button data-cm="0.5">0.5x</button><button data-cm="1" class="on">1x</button><button data-cm="2">2x</button><span class="cmc" id="cmc">0.00 s</span></div><input type="range" id="cmr" min="0" max="1000" value="0" aria-label="Scrub through the turn"><div class="mut sm cmn" style="margin-top:6px">'+(CM.read?(g.combo?'The times are measured: the target and your median over every lap of your last race (+-0.5 s). Dots move at an even pace, so braking is not shown. ':'The gap is read from your video (+-0.3 s). '):'')+'The total time and speed shape are estimated from your slowest point, not telemetry.</div></div>':'')+(CM?'':'<div class="mut sm cmn" style="margin-top:8px">Not enough reads to time this turn yet.</div>')+pbTry(t,g)+pbStats(t,g,row,C)+'<div class="mut sm czx" style="margin-top:6px">Thin and faint = could not be read.</div>';
 function gr(a){return a&&a[0]!=null?a[0]+' mph'+(a[1]?', gear '+a[1]:''):'not read'}
 h+='<div class="two czx" style="margin-top:12px"><div><h4 class="ph">Your slowest point</h4><b style="font-size:20px;color:#38bdf8">'+esc(gr(row.you))+'</b></div><div><h4 class="ph">Pro Line</h4><b style="font-size:20px">'+esc(gr(row.pro))+'</b></div></div>'+(g.tgmph?'<div class="mut czx" style="margin-top:8px">Target slowest point <b style="color:#22c55e">'+g.tgmph+' mph</b>, your own best clean lap.</div>':'');
-h+=(g.ref&&g.ref.indexOf("CAN'T")!==0?'<div class="mut" style="margin-top:8px">Brake at the <b style="color:#fff">'+esc(g.ref)+'</b>.</div>':'')+'<div class="cf" style="margin-top:10px"><em>Fix</em> '+esc(g.combo?g.fix.split('. Slowest')[0]+'.':cue(g.lap||g.cue||g.fix,170))+(!g.combo&&g.yl?'<div class="yl"><b>Your line</b> '+esc(g.yl)+'</div>':'')+(!g.combo&&dntTxt(g)?'<div class="dnt">Stay off: '+esc(dntTxt(g))+'</div>':'')+(!g.combo&&g.fix&&(g.fix.length>175||atl(C,cornSel))?'<details class="mre"><summary>More</summary>'+(g.fix.length>175?esc(g.fix):'')+(atl(C,cornSel)&&atl(C,cornSel).features?'<div style="margin-top:6px"><b>The corner</b> '+esc(atl(C,cornSel).features)+'</div>':'')+'</details>':'')+'</div>';
+h+=(g.ref&&g.ref.indexOf("CAN'T")!==0?'<div class="mut" style="margin-top:8px">Brake at the <b style="color:#fff">'+esc(g.ref)+'</b>.</div>':'')+'<div class="cf pb-deep" style="margin-top:10px">'+(!g.combo&&g.yl?'<div class="yl"><b>Your line</b> '+esc(g.yl)+'</div>':'')+(!g.combo&&dntTxt(g)?'<div class="dnt">Stay off: '+esc(dntTxt(g))+'</div>':'')+(!g.combo&&g.fix&&(g.fix.length>175||atl(C,cornSel))?'<details class="mre"><summary>More</summary>'+(g.fix.length>175?esc(g.fix):'')+(atl(C,cornSel)&&atl(C,cornSel).features?'<div style="margin-top:6px"><b>The corner</b> '+esc(atl(C,cornSel).features)+'</div>':'')+'</details>':'')+'</div>';
 h+='<div class="mut sm czx" style="margin-top:10px">Thin faint line means we could not read that part from the video. Lines are estimates: NASCAR 26 on PS5 has no telemetry. Track shape is from OpenStreetMap.</div></div>';return h}
 function cornerCards(t){var C=t&&t.corners;if(!C)return'';var R=C.rows;
 var tierOf={"locked in":"green","small gain":"amber","getting there":"orange","needs work":"red"};
@@ -864,12 +1019,15 @@ function driverCard(t){var R=t.crew.runs.filter(function(x){return driverScore(x
 function row(n,v){var c=verd(v)[1];return'<div><span>'+n+'</span><i><u style="width:'+v+'%;background:'+c+'"></u></i><b>'+v+'</b></div>'}
 return'<div class="card"><div class="lbl">Driver score<em>'+esc(L.tag.split(" \u00b7 ")[0])+(L.kind==="race"?" race":"")+'</em></div><div class="drv"><div class="dsc" style="color:'+v[1]+'">'+d.tot+'<small>'+v[0]+(dl==null?'':' &middot; '+(dl>0?'+':'')+dl+' vs last')+'</small></div><div class="sub3">'+row("Pace",d.P)+row("Consistency",d.Cn)+row("Clean laps",d.Cl)+'</div></div><div class="mut sm" style="margin-top:8px">Pace is your clean average against 1:39.0 (10 points per second). Consistency is the gap between your clean and all-lap averages. Clean laps is the share with no spin, contact or cut. Weighted 45, 25, 30. Our own score, version 1.</div></div>'}
 function feedCard(t){var S=cornerScores(t),avg=Math.round(S.reduce(function(a,x){return a+x.sc},0)/S.length),w=S.slice().sort(function(a,b){return a.sc-b.sc}).slice(0,5),v=verd(avg);
-return'<div class="card"><div class="lbl">Fix first<em>top 5 corners by score</em></div><div class="mut sm" style="margin:0 0 6px">Corner score <b style="color:'+v[1]+'">'+avg+'</b> across all turns</div>'+w.map(function(x){var q=verd(x.sc);return'<div class="ff" data-cfix="'+x.t+'"><div class="sc" style="color:'+q[1]+'">'+x.sc+'<small>'+q[0]+'</small></div><div><h5>'+x.t+' <em>'+(x.lost>0.04?'-'+x.lost.toFixed(1)+' s a lap':'on target')+(x.sp?' &middot; '+x.sp+' spin'+(x.sp>1?'s':'')+' in the last 2 runs':'')+'</em></h5><p>'+esc(x.fix)+'</p></div></div>'}).join('')+'<div class="mut sm" style="margin-top:8px">Score is 100 minus 25 points per second lost, minus 10 per spin or contact in your last 2 runs (max 20). 90 and up PERFECT, 80 GOOD, 65 WORK, under 65 FIX. Tap a row for the line.</div></div>'}
-function fixTab(t){return '<div class="ptl"><b>Track coach</b><span>fix the corners that cost you most</span></div>'+neutralCoach(t)+feedCard(t)+'<div id="cmap">'+cornerMapCard(t)+momentsTurn(t,cornSel)+'</div>'+'<details class="more" style="margin-top:12px"><summary>More detail: coach playbook, every turn</summary><div style="margin-top:12px">'+coachCard(t)+cornerCards(t)+cornerList(t)+'</div></details>'}
+return'<div class="card pbff"><div class="pb-ffh"><h3>Fix First</h3><span>Corner score <b style="color:'+v[1]+'">'+avg+'</b></span></div>'+w.map(function(x){var q=verd(x.sc);return'<div class="ff'+(x.t===cornSel?' on':'')+'" data-cfix="'+x.t+'" role="button" tabindex="0" aria-current="'+(x.t===cornSel)+'"><div class="sc" style="color:'+q[1]+'">'+x.sc+'<small>'+q[0]+'</small></div><b class="ffn">'+esc(x.t)+'</b><div class="ffb"><em class="pb-lost" title="Fix First loss: time lost per lap against your target">'+(x.lost>0.04?'-'+x.lost.toFixed(1)+' s a lap':'on target')+(x.sp?' &middot; '+x.sp+' spin'+(x.sp>1?'s':'')+' in the last 2 runs':'')+'</em><p>'+esc(x.fix)+'</p></div></div>'}).join('')+'<details class="pb-how"><summary>How Fix First is scored</summary><div class="mut sm">Fix First loss is the time lost per lap against your target. Score is 100 minus 25 points per second lost, minus 10 per spin or contact in your last 2 runs (max 20). 90 and up PERFECT, 80 GOOD, 65 WORK, under 65 FIX. The replay delta in the turn viewer is measured inside one turn, so the two numbers will not match. Tap a row to load that turn.</div></details></div>'}
+function fixTab(t){return '<div class="pb-fix"><div class="pb-fixl">'+feedCard(t)+neutralCoach(t)+'</div><div class="pb-fixr" id="cmap">'+cornerMapCard(t)+momentsTurn(t,cornSel)+'</div></div><details class="more" style="margin-top:12px"><summary>More detail: coach playbook, every turn</summary><div style="margin-top:12px">'+coachCard(t)+cornerCards(t)+cornerList(t)+'</div></details>'}
 function crewBody(t){var L=D.laps.filter(function(x){return x.track===t.track&&x.series==="main"});
-if(crewTab==="runs")return runsTab(t);if(crewTab==="setup")return setupTab(t);if(crewTab==="track")return trackTab(t);if(crewTab==="fix")return fixTab(t);return timesTab(t,L)}
-function renderCrew(name){var t=trk(name),tabs=[["setup","Crew"],["track","Track"],["fix","Coach"],["times","Times"],["runs","Runs"]];
-document.getElementById("main").innerHTML=bar(name)+hero(name,'')+'<nav class="ctabs">'+tabs.map(function(x){return'<button data-ctab="'+x[0]+'" class="'+(crewTab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</nav><div class="cbody" id="cbody">'+crewBody(t)+'</div>';if(crewTab==="track"&&!(t.corners&&t.corners.full))repInit()}
+if(crewTab==="plan")return planTab(t);if(crewTab==="runs")return runsTab(t);if(crewTab==="setup")return setupTab(t);if(crewTab==="track")return trackTab(t);if(crewTab==="fix")return fixTab(t);return timesTab(t,L)}
+var VIEWS={garage:[],fix:[["fix","Track Coach"],["track","Track"]],plan:[["plan","Plan"],["times","Times"],["runs","Runs"]]},lastFix="fix",lastPlan="plan";
+function destOf(k){return k==="setup"?"garage":(k==="fix"||k==="track")?"fix":"plan"}
+function viewsHtml(){var v=VIEWS[destOf(crewTab)];if(v.length<2)return'';return v.map(function(x){return'<button role="tab" data-ctab="'+x[0]+'" aria-selected="'+(crewTab===x[0])+'" class="'+(crewTab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')}
+function renderCrew(name){var t=trk(name);
+document.getElementById("main").innerHTML='<div class="pb-top">'+hero(name,'')+'<div class="pb-views" id="pbv" role="tablist" aria-label="Views">'+viewsHtml()+'</div></div><div class="cbody" id="cbody">'+crewBody(t)+'</div>';if(crewTab==="track"&&!(t.corners&&t.corners.full))repInit()}
 function render(name){cur=name;
 var t=trk(name);if(!t){renderOther(name);return}
 if(t.report&&t.crew){renderCrew(name);return}
@@ -910,14 +1068,14 @@ var sc=e.target.closest("[data-sec]");if(sc){var tt=trk(cur),id=sc.getAttribute(
 var sw=e.target.closest("[data-secv]");if(sw){var y2=window.scrollY;secView=sw.getAttribute("data-secv");document.getElementById("cbody").innerHTML=crewBody(trk(cur));window.scrollTo(0,y2);return}
 var lvb=e.target.closest("[data-lv]");if(lvb){var yl=window.scrollY,kk=lvb.getAttribute("data-lv");lineVis[kk]=lineVis[kk]?0:1;if(!lineVis.you&&!lineVis.tg&&!lineVis.pro&&!lineVis.pk)lineVis[kk]=1;try{localStorage.setItem("cc_lv",JSON.stringify(lineVis))}catch(e2){}document.getElementById("cbody").innerHTML=crewBody(trk(cur));window.scrollTo(0,yl);return}
 var fm=e.target.closest("[data-fm]");if(fm){fixMode=fm.getAttribute("data-fm");try{localStorage.setItem("cc_fm",fixMode)}catch(e2){}document.getElementById("cbody").innerHTML=crewBody(trk(cur));alignFix();return}
-var ct=e.target.closest("[data-cturn]");if(ct){var y1=window.scrollY;cornSel=ct.getAttribute("data-cturn");document.getElementById("cbody").innerHTML=crewBody(trk(cur));if(document.querySelector(".seg"))alignFix();else window.scrollTo(0,y1);return}
+var ct=e.target.closest("[data-cturn]");if(ct){var y1=window.scrollY;cornSel=ct.getAttribute("data-cturn");document.getElementById("cbody").innerHTML=crewBody(trk(cur));if(document.querySelector(".seg")&&!pbWide())alignFix();else window.scrollTo(0,y1);return}
 var rs=e.target.closest("[data-rsec],[data-rturn]");if(rs){var y0=window.scrollY,ks=rs.getAttribute("data-rsec"),kt=rs.getAttribute("data-rturn"),nk=ks?{k:'s',id:ks}:{k:'t',id:kt};runPick=(runPick&&runPick.k===nk.k&&runPick.id===nk.id)?null:nk;document.getElementById("cbody").innerHTML=crewBody(trk(cur));window.scrollTo(0,y0);return}
 var mn=e.target.closest("[data-menu]");if(mn){setMenu(!document.body.classList.contains("dro"));return}
 var dt=e.target.closest("[data-dtab]");if(dt){var k2=dt.getAttribute("data-dtab");setMenu(false);if(!cur||!(trk(cur)&&trk(cur).crew)){crewTab=k2;openTrack(cur||"COTA")}else{setCrewTab(k2);window.scrollTo(0,0)}return}
 var stp=e.target.closest("[data-step]");if(stp){stepGo(+stp.getAttribute("data-step"));return}
 if(document.body.classList.contains("dro")&&e.target.closest("[data-home],[data-nav]"))setMenu(false);
 var thm=e.target.closest("[data-theme]");if(thm){var nt=document.documentElement.getAttribute("data-th")==="light"?"dark":"light";setTheme(nt);if(cur)render(cur);else renderHome();setMenu(false);updTb();return}
-var cf=e.target.closest("[data-cfix]");if(cf){cornSel=cf.getAttribute("data-cfix");try{fixMode="turn"}catch(e){}document.getElementById("cbody").innerHTML=crewBody(trk(cur));try{updTb()}catch(x){}var cm=document.getElementById("cmap");if(cm)window.scrollTo(0,cm.getBoundingClientRect().top+window.scrollY-64);return}
+var cf=e.target.closest("[data-cfix]");if(cf){cornSel=cf.getAttribute("data-cfix");try{fixMode="turn"}catch(e){}document.getElementById("cbody").innerHTML=crewBody(trk(cur));try{updTb()}catch(x){}var cm=document.getElementById("cmap");if(cm&&!pbWide())window.scrollTo(0,cm.getBoundingClientRect().top+window.scrollY-64);return}
 var rf=e.target.closest("[data-ref]");if(rf){refMode=rf.getAttribute("data-ref");var y1=window.scrollY;document.getElementById("cbody").innerHTML=crewBody(trk(cur));window.scrollTo(0,y1);return}
 var rn=e.target.closest("[data-run]");if(rn){runSel=rn.getAttribute("data-run");runPick=null;document.getElementById("cbody").innerHTML=crewBody(trk(cur));try{updTb()}catch(x){}return}
 var ct=e.target.closest("[data-ctab]");if(ct){setCrewTab(ct.getAttribute("data-ctab"));return}
@@ -928,36 +1086,43 @@ var tr=e.target.closest("[data-track]");if(tr){openTrack(tr.getAttribute("data-t
 var op=e.target.closest("[data-open]");if(op){openTrack(op.getAttribute("data-open"));return}
 if(e.target.closest("[data-home]")){goHome();return}
 var nv=e.target.closest("[data-nav]");if(nv&&cur){var i=ALL.indexOf(cur),k=ALL.length;openTrack(ALL[(i+Number(nv.getAttribute("data-nav"))+k)%k])}});
+document.addEventListener("click",function(e){
+var d=e.target.closest("[data-dest]");if(d){if(d.getAttribute("aria-disabled")==="true")return;var k=d.getAttribute("data-dest"),tab=k==="garage"?"setup":k==="fix"?lastFix:lastPlan;setMenu(false);if(!cur){crewTab=tab;openTrack("COTA")}else{setCrewTab(tab);updTb()}return}
+var s2=e.target.closest("[data-set-th]");if(s2){var y=window.scrollY;setTheme(s2.getAttribute("data-set-th"));if(cur)render(cur);else renderHome();window.scrollTo(0,y);updTb()}});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="csel"){var v=e.target.value;setMenu(false);if(!v)goHome();else openTrack(v)}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.body.classList.contains("dro")){setMenu(false);var m=document.querySelector("#tb .hb");if(m)m.focus()}var f=e.target&&e.target.closest&&e.target.closest(".ff");if(f&&(e.key==="Enter"||e.key===" ")){e.preventDefault();f.click()}});
 document.getElementById("cls").addEventListener("click",function(){sheet.hidden=true});
 document.getElementById("cpy").addEventListener("click",function(){var b=this;function ok(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)}
 try{navigator.clipboard.writeText(msgEl.value).then(ok,function(){msgEl.select();try{document.execCommand("copy");ok()}catch(x){}})}catch(x){msgEl.select();try{document.execCommand("copy");ok()}catch(y){}}});
 document.getElementById("shr").addEventListener("click",function(){try{navigator.share({text:msgEl.value})}catch(x){}});
 
 function ordT(t){var C=t.corners,G=C&&C.geo||{};return C?C.rows.map(function(r){return r.t}).filter(function(n){return G[n]||(C.cg||{})[n]}):[]}
-function drHtml(){var t=cur&&trk(cur),crew=t&&t.crew,tabs=[["setup","\u2699","Crew chief","setup guy"],["track","\u25CE","Track","all turns"],["fix","\u2605","Track coach","fix first"],["times","\u23F1","Times","driver score"],["runs","\u2630","Runs","each session"]];
-var light=document.documentElement.getAttribute("data-th")==="light",h='<div class="dh"><b>Crew Chief <i>HQ</i></b><button class="hb" data-menu aria-label="Close" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--c2);color:var(--txt);font-size:20px">&times;</button></div>';
-h+='<div class="dg">Race'+(cur?' &middot; '+esc(cur):'')+'</div>';
-tabs.forEach(function(x){h+='<button class="di'+(crew&&crewTab===x[0]?' on':'')+'" data-dtab="'+x[0]+'"><u>'+x[1]+'</u>'+x[2]+'<small>'+x[3]+'</small></button>'});
-h+='<div class="dg">Circuits</div><button class="di" data-home><u>\u2302</u>All circuits</button>';
-if(cur)h+='<button class="di" data-nav="-1"><u>\u2039</u>Previous circuit</button><button class="di" data-nav="1"><u>\u203A</u>Next circuit</button>';
-h+='<div class="dg">Display</div><button class="di" data-theme><u>'+(light?"\u263E":"\u2600")+'</u>'+(light?"Night mode":"Day mode")+'</button>';return h}
-function setMenu(o){document.body.classList.toggle("dro",o);if(o)document.getElementById("dr").innerHTML=drHtml()}
-function updTb(){var t=cur&&trk(cur),crew=t&&t.crew,N={setup:"Crew chief",track:"Track",fix:"Track coach",times:"Times",runs:"Runs"};
-document.getElementById("tbt").innerHTML=cur?esc(cur)+'<em>'+(crew?N[crewTab]||"":"")+'</em>':'Crew Chief HQ';
-var th=document.querySelector("#tb .thb");if(th)th.innerHTML=document.documentElement.getAttribute("data-th")==="light"?"\u263E":"\u2600";
+var PBI={garage:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>',fix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>',plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V3"/><path d="M4 4h16v11H4z"/><path d="M4 9.5h16M9.33 4v11M14.66 4v11"/></svg>',sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'};
+function drHtml(){var t=cur&&trk(cur),crew=!!(t&&t.crew),light=document.documentElement.getAttribute("data-th")==="light",dst=crew?destOf(crewTab):"";
+function opt(n){var no=raceNo(n);return'<option value="'+esc(n)+'"'+(n===cur?' selected':'')+'>'+(no?'R'+no+' · ':'')+esc(n)+'</option>'}
+var D3=[["garage","Garage"],["fix","Fix"],["plan","Race Plan"]];
+var h='<div class="pb-sbh"><button class="pb-logo" data-home aria-label="Personal Best Sim, all circuits"><span class="pb-mark" role="img" aria-label="PB car mark"></span><span class="pb-word">Personal Best Sim</span></button><button class="hb pb-x" data-menu aria-label="Close menu">&times;</button></div>';
+h+='<label class="pb-lbl" for="csel">Circuit</label><div class="pb-circ"><select id="csel"><option value="">All circuits</option><optgroup label="This season">'+SCHED.map(opt).join('')+'</optgroup><optgroup label="Off schedule">'+OFF.map(opt).join('')+'</optgroup></select></div>';
+h+='<div class="pb-nav" role="navigation" aria-label="Sections">'+D3.map(function(x){var on=dst===x[0],off=cur&&!crew;return'<div class="pb-nvw'+(on?' on':'')+'"><button class="pb-nv'+(on?' on':'')+(off?' off':'')+'" data-dest="'+x[0]+'"'+(on?' aria-current="page"':'')+(off?' aria-disabled="true" title="Coach tools are built for COTA first"':'')+'>'+PBI[x[0]]+'<span>'+x[1]+'</span></button></div>'}).join('')+'</div>';
+if(cur&&!crew)h+='<div class="pb-note">Coach tools are built for COTA first.</div>';
+h+='<div class="pb-foot"><div class="pb-th" role="group" aria-label="Light or dark"><button data-set-th="light" aria-pressed="'+light+'" class="'+(light?'on':'')+'">'+PBI.sun+'Light</button><button data-set-th="dark" aria-pressed="'+!light+'" class="'+(light?'':'on')+'">'+PBI.moon+'Dark</button></div></div>';
+return h}
+function setMenu(o){document.body.classList.toggle("dro",o);var b=document.querySelector("#tb .hb");if(b)b.setAttribute("aria-expanded",o?"true":"false");if(o)document.getElementById("dr").innerHTML=drHtml()}
+function updTb(){var t=cur&&trk(cur),crew=t&&t.crew,N={garage:"Garage",fix:"Fix",plan:"Race Plan"};
+document.getElementById("tbt").innerHTML=cur?esc(cur)+'<em>'+(crew?N[destOf(crewTab)]:"")+'</em>':'Personal Best Sim';
 var sb=document.getElementById("sb"),lb=document.getElementById("sbl"),on=false;
-if(crew){if(crewTab==="fix"&&fixMode==="turn"&&t.corners&&t.corners.full){var o=ordT(t),i=o.indexOf(cornSel);lb.innerHTML=esc(cornSel)+'<small>turn '+(i+1)+' of '+o.length+'</small>';on=true}
-else if(crewTab==="runs"){var R=t.crew.runs,run=R.filter(function(x){return x.id===runSel})[0]||R[R.length-1];lb.innerHTML=esc(run.tag.split(" \u00b7 ")[0])+'<small>run '+(R.indexOf(run)+1)+' of '+R.length+'</small>';on=true}}
-sb.classList.toggle("on",on)}
+if(crew&&crewTab==="runs"){var R=t.crew.runs,run=R.filter(function(x){return x.id===runSel})[0]||R[R.length-1];lb.innerHTML=esc(run.tag.split(" · ")[0])+'<small>run '+(R.indexOf(run)+1)+' of '+R.length+'</small>';on=true}
+sb.classList.toggle("on",on);
+var dr=document.getElementById("dr");if(dr)dr.innerHTML=drHtml()}
 function stepGo(d){var t=cur&&trk(cur);if(!t||!t.crew)return;var y=window.scrollY;
 if(crewTab==="fix"){var o=ordT(t),i=o.indexOf(cornSel);i=(i+d+o.length)%o.length;if(i<0)i=0;cornSel=o[i]}
 else if(crewTab==="runs"){var R=t.crew.runs,i=R.length-1;R.forEach(function(x,n){if(x.id===runSel)i=n});runSel=R[(i+d+R.length)%R.length].id;runPick=null}
 document.getElementById("cbody").innerHTML=crewBody(t);window.scrollTo(0,y);updTb()}
 (function(){var rc=renderCrew,rh=renderHome,sc=setCrewTab,ro=renderOther;renderOther=function(n){ro(n);updTb()};renderCrew=function(n){rc(n);updTb()};renderHome=function(){rh();updTb()};setCrewTab=function(k){sc(k);updTb()}})();
-function openTrack(n){snapI=1e9;render(n);window.scrollTo(0,0);try{history.replaceState(null,"","#"+encodeURIComponent(n))}catch(x){}}
-function goHome(){renderHome();window.scrollTo(0,0);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}}
+function openTrack(n){snapI=1e9;render(n);window.scrollTo(0,0);var tt=trk(n);try{history.replaceState(null,"","#"+encodeURIComponent(n)+(tt&&tt.crew&&crewTab!=="setup"?"/"+crewTab:""))}catch(x){}try{updTb()}catch(x){}}
+function goHome(){renderHome();window.scrollTo(0,0);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}try{updTb()}catch(x){}}
 function boot(){var h="";try{h=decodeURIComponent((location.hash||"").slice(1))}catch(x){}
-var pr=h.split("/");h=pr[0];if(pr[1]&&/^(setup|track|fix|times|runs)$/.test(pr[1]))crewTab=pr[1];if(pr[2]&&/^(N24|[A-Z])$/.test(pr[2]))runSel=pr[2];if(pr[3])runPick=/^S\d$/.test(pr[3])?{k:'s',id:pr[3]}:{k:'t',id:pr[3]};if(h&&ALL.indexOf(h)>=0)openTrack(h);else renderHome()}
+var pr=h.split("/");h=pr[0];if(pr[1]&&/^(setup|track|fix|plan|times|runs)$/.test(pr[1]))crewTab=pr[1];if(pr[2]&&/^(N24|[A-Z])$/.test(pr[2]))runSel=pr[2];if(pr[3])runPick=/^S\d$/.test(pr[3])?{k:'s',id:pr[3]}:{k:'t',id:pr[3]};if(h&&ALL.indexOf(h)>=0)openTrack(h);else renderHome()}
 if(D&&MAPS)boot();else{document.getElementById("main").innerHTML='<div class="mut" style="padding:48px 8px">Loading Crew Chief HQ...</div>';
 Promise.all([fetch("data.json?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}),fetch("maps.json").then(function(r){return r.json()})]).then(function(a){D=a[0];MAPS=a[1];boot()}).catch(function(){document.getElementById("main").innerHTML='<div class="mut" style="padding:48px 8px">Could not load data. Check your connection and reopen.</div>'})}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!D_EMBED){try{navigator.serviceWorker.register('sw.js')}catch(x){}}
