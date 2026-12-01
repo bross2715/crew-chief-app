@@ -327,7 +327,7 @@ var MAPS=null;
 var ORDER=["COTA","Michigan","Darlington","Iowa","Dover","Texas","Las Vegas"];
 var SCHED=["Daytona","Las Vegas","Dover","Texas","Iowa","Darlington","Michigan","COTA","Bristol","The Rock","Indianapolis","Richmond","San Diego","Chicagoland","Charlotte","Atlanta","Kansas","Phoenix","Watkins Glen","Martinsville","Homestead"];
 var OFF=["Nashville","New Hampshire","North Wilkesboro","Pocono","Sonoma","Talladega","WWT Raceway"];
-var RACED=7,HUB="https://bross2715.github.io/pace-point-standings/";
+var RACED=8,HUB="https://bross2715.github.io/pace-point-standings/";
 var MAPKEY={"Atlanta":"EchoPark","Homestead":"Homestead-Miami"};
 var KIND={"COTA":"Road course","San Diego":"Street course","Sonoma":"Road course","Watkins Glen":"Road course"};
 var ALL=SCHED.concat(OFF);
@@ -481,7 +481,7 @@ function resultOf(n){var t=trk(n),q=t&&t.league;return q&&q.fin?q:null}
 function hero(n,extra,full){var no=raceNo(n),t=trk(n),q=resultOf(n),st;
 if(!no)st='Off this season\'s schedule';else if(no<=RACED)st=(q?'Raced':'Raced, not driven by you');else st=(no===RACED+1?'Next race':'Upcoming');
 var chips='<span class="chip '+(no===RACED+1?'k':'')+'">'+st+'</span><span class="chip">'+kind(n)+'</span>'+(t&&t.ai?'<span class="chip">AI '+t.ai+'</span>':'')+(t&&t.active?'<span class="chip on">Active track</span>':'')+(n==="Atlanta"?'<span class="chip">Map: EchoPark</span>':'');
-var res=q?'<div class="res"><div><small>Qualified</small><b>P'+q.qual+'</b></div><div><small>Finished</small><b>P'+q.fin+'</b></div><div><small>Field</small><b>'+q.field+'</b></div></div>':'';
+var res=q?'<div class="res">'+(q.qual?'<div><small>Qualified</small><b>P'+q.qual+'</b></div>':'')+'<div><small>Finished</small><b>P'+q.fin+'</b></div><div><small>Field</small><b>'+q.field+'</b></div></div>':'';
 if(t&&t.report&&!full)return'<div class="hdr"><div class="rn">'+(no?'Race '+no+' of '+SCHED.length:'Not on the schedule')+'</div><h1>'+esc(n)+'</h1><div class="chips">'+chips+'</div>'+res+(extra||'')+'</div>';return'<section class="hero2"><div class="hmap play">'+mapSvg2(n,true)+'</div><div><div class="rn">'+(no?'Race '+no+' of '+SCHED.length:'Not on the schedule')+'</div><h1>'+esc(n)+'</h1><div class="chips">'+chips+'</div>'+res+(extra||'')+'</div></section>'}
 function bar(n){var i=ALL.indexOf(n);return'<div class="bar"><button data-home>Circuits</button><span class="sp"></span><button class="thb" data-theme aria-label="Day or night mode">'+(document.documentElement.getAttribute("data-th")==="light"?"\u263E":"\u2600")+'</button><button class="sq" data-nav="-1" aria-label="Previous circuit">&lsaquo;</button><button class="sq" data-nav="1" aria-label="Next circuit">&rsaquo;</button></div>'}
 function tile(n){var no=raceNo(n),q=resultOf(n),t=trk(n),cl='tile';var sub;
@@ -868,8 +868,9 @@ return'<div class="card"><div class="lbl">Fix first<em>top 5 corners by score</e
 function fixTab(t){return '<div class="ptl"><b>Track coach</b><span>fix the corners that cost you most</span></div>'+neutralCoach(t)+feedCard(t)+'<div id="cmap">'+cornerMapCard(t)+momentsTurn(t,cornSel)+'</div>'+'<details class="more" style="margin-top:12px"><summary>More detail: coach playbook, every turn</summary><div style="margin-top:12px">'+coachCard(t)+cornerCards(t)+cornerList(t)+'</div></details>'}
 function crewBody(t){var L=D.laps.filter(function(x){return x.track===t.track&&x.series==="main"});
 if(crewTab==="runs")return runsTab(t);if(crewTab==="setup")return setupTab(t);if(crewTab==="track")return trackTab(t);if(crewTab==="fix")return fixTab(t);return timesTab(t,L)}
+function lastRaceCard(t){var r=t.last_race;if(!r)return'';return'<div class="card" style="margin:12px 0"><div class="lbl">'+esc(r.title)+'<em>'+esc(r.sub)+'</em></div><div class="res" style="margin:6px 0 10px">'+r.stats.map(function(x){return'<div><small style="display:block">'+esc(x[0])+'</small><b style="display:block">'+esc(x[1])+'</b></div>'}).join('')+'</div><div class="mut sm" style="margin:0 0 8px">'+esc(r.line)+'</div><div class="plan">'+r.fixes.map(function(f){return'<div><b>'+esc(f.turn)+'</b>'+esc(f.note)+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener" style="color:var(--gold,#ffc76b)">Watch</a>':'')+'</div>'}).join('')+'</div><div class="mut sm" style="margin-top:8px">'+esc(r.foot)+'</div></div>'}
 function renderCrew(name){var t=trk(name),tabs=[["setup","Crew"],["track","Track"],["fix","Coach"],["times","Times"],["runs","Runs"]];
-document.getElementById("main").innerHTML=bar(name)+hero(name,'')+'<nav class="ctabs">'+tabs.map(function(x){return'<button data-ctab="'+x[0]+'" class="'+(crewTab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</nav><div class="cbody" id="cbody">'+crewBody(t)+'</div>';if(crewTab==="track"&&!(t.corners&&t.corners.full))repInit()}
+document.getElementById("main").innerHTML=bar(name)+hero(name,'')+lastRaceCard(t)+'<nav class="ctabs">'+tabs.map(function(x){return'<button data-ctab="'+x[0]+'" class="'+(crewTab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</nav><div class="cbody" id="cbody">'+crewBody(t)+'</div>';if(crewTab==="track"&&!(t.corners&&t.corners.full))repInit()}
 function render(name){cur=name;
 var t=trk(name);if(!t){renderOther(name);return}
 if(t.report&&t.crew){renderCrew(name);return}
