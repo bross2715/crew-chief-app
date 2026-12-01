@@ -17,6 +17,7 @@ META = {
     'TW3': ('Run 11', 'practice', True),
     'KT1': ('Run 12', 'race', True),
     'KT2': ('Run 13', 'race', True),
+    'R8': ('Run 14', 'race', True),
 }
 K = {'S1': 'S1', 'S2': 'S2', 'S3-4': 'S3+S4', 'S5': 'S5', 'S6-7': 'S6+S7'}
 LEAGUE_SCALE = 98.8 / 94.717  # Pro Line group sum x this = 1:38.8, Brandon's target lap (Grokbot best-3 average, DE-28)
