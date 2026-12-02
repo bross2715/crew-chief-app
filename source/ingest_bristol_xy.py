@@ -120,5 +120,15 @@ D=json.load(open('data.json'));bt=[t for t in D['tracks'] if t['track']=='Bristo
 bt['tc']={'src':'Grokbot sector tracker (atlas 4 sectors, HUD speed integrated, about 0.15 s absolute, lap to lap about 0.05 s), tests 1 to 5, Dec 1. Reference is the Pinnacle Racing Pro Line best lap 15.157 (hood cam, his own setup).','src2':'Grokbot lines v2 and x/y points. Lanes are read from the chase cam in car widths, so lines are guesses; lift and apex speeds are read from the HUD.',
  'goal':T['pro_line']['practice_goal_s'],'proLap':T['pro_line']['lap'],'theory':None,'runs':runs,'all':allr,'sectors':secs,'fixes':fixes,'corners':corners,'inc':inc,
  'pending':'Tests 4 and 5 (wedge 48) are in. The lines and dots still come from Test 3 L35 until Grok registers the new best laps (Test 5 C4 15.710, Test 4 L24 15.753).','wedge':{'rows':[['Wedge 47.5',4,16.084,15.883],['Wedge 48 (test 4)',16,15.942,15.753],['Wedge 48 (test 5)',13,15.94,15.71]],'note':'Grok, clean laps. 48 is about 0.14 s better on the median, and both best laps are on it. It gains in T1-T2 and off T2. T3-T4 is about 0.05 s slower on 48, and the loose exits did not go away: 4 inside-wall hits off T4 and 1 loose off T2 into the wall.'}}
+
+# ---------- controller and per-run setup notes (Brandon's words, Dec 1 evening) ----------
+for r in bt['tc']['runs']:
+    r['setup']={'B1':'Throttle Non Linear 70','B2':'Throttle Non Linear 70','B3':'Throttle Non Linear 70, wedge 47.5 late','B4':'Throttle Non Linear 80, wedge 47.5 then 48','B5':'Throttle Non Linear 80, wedge 48, AI cars off'}.get(r['id'])
+bt['tc']['all']['setup']='Tests 1 to 3 at Throttle Non Linear 70, tests 4 and 5 at 80'
+ct=bt['controller']
+for row in ct['rows']:
+    if row[0]=='Throttle Non Linear': row[1]=80
+ct['note']="COTA custom values with Braking Strength 65 (Brandon's word). Throttle Non Linear went from 70 to 80 for the last two sessions, Tests 4 and 5 (Brandon's word, not visible on the video). An oval profile from a community guide (Steering Non Linear 50, Throttle and Brake Non Linear 100) is queued as a later A/B test. No Bristol specific controller values exist anywhere, so every value here is a test, not a recommendation."
+bt['next_obj']="Throttle Non Linear 80 is loaded (Tests 4 and 5). Next: stop the loose exits off T4 and T2, and learn to run the top line as well as the bottom line (Brandon's words). Wedge is 48."
 json.dump(D,open('data.json','w'),separators=(',',':'),ensure_ascii=False)
 print([ (r['id'],r['med'],r['best'],r['sm']) for r in runs],allr['sm'],pro,[len(v['l']['you']) for v in cv.values()],[ (k,len(v['dots']['you']),len(v['dots']['pro'])) for k,v in cv.items()],os.path.getsize('maps.json')//1000,'KB')
