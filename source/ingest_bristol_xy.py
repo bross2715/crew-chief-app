@@ -90,6 +90,22 @@ for tn in('T1','T2','T3','T4'):
     bio=io.BytesIO();im.save(bio,'PNG',optimize=True)
     cv[tn]={'img':'data:image/png;base64,'+base64.b64encode(bio.getvalue()).decode(),'vb':vb,'l':d,'dots':dd,'zone':'A' if tn in('T1','T2') else 'B'}
 Dm=json.load(open('maps.json'));b=Dm['Bristol']
+# ---------- full lap (all lines + one dot each) ----------
+FL={'l':{},'dots':{}}
+for k,ln in LN.items():
+    FL['l'][k]=smooth([(q[2],q[3]) for q in X['lines'][ln]['points']])
+def rowsof(lid): return [(r[0],r[2],r[3],r[4],r[5]) for r in dl[lid]['samples']]
+DL={'you':'test3-L51','best':'test3-L35','pro':'pro-P1-15.157'}
+for k,lid in DL.items(): FL['dots'][k]=[[round(t,2),round(x,1),round(y,1),mph] for t,stn,x,y,mph in rowsof(lid)]
+# Target has no observed lap: walk the target line on the Pro Line's station-time curve, stretched to a lap halfway between L35 and the Pro lap (illustrative only)
+TP=X['lines']['target_v1']['points'];TLAP=round((15.813+15.157)/2,3);kk=TLAP/15.157
+def tpt(stn):
+    i=min(range(len(TP)),key=lambda j:abs(TP[j][0]-stn));return TP[i][2],TP[i][3]
+FL['dots']['tg']=[[round(t*kk,2),round(tpt(stn)[0],1),round(tpt(stn)[1],1),None] for t,stn,x,y,mph in rowsof('pro-P1-15.157')]
+FL['laps']={'you':15.914,'best':15.813,'pro':15.157,'tg':TLAP}
+im=Image.open(os.path.join(PACK,'png','Bristol_full.png')).convert('RGB').resize((960,480),Image.LANCZOS).quantize(48)
+bio=io.BytesIO();im.save(bio,'PNG',optimize=True);FL['img']='data:image/png;base64,'+base64.b64encode(bio.getvalue()).decode()
+b['fl']=FL
 xs=[v for r in B for v in (r[1][0],r[2][0])];ys=[v for r in B for v in (r[1][1],r[2][1])];b['bb']=[round(min(xs)-50),round(min(ys)-50),round(max(xs)-min(xs)+100),round(max(ys)-min(ys)+100)]
 b['secp']=secp;b['surf']=surf;b['lb']=lb;b['cv']=cv
 json.dump(Dm,open('maps.json','w'),separators=(',',':'),ensure_ascii=False)
