@@ -1,5 +1,5 @@
 """Adds the Bristol Track Coach block (tc) to data.json from Grokbot's sector tracker.
-Usage: python3 -I source/ingest_bristol_tc.py /path/to/bristol-sector-tracker.json
+Usage: python3 -I source/ingest_bristol_tc.py /path/to/bristol-sector-tracker.json [/path/to/bristol-lines-v2.json]
 Aggregates only. Four groups: FS (S1+S5), T1-T2 (S2), BS (S3), T3-T4 (S4)."""
 import json,sys,statistics as st
 T=json.load(open(sys.argv[1]))
@@ -29,8 +29,24 @@ fixes=[
  {'s':1,'t':'T1 to T2 middle: hold 108 to 110','c':'Keep the middle-groove line and the same lift spot. Do not add a second lift. Worth about 0.2 s a lap.','e':'After the spin the middle dropped to 100 to 103 mph (seen).'},
  {'s':3,'t':'Copy T3 to T4 into T1 to T2','c':'A lower mid-corner means less wheel on exit, so you reach the gas sooner without the rear stepping out.','e':'T3 to T4 is your steadiest corner in all three tests.'}]
 st_=dict(median=T['comparison_tests_1_2_3']['lap_median']['B3'],best=T['comparison_tests_1_2_3']['best']['B3'],theory=last['summary'].get('theoretical_best_s'),goal=14.976)
+corners=[]
+if len(sys.argv)>2:
+    L=json.load(open(sys.argv[2]))
+    # lane ranges are in car widths off the yellow line (0 = on it, ~6 = wall); read from Grok's text, labeled seen/guess
+    lanes={'T1-T2':{'usual':[2,3],'best':[1,1.5],'exit':[3,4],'wall':'wall on L1, L2, L7 exit; L12 and L31 T2 exit'},
+           'T3-T4':{'usual':[1,2],'best':[1,1.5],'exit':[2,3],'wall':'never on the wall'}}
+    for c in L['corners']:
+        k=c['corner'];fl=c['first_line']
+        corners.append({'k':k,'name':'Turns 1 and 2' if k=='T1-T2' else 'Turns 3 and 4','s':1 if k=='T1-T2' else 3,
+          'before':c['straight_before'],'lift':c['lift'],'lane':lanes[k],
+          'best_min':c['your_best_min_mph'],'med_min':c['median_min_mph'],'med_exit':c['median_exit_mph'],
+          'ref':c.get('reference_lap'),'best_sector':c['best_sector_s'],
+          'steps':[[a,b] for a,b in fl.items() if a!='no_go'] ,'nogo':fl.get('no_go'),'status':c['status']})
+    inc={'saves':'Loose saves, no contact (L40, L42, L43, L52, test 3): caught the slide off T2, lifted down the backstretch.',
+         'hits':'Wall contact, not saves (test 2 L18-19 and L21): loose off T4, hit the inside pit wall past the line. Stay against the outside wall to the lift point.'}
 D=json.load(open('data.json'))
 b=[t for t in D['tracks'] if t['track']=='Bristol'][0]
 b['tc']={'src':'Grokbot sector tracker, tests 1 to 3 (Dec 1). Sector splits are by distance, about 0.15 s absolute.','stats':st_,'sectors':sec,'fixes':fixes}
+if corners:b['tc']['corners']=corners;b['tc']['inc']=inc;b['tc']['src2']='Grokbot lines v2, tests 1 to 3. Lanes read in car widths off the yellow line (about 6 widths of track); lift points are guesses.'
 json.dump(D,open('data.json','w'),separators=(',',':'),ensure_ascii=False)
 print(json.dumps(b['tc']['stats']),[ (s['k'],s['med'],s['best']) for s in sec])
