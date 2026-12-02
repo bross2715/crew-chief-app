@@ -302,7 +302,7 @@ html[data-th=light] .yl{color:#3a4658}html[data-th=light] .cmp,html[data-th=ligh
 html[data-th=light] .big3 b.g,html[data-th=light] b.g{color:var(--green)}html[data-th=light] .mut{color:var(--mut)}
 html[data-th=light] button{background:var(--c1);border-color:var(--line)}html[data-th=light] .thb{background:var(--c1)}
 #tb{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
-#tb .hb{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--c2);color:var(--txt);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
+#tb [hidden]{display:none!important}#tb .hb{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--c2);color:var(--txt);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}
 #tb .tt{flex:1;font-family:var(--hd);font-style:italic;font-weight:800;font-size:21px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tb .tt em{font-style:normal;color:var(--mut);font-weight:600;font-size:14px;margin-left:6px;text-transform:none;letter-spacing:0}
 .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 66px)!important;padding-bottom:96px!important}
 .bar{display:none!important}.ctabs{position:static!important}
@@ -315,7 +315,7 @@ body.dro #dr{transform:none}body.dro #scr{opacity:1;pointer-events:auto}
 #dr .di.on{background:var(--brand);color:#fff}#dr .di small{margin-left:auto;color:var(--mut);font-size:12px;font-weight:600}#dr .di.on small{color:#ffe3e6}
 #sb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:55;display:none;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--c1);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #sb.on{display:flex}#sb button{width:54px;height:46px;border-radius:999px;border:0;background:var(--c2);color:var(--txt);font-size:26px;font-weight:700;line-height:1}#sb .sl{min-width:128px;text-align:center;font-family:var(--hd);font-weight:800;font-size:22px;letter-spacing:.4px;line-height:1.05}#sb .sl small{display:block;font-family:var(--bd);font-weight:600;font-size:11px;color:var(--mut);letter-spacing:.3px}
-</style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><div class="tt" id="tbt">Crew Chief HQ</div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
+</style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><button class="hb" data-back aria-label="Back" hidden>&lsaquo;</button><button class="hb" data-home aria-label="Home" hidden>&#8962;</button><div class="tt" id="tbt">Crew Chief HQ</div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d5a"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#2ee27a"/></linearGradient>
 </defs></svg>
@@ -934,6 +934,7 @@ var spt=e.target.closest("[data-spot]");if(spt){selSpot(spt.getAttribute("data-s
 var sn=e.target.closest("[data-snap]");if(sn){snapI=+sn.getAttribute("data-snap");render(cur);return}
 var tr=e.target.closest("[data-track]");if(tr){openTrack(tr.getAttribute("data-track"));return}
 var op=e.target.closest("[data-open]");if(op){openTrack(op.getAttribute("data-open"));return}
+var bk=e.target.closest("[data-back]");if(bk){goBack();return}
 if(e.target.closest("[data-home]")){goHome();return}
 var nv=e.target.closest("[data-nav]");if(nv&&cur){var i=ALL.indexOf(cur),k=ALL.length;openTrack(ALL[(i+Number(nv.getAttribute("data-nav"))+k)%k])}});
 document.getElementById("cls").addEventListener("click",function(){sheet.hidden=true});
@@ -956,14 +957,17 @@ var th=document.querySelector("#tb .thb");if(th)th.innerHTML=document.documentEl
 var sb=document.getElementById("sb"),lb=document.getElementById("sbl"),on=false;
 if(crew){if(crewTab==="fix"&&fixMode==="turn"&&t.corners&&t.corners.full){var o=ordT(t),i=o.indexOf(cornSel);lb.innerHTML=esc(cornSel)+'<small>turn '+(i+1)+' of '+o.length+'</small>';on=true}
 else if(crewTab==="runs"){var R=t.crew.runs,run=R.filter(function(x){return x.id===runSel})[0]||R[R.length-1];lb.innerHTML=esc(run.tag.split(" \u00b7 ")[0])+'<small>run '+(R.indexOf(run)+1)+' of '+R.length+'</small>';on=true}}
-sb.classList.toggle("on",on)}
+sb.classList.toggle("on",on);var bb=document.querySelector("#tb [data-back]"),hh=document.querySelector("#tb [data-home]");if(bb)bb.hidden=!cur&&!NV.length;if(hh)hh.hidden=!cur}
 function stepGo(d){var t=cur&&trk(cur);if(!t||!t.crew)return;var y=window.scrollY;
 if(crewTab==="fix"){var o=ordT(t),i=o.indexOf(cornSel);i=(i+d+o.length)%o.length;if(i<0)i=0;cornSel=o[i]}
 else if(crewTab==="runs"){var R=t.crew.runs,i=R.length-1;R.forEach(function(x,n){if(x.id===runSel)i=n});runSel=R[(i+d+R.length)%R.length].id;runPick=null}
 document.getElementById("cbody").innerHTML=crewBody(t);window.scrollTo(0,y);updTb()}
 (function(){var rc=renderCrew,rh=renderHome,sc=setCrewTab,ro=renderOther;renderOther=function(n){ro(n);updTb()};renderCrew=function(n){rc(n);updTb()};renderHome=function(){rh();updTb()};setCrewTab=function(k){sc(k);updTb()}})();
-function openTrack(n){snapI=1e9;render(n);window.scrollTo(0,0);try{history.replaceState(null,"","#"+encodeURIComponent(n))}catch(x){}}
-function goHome(){renderHome();window.scrollTo(0,0);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}}
+var NV=[],NVskip=false;
+function navSnap(){return{n:cur,tab:crewTab}}
+function goBack(){var p=NV.pop();NVskip=true;try{if(!p||!p.n){goHome()}else{crewTab=p.tab||crewTab;openTrack(p.n)}}finally{NVskip=false}updTb()}
+function openTrack(n){if(!NVskip&&cur!==n)NV.push(navSnap());snapI=1e9;render(n);try{updTb()}catch(x){}window.scrollTo(0,0);try{history.replaceState(null,"","#"+encodeURIComponent(n))}catch(x){}}
+function goHome(){if(!NVskip&&cur!==null)NV.push(navSnap());renderHome();try{updTb()}catch(x){}window.scrollTo(0,0);try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}}
 function boot(){var h="";try{h=decodeURIComponent((location.hash||"").slice(1))}catch(x){}
 var pr=h.split("/");h=pr[0];if(pr[1]&&/^(setup|track|fix|times|runs)$/.test(pr[1]))crewTab=pr[1];if(pr[2]&&/^(N24|[A-Z])$/.test(pr[2]))runSel=pr[2];if(pr[3])runPick=/^S\d$/.test(pr[3])?{k:'s',id:pr[3]}:{k:'t',id:pr[3]};if(h&&ALL.indexOf(h)>=0)openTrack(h);else renderHome()}
 if(D&&MAPS)boot();else{document.getElementById("main").innerHTML='<div class="mut" style="padding:48px 8px">Loading Crew Chief HQ...</div>';
