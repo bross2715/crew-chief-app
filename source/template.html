@@ -315,7 +315,26 @@ body.dro #dr{transform:none}body.dro #scr{opacity:1;pointer-events:auto}
 #dr .di.on{background:var(--brand);color:#fff}#dr .di small{margin-left:auto;color:var(--mut);font-size:12px;font-weight:600}#dr .di.on small{color:#ffe3e6}
 #sb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:55;display:none;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--c1);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #sb.on{display:flex}#sb button{width:54px;height:46px;border-radius:999px;border:0;background:var(--c2);color:var(--txt);font-size:26px;font-weight:700;line-height:1}#sb .sl{min-width:128px;text-align:center;font-family:var(--hd);font-weight:800;font-size:22px;letter-spacing:.4px;line-height:1.05}#sb .sl small{display:block;font-family:var(--bd);font-weight:600;font-size:11px;color:var(--mut);letter-spacing:.3px}
-</style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><button class="hb" data-back aria-label="Back" hidden>&lsaquo;</button><button class="hb" data-home aria-label="Home" hidden>&#8962;</button><div class="tt" id="tbt">Crew Chief HQ</div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
+
+/* Personal Best Sim look */
+:root{--bg:#111110;--c1:#1b1b19;--c2:#262623;--c3:#1b1b19;--line:#46443d;--txt:#f7f4eb;--t2:#d8d5cb;--mut:#b9b7ae;--gold:#ffc676;--brand:#ffc676;--cy:#5de1d1;--grid:rgba(255,255,255,.05);--green:#7ce65c}
+html:not([data-th=light]) body{background:var(--bg)!important}
+html:not([data-th=light]) .hero2{background:linear-gradient(180deg,#1b1b19,#141413)}
+html:not([data-th=light]) .hero2 .go{background:var(--gold);color:#111110;border-radius:10px}
+html:not([data-th=light]) .hero2 .rn{color:var(--gold)}
+.card,.tile,.hero2{border-radius:14px}
+.sk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);margin:6px 12px 0 0}.sk i{width:14px;height:4px;border-radius:3px;display:inline-block}
+#bb{position:fixed;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:55;display:none;gap:8px;padding:8px;background:var(--c1);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+body.hasbb #bb{display:grid;grid-template-columns:repeat(3,1fr)}
+#bb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--mut);font:700 13px var(--hd);letter-spacing:.9px;text-transform:uppercase;padding:9px 4px;border-radius:13px;min-height:58px;cursor:pointer}
+#bb button svg{width:24px;height:24px}
+#bb button.on{background:#ffc676;color:#111110}
+html[data-th=light] #bb button.on{color:#111110}
+body.hasbb #main{padding-bottom:110px}
+body.hasbb #sb{bottom:96px!important}
+body.hasbb .ctabs{display:none}
+@media(min-width:900px){#bb{left:50%;right:auto;width:520px;transform:translateX(-50%)}}
+</style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><button class="hb" data-back aria-label="Back" hidden>&lsaquo;</button><button class="hb" data-home aria-label="Home" hidden>&#8962;</button><div class="tt" id="tbt">Crew Chief HQ</div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="bb" role="navigation" aria-label="Track sections"><button data-bb="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/></svg>Garage</button><button data-bb="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>Fix</button><button data-bb="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2 4 2 4H5"/></svg>Race plan</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d5a"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#2ee27a"/></linearGradient>
 </defs></svg>
@@ -476,7 +495,7 @@ if(N){x+='<div class="kv"><b>Setup</b><span>'+esc(N.setup)+'</span></div><div cl
 x+='<div class="plan" style="margin-top:12px"><div><b>What worked</b>'+N.worked.map(esc).join('<br>')+'</div><div><b>What cost you</b>'+N.cost.map(esc).join('<br>')+'</div><div><b>Drills before the next race</b>'+N.drills.map(esc).join('<br>')+'</div></div><div class="mut sm" style="margin-top:8px">'+N.tag+'</div>'}
 else x+='<div class="mut sm" style="margin-top:10px">Hub numbers only. Send me your notes on this race and I will add the breakdown.</div>';
 return x+'</div>'}
-function coachCard(){var C=D.coach||[];if(!C.length)return'';return'<div class="card" style="grid-column:span 12;margin-top:12px"><div class="lbl">Coach file<em>recurring issues across races</em></div><div class="plan">'+C.map(function(c){return'<div><b>'+esc(c.issue)+' &middot; '+esc(c.status)+' '+c.tag+'</b>'+esc(c.evidence)+'<br><span style="color:#fff">Drill: '+esc(c.drill)+'</span></div>'}).join('')+'</div></div>'}
+function coachCard(){var C=D.coach||[];if(!C.length)return'';return'<div class="card" style="grid-column:span 12;margin-top:12px"><div class="lbl">Coach file<em>recurring issues across races</em></div><div class="plan">'+C.map(function(c){return'<div><b>'+esc(c.issue)+' &middot; '+esc(c.status)+' '+c.tag+'</b>'+esc(c.evidence)+'<br><span style="color:var(--t2)">Drill: '+esc(c.drill)+'</span></div>'}).join('')+'</div></div>'}
 function resultOf(n){var t=trk(n),q=t&&t.league;return q&&q.fin?q:null}
 function hero(n,extra,full){var no=raceNo(n),t=trk(n),q=resultOf(n),st;
 if(!no)st='Off this season\'s schedule';else if(no<=RACED)st=(q?'Raced':'Raced, not driven by you');else st=(no===RACED+1?'Next race':'Upcoming');
@@ -645,7 +664,7 @@ function bestStitch(R){var tot=0,from=[];UN.forEach(function(u){var b=1e9;R.forE
 function gameTiles(t){var P=proj(t),L=P.L,prev=P.R[P.R.length-2],gr=L.sectors.filter(function(q){return q.tier==="green"}).length,fa=0,fb=0;UN.forEach(function(u){var g=unGap(L,u);if(g>0)fa+=g;if(prev){var h=unGap(prev,u);if(h>0)fb+=h}});
 return'<div class="card"><div class="lbl">The game<em>fill every sector green</em></div><div class="big3"><div><small>Green sectors</small><b class="'+(gr?'g':'')+'">'+gr+' of 7</b></div><div><small>Time to find</small><b>'+fa.toFixed(1)+' s</b></div><div><small>Since last run</small><b class="'+(prev&&fa<fb?'g':'')+'">'+(prev?(fa<=fb?'-':'+')+Math.abs(fa-fb).toFixed(1)+' s':'n/a')+'</b></div></div><div class="mut sm" style="margin-top:8px">Time to find is how many seconds a lap you give away to the target in your slow sectors. Lower is better, zero is all green.</div></div>'}
 function lapTxt(v){return fmtT(v)}
-function coachCard(t){var C=[["Trail brake into T1","Brake in a straight line up the hill, then ease off the brake as you turn so the car rotates before you touch the throttle. The exit matters more than the entry.","Your data: two wide runs at the T1 exit in Run 4, both on too much throttle too early."],["Esses: smooth beats fast","Keep the stick and trigger smooth through T3 to T5. At T3 stay on the left curb and keep turning left, it opens up T4 and sets up T5 and T6.","Your data: the esses are your steadiest part, the cuts at T5 and T6 are the only leak."],["Braking markers, not the colored line","Pick a fixed object, like the overhead gantry before 6A, and brake at the same spot every lap. Do not follow the line on the screen.","Your data: one 6A overshoot cost about 9 s."],["Plan for tire fade","Real Cup cars on this tire lose about 1.5 s over 10 laps, and Goodyear aims for up to 3 s over a run. Lower pressure grips more but wears faster, higher wears less but grips less (an older NASCAR game guide).","Your data: 17.5 psi on new tires gave your best lap. Wear on 17.5 is still not measured, so the next run records it."],["Throttle exits decide tire wear","The new tire model punishes aggressive exits. One guide suggests Throttle Non Linear 50 as a starting point. You run 70, so the 70 stays on trial.","Your data: no T15 spin in Run 4, but only 2 clean laps."],["Fix the braking zone before the setup","If a braking zone is messy, work on the zone first. Then change the car.","Your data: setup changes helped, but 6A and T1 are driver fixes."]];
+function cotaPlaybook(t){var C=[["Trail brake into T1","Brake in a straight line up the hill, then ease off the brake as you turn so the car rotates before you touch the throttle. The exit matters more than the entry.","Your data: two wide runs at the T1 exit in Run 4, both on too much throttle too early."],["Esses: smooth beats fast","Keep the stick and trigger smooth through T3 to T5. At T3 stay on the left curb and keep turning left, it opens up T4 and sets up T5 and T6.","Your data: the esses are your steadiest part, the cuts at T5 and T6 are the only leak."],["Braking markers, not the colored line","Pick a fixed object, like the overhead gantry before 6A, and brake at the same spot every lap. Do not follow the line on the screen.","Your data: one 6A overshoot cost about 9 s."],["Plan for tire fade","Real Cup cars on this tire lose about 1.5 s over 10 laps, and Goodyear aims for up to 3 s over a run. Lower pressure grips more but wears faster, higher wears less but grips less (an older NASCAR game guide).","Your data: 17.5 psi on new tires gave your best lap. Wear on 17.5 is still not measured, so the next run records it."],["Throttle exits decide tire wear","The new tire model punishes aggressive exits. One guide suggests Throttle Non Linear 50 as a starting point. You run 70, so the 70 stays on trial.","Your data: no T15 spin in Run 4, but only 2 clean laps."],["Fix the braking zone before the setup","If a braking zone is messy, work on the zone first. Then change the car.","Your data: setup changes helped, but 6A and T1 are driver fixes."]];
 return'<div class="card"><div class="lbl">Coach\'s playbook<em>from NASCAR and sim coaches, tied to your laps</em></div>'+C.map(function(x){return'<div class="lev" style="display:block"><b>'+esc(x[0])+'</b><span style="display:block;color:var(--t2);margin:3px 0">'+esc(x[1])+'</span><span style="display:block;color:var(--cy);font-size:13px">'+esc(x[2])+'</span></div>'}).join('')+'<div class="mut sm" style="margin-top:8px">Sources: Blayze (COTA mistakes), Track Titan COTA guide, NASCAR.com tire reports, Box This Lap and Game Blurb NASCAR 26 guides, GamingBolt review. Where a guide is from a different game it says so.</div></div>'}
 function runCompare(t){var P=proj(t),R=P.R,pro=98.431,st=bestStitch(R),avgTyp=0;R.forEach(function(x){avgTyp+=secSum(x,"m")});avgTyp/=R.length;
 var h='<div class="card"><div class="lbl">Each run against the Pro Line<em>1:38.431</em></div><table class="stbl"><tr><th>Run</th><th>Best lap</th><th>Behind</th><th>Typical</th><th>Behind</th></tr>'+R.map(function(x){var b=lapSec(x.best),m=secSum(x,"m");return'<tr><td>'+esc(x.tag.split(' · ')[0])+'</td><td>'+esc(x.best)+'</td><td>+'+(b-pro).toFixed(1)+'</td><td>'+fmtT(m)+'</td><td>+'+(m-pro).toFixed(1)+'</td></tr>'}).join('')+'</table></div>';
@@ -878,6 +897,16 @@ if(crewTab==="runs")return raceRecap(t)+runsTab(t);if(crewTab==="setup")return s
 function lastRaceCard(t){var r=t.last_race;if(!r)return'';return'<div class="card" style="margin:12px 0"><div class="lbl">'+esc(r.title)+'<em>'+esc(r.sub)+'</em></div><div class="res" style="margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:10px 24px">'+r.stats.map(function(x){return'<div><small style="display:block">'+esc(x[0])+'</small><b style="display:block">'+esc(x[1])+'</b></div>'}).join('')+'</div><div class="mut sm" style="margin:0 0 8px">'+esc(r.line)+'</div><div class="plan">'+r.fixes.map(function(f){return'<div><b>'+esc(f.turn)+'</b>'+esc(f.note)+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener" style="color:var(--gold,#ffc76b)">Watch</a>':'')+'</div>'}).join('')+'</div><div class="mut sm" style="margin-top:8px">'+esc(r.foot)+'</div><button data-ctab="runs" style="margin-top:10px;width:100%;min-height:44px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;font-weight:700">Full race recap, times and what is missing</button></div>'}
 function renderCrew(name){var t=trk(name),tabs=[["setup","Crew"],["track","Track"],["fix","Coach"],["times","Times"],["runs","Runs"]];
 document.getElementById("main").innerHTML=bar(name)+hero(name,'')+lastRaceCard(t)+'<nav class="ctabs">'+tabs.map(function(x){return'<button data-ctab="'+x[0]+'" class="'+(crewTab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</nav><div class="cbody" id="cbody">'+crewBody(t)+'</div>';if(crewTab==="track"&&!(t.corners&&t.corners.full))repInit()}
+var SECC=["#5fd0ff","#ffc83d","#2ee27a","#ff7a5c","#b58bff"];
+function secMapCard(n){var m=MAPS[MAPKEY[n]||n];if(!m||!m.sec)return'';
+var s='<svg viewBox="0 0 '+m.w+' '+m.h+'" role="img" aria-label="'+esc(n)+' sectors"><path fill-rule="evenodd" d="'+m.d+'" style="fill:rgba(128,140,155,.3)"/>';
+m.sec.forEach(function(q,i){s+='<path d="'+q.d+'" fill="none" stroke="'+SECC[i]+'" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>'});
+if(m.sf)s+='<line x1="'+m.sf[0][0]+'" y1="'+m.sf[0][1]+'" x2="'+m.sf[1][0]+'" y2="'+m.sf[1][1]+'" stroke="#fff" stroke-width="1.8" stroke-dasharray="1.3 1.3"/>';
+s+='</svg>';
+var lg=m.sec.map(function(q,i){return'<span class="sk"><i style="background:'+SECC[i]+'"></i>'+esc(q.n)+'</span>'}).join('');
+return'<div class="card" style="grid-column:span 12"><div class="lbl">Sectors<em>five gates, draft map</em></div><div style="max-width:620px;margin:4px auto 0">'+s+'</div><div>'+lg+'</div><div class="mut sm" style="margin-top:8px">Cars run counterclockwise, start/finish at the bottom. Traced from an aerial photo. Sector times fill in once the tracker rows are loaded.</div></div>'}
+var bview="fix";
+function setBb(){var t=cur&&trk(cur),on=!!t;document.body.classList.toggle("hasbb",on);if(!on)return;var k=t.crew?({setup:"garage",fix:"fix",times:"plan"})[crewTab]:bview;Array.prototype.forEach.call(document.querySelectorAll("#bb button"),function(b){b.classList.toggle("on",b.getAttribute("data-bb")===k)})}
 function render(name){cur=name;
 var t=trk(name);if(!t){renderOther(name);return}
 if(t.report&&t.crew){renderCrew(name);return}
@@ -885,21 +914,19 @@ var L=D.laps.filter(function(x){return x.track===name&&x.series==="main"}),O=D.l
 var S=D.setups.filter(function(x){return x.track===name});
 var first=L.length?L[0].lap:null,pb=t.pb;
 var solo=soloLaps(L).map(function(l){return l.lap}),hot=solo.length?Math.min.apply(null,solo):null,bs=best(S,t);
-var h=bar(name)+hero(name,'');
-h+='<div class="bento">';
-h+=reportCard(t)+cornerList(t)+progressCard(t)+proCard(t);h+=recapCard(name);h+='<div class="card" style="grid-column:span 12"><div class="mini"><div><small>Hot lap (solo)</small><b class="g">'+f3(hot)+'</b></div><div><small>Qualifying</small><b>'+(t.comp_lap?f3(t.comp_lap):'n/a')+'</b></div><div><small>Race setup</small><b class="y">'+(bs?bs.id:'n/a')+'</b></div></div></div>';
-h+='<div class="card s6"><div class="lbl">Key issue</div><div style="font-size:13.5px;line-height:1.45">'+(t.key_issue||"None logged")+'</div></div><div class="card s6"><div class="lbl">Next objective</div><div style="font-size:13.5px;line-height:1.45;color:var(--t2)">'+(t.next_obj||'None set')+'</div></div>';
-h+=controllerCard(t)+hotCard(L)+stintCard(t);
-h+=seasonCard(name);
-h+='<div class="card" style="grid-column:span 12"><div class="lbl">Setups<em>newest first</em></div>'+scoreCards(S,t)+'</div>';
-h+='<div class="card" style="grid-column:span 12"><div class="lbl">Notes<em>your commentary and crew chief alerts</em></div><div style="max-height:420px;overflow:auto">'+feed(t)+'</div></div>';
+var h=bar(name)+hero(name,'')+'<div class="bento">';
+if(bview==="garage"){
+h+=controllerCard(t)+'<div class="card" style="grid-column:span 12"><div class="lbl">Setups<em>newest first</em></div>'+scoreCards(S,t)+'</div>'+carCard(t)+readCard(t)+compareCard(t)}
+else if(bview==="plan"){
+h+='<div class="card s6"><div class="lbl">Next objective</div><div style="font-size:14px;line-height:1.5;color:var(--t2)">'+(t.next_obj||'None set')+'</div></div><div class="card s6"><div class="lbl">Race setup</div><div class="mini"><div><small>Setup</small><b class="y">'+(bs?bs.id:'n/a')+'</b></div><div><small>Best lap</small><b class="g">'+f3(pb)+'</b></div><div><small>Target</small><b>'+f3(t.target)+'</b></div></div></div>';
+h+=recapCard(name)+seasonCard(name)+paceCard(t,L)+'<div class="card s4"><div class="lbl">Lap trend</div>'+(lapChart(L)||'<div class="mut sm">Needs at least two laps.</div>')+'</div>';
+h+='<div class="card" style="grid-column:span 12"><div class="lbl">All laps<em>'+(name==="Darlington"?"unordered samples":"as logged")+'</em></div><div style="max-height:520px;overflow:auto">'+lapList(L,O,pb,name,t)+'</div></div>'}
+else{
+h+=secMapCard(name)+reportCard(t)+cornerList(t)+progressCard(t)+proCard(t);
+h+='<div class="card s6"><div class="lbl">Key issue</div><div style="font-size:14px;line-height:1.5">'+(t.key_issue||"None logged")+'</div></div><div class="card s6"><div class="lbl">Hot lap (solo)</div><div class="mini"><div><small>Best</small><b class="g">'+f3(hot)+'</b></div><div><small>Qualifying</small><b>'+(t.comp_lap?f3(t.comp_lap):'n/a')+'</b></div></div></div>';
+h+=hotCard(L)+stintCard(t);
+h+='<div class="card" style="grid-column:span 12"><div class="lbl">Notes<em>your commentary and crew chief alerts</em></div><div style="max-height:420px;overflow:auto">'+feed(t)+'</div></div>'}
 h+='</div>';
-h+='<details class="more" style="margin-top:12px"><summary>More detail: pace, car status, compare, race control, all laps</summary><div class="bento" style="margin-top:12px">';
-h+='<div class="card strip" style="grid-column:span 12"><span class="t">Fastest lap</span><div class="k"><small>Personal best</small><b>'+f3(pb)+'</b></div><div class="k"><small>Target</small><b class="y">'+f3(t.target)+'</b></div><div class="k"><small>Gain from first lap</small><b>'+(first&&pb?'-'+(first-pb).toFixed(3):'n/a')+'</b></div><span class="chip" style="margin-left:auto">'+tag(t.pb_status)+'</span></div>';
-h+=paceCard(t,L)+setupCard(S)+'<div class="card s4"><div class="lbl">Lap trend</div>'+(lapChart(L)||'<div class="mut sm">Needs at least two laps.</div>')+'</div>';
-h+=carCard(t)+readCard(t)+compareCard(t);
-h+='<div class="card s6"><div class="lbl">All laps<em>'+(name==="Darlington"?"unordered samples":"as logged")+'</em></div><div style="max-height:520px;overflow:auto">'+lapList(L,O,pb,name,t)+'</div></div>';
-h+='</div></details>';
 document.getElementById("main").innerHTML=h;repInit()}
 function fmt(v){return v==null?"not set":Number(v).toFixed(1)}
 function buildMsg(s){var L=[s.track+" setup "+s.id];
@@ -934,6 +961,7 @@ var spt=e.target.closest("[data-spot]");if(spt){selSpot(spt.getAttribute("data-s
 var sn=e.target.closest("[data-snap]");if(sn){snapI=+sn.getAttribute("data-snap");render(cur);return}
 var tr=e.target.closest("[data-track]");if(tr){openTrack(tr.getAttribute("data-track"));return}
 var op=e.target.closest("[data-open]");if(op){openTrack(op.getAttribute("data-open"));return}
+var bbk=e.target.closest("[data-bb]");if(bbk){var bk2=bbk.getAttribute("data-bb"),bt2=cur&&trk(cur);setMenu(false);if(bt2&&bt2.crew){var mp={garage:"setup",fix:"fix",plan:"times"};crewTab=mp[bk2];setCrewTab(crewTab)}else if(bt2){bview=bk2;render(cur);updTb()}window.scrollTo(0,0);return}
 var bk=e.target.closest("[data-back]");if(bk){goBack();return}
 if(e.target.closest("[data-home]")){goHome();return}
 var nv=e.target.closest("[data-nav]");if(nv&&cur){var i=ALL.indexOf(cur),k=ALL.length;openTrack(ALL[(i+Number(nv.getAttribute("data-nav"))+k)%k])}});
@@ -947,6 +975,7 @@ function drHtml(){var t=cur&&trk(cur),crew=t&&t.crew,tabs=[["setup","\u2699","Cr
 var light=document.documentElement.getAttribute("data-th")==="light",h='<div class="dh"><b>Crew Chief <i>HQ</i></b><button class="hb" data-menu aria-label="Close" style="width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--c2);color:var(--txt);font-size:20px">&times;</button></div>';
 h+='<div class="dg">Race'+(cur?' &middot; '+esc(cur):'')+'</div>';
 tabs.forEach(function(x){h+='<button class="di'+(crew&&crewTab===x[0]?' on':'')+'" data-dtab="'+x[0]+'"><u>'+x[1]+'</u>'+x[2]+'<small>'+x[3]+'</small></button>'});
+if(cur&&!crew&&trk(cur)){[["garage","Garage","setups, controller"],["fix","Fix","track coach"],["plan","Race plan","pace, laps"]].forEach(function(x){h+='<button class="di" data-bb="'+x[0]+'"><u>\u25CF</u>'+x[1]+'<small>'+x[2]+'</small></button>'})}
 h+='<div class="dg">Circuits</div><button class="di" data-home><u>\u2302</u>All circuits</button>';
 if(cur)h+='<button class="di" data-nav="-1"><u>\u2039</u>Previous circuit</button><button class="di" data-nav="1"><u>\u203A</u>Next circuit</button>';
 h+='<div class="dg">Display</div><button class="di" data-theme><u>'+(light?"\u263E":"\u2600")+'</u>'+(light?"Night mode":"Day mode")+'</button>';return h}
@@ -957,7 +986,7 @@ var th=document.querySelector("#tb .thb");if(th)th.innerHTML=document.documentEl
 var sb=document.getElementById("sb"),lb=document.getElementById("sbl"),on=false;
 if(crew){if(crewTab==="fix"&&fixMode==="turn"&&t.corners&&t.corners.full){var o=ordT(t),i=o.indexOf(cornSel);lb.innerHTML=esc(cornSel)+'<small>turn '+(i+1)+' of '+o.length+'</small>';on=true}
 else if(crewTab==="runs"){var R=t.crew.runs,run=R.filter(function(x){return x.id===runSel})[0]||R[R.length-1];lb.innerHTML=esc(run.tag.split(" \u00b7 ")[0])+'<small>run '+(R.indexOf(run)+1)+' of '+R.length+'</small>';on=true}}
-sb.classList.toggle("on",on);var bb=document.querySelector("#tb [data-back]"),hh=document.querySelector("#tb [data-home]");if(bb)bb.hidden=!cur&&!NV.length;if(hh)hh.hidden=!cur}
+sb.classList.toggle("on",on);var bb=document.querySelector("#tb [data-back]"),hh=document.querySelector("#tb [data-home]");if(bb)bb.hidden=!cur&&!NV.length;if(hh)hh.hidden=!cur;setBb()}
 function stepGo(d){var t=cur&&trk(cur);if(!t||!t.crew)return;var y=window.scrollY;
 if(crewTab==="fix"){var o=ordT(t),i=o.indexOf(cornSel);i=(i+d+o.length)%o.length;if(i<0)i=0;cornSel=o[i]}
 else if(crewTab==="runs"){var R=t.crew.runs,i=R.length-1;R.forEach(function(x,n){if(x.id===runSel)i=n});runSel=R[(i+d+R.length)%R.length].id;runPick=null}
