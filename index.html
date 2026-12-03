@@ -493,7 +493,7 @@ var card=function(s){var cls=s.status==="preferred"?"pref":(s.status==="rejected
 var sn=snaps.filter(function(x){return x.label.indexOf(s.id)===0}).pop();
 var tires=sn?['lf','rf','lr','rr'].map(function(k){return sn.tires[k].p}).join(' / ')+' at '+sn.label.split(' · ')[1].replace('practice ',''):null;
 return'<div class="su '+cls+'"><div class="h"><b>'+s.id+'</b><small>'+(s.best_lap?'<span class="y" style="font:700 17px var(--hd)">'+f3(s.best_lap)+'</span> · ':'')+(s.preset||"custom")+' · '+s.status+'</small></div><div class="psi">'+pv("LF",s.lf)+pv("RF",s.rf)+pv("LR",s.lr)+pv("RR",s.rr)+pv("WEDGE",s.wedge)+'</div>'+
-(s.band?'<div class="kv"><b>Consistency</b><span>'+s.band+'</span></div>':'')+(tires?'<div class="kv"><b>Tires</b><span>'+tires+'</span></div>':'')+(s.verdict?'<div class="kv"><b>Verdict</b><span>'+s.verdict+'</span></div>':'')+
+(s.band?'<div class="kv"><b>Consistency</b><span>'+s.band+'</span></div>':'')+(tires?'<div class="kv"><b>Tires</b><span>'+tires+'</span></div>':'')+(s.vals?'<div class="kv"><b>Values</b><span>'+s.vals+'</span></div>':'')+(s.verdict?'<div class="kv"><b>Verdict</b><span>'+s.verdict+'</span></div>':'')+
 '<details><summary>Full notes</summary><p style="margin-top:6px">'+s.handling+'</p></details><button class="send" data-id="'+s.id+'">Send to team</button></div>'};
 var all=S.slice().reverse(),a=all.slice(0,4).map(card).join(''),b=all.slice(4).map(card).join('');
 return'<div class="sets">'+a+'</div>'+(b?'<details style="margin-top:12px"><summary>Older setups ('+(all.length-4)+')</summary><div class="sets" style="margin-top:10px">'+b+'</div></details>':'')}

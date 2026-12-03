@@ -130,5 +130,15 @@ for row in ct['rows']:
     if row[0]=='Throttle Non Linear': row[1]=80
 ct['note']="COTA custom values with Braking Strength 65 (Brandon's word). Throttle Non Linear went from 70 to 80 for the last two sessions, Tests 4 and 5 (Brandon's word, not visible on the video). An oval profile from a community guide (Steering Non Linear 50, Throttle and Brake Non Linear 100) is queued as a later A/B test. No Bristol specific controller values exist anywhere, so every value here is a test, not a recommendation."
 bt['next_obj']="Throttle Non Linear 80 is loaded (Tests 4 and 5). Next: stop the loose exits off T4 and T2, and learn to run the top line as well as the bottom line (Brandon's words). Wedge is 48."
+
+# ---------- new setups: tests 4 and 5 (Grokbot app outputs v2; Throttle Non Linear is Brandon's word) ----------
+VALS="Springs 1410 / 1680 / 1087.5 / 1425, camber +5.0 / -6.0 / -2.0 / -2.0, sways F 1.00 R 0.750, wheel lock 7.50, brake bias 58%, RER 5.200, left 53.0%, nose 50.0%, Throttle Non Linear 80"
+D['setups']=[x for x in D['setups'] if x.get('id') not in('BRI-05','BRI-06')]
+D['setups'].append({'track':'Bristol','id':'BRI-05','lf':17.5,'rf':17.5,'lr':15.0,'rr':15.0,'wedge':'48.0','preset':None,'best_lap':15.753,'vals':VALS+' (seen in the garage at 0:50 of Test 4, with wedge 47.5 then; wedge 48.0 saved at 3:31)',
+ 'handling':"Test 4 stints B to D, wedge 47.5 to 48.0 at 3:31 (who changed it: can't tell). Throttle Non Linear 80 (Brandon). The loose backstretch moments off T2 stopped after the change. 3 wall contacts, all loose off T4 exit down to the inside pit wall (L19, L25, L32). RF wears about 1.0 to 1.1% a lap and runs far the hottest.",
+ 'status':'tested','band':'best 15.753 (L24), clean median 15.942 over 16 laps, stints B to D','verdict':'Best setup so far on the median, about 0.14 s better than wedge 47.5. T4 exit is still loose.'})
+D['setups'].append({'track':'Bristol','id':'BRI-06','lf':17.5,'rf':17.5,'lr':15.0,'rr':15.0,'wedge':'48.0','preset':None,'best_lap':15.710,'vals':'Same as BRI-05 (guess: no car setup screen was opened in Test 5). Throttle Non Linear 80 (Brandon). AI cars in practice 10 to 0.',
+ 'handling':'Test 5, 22 timed laps, 13 clean. 0 saves, 3 contact incidents off T4 exit. Slowing more in the middle of T1-T2 (106 mph) and T3-T4 (108) than in Test 4, getting a little back off T2 (120 mph). Best C4 15.710 was a fresh-tire lap.',
+ 'status':'tested','band':'best 15.710 (C4), clean median 15.940 over 13 laps','verdict':'New best lap, but the typical lap is flat against Test 4. The T4 exit loose moments are the next fix.'})
 json.dump(D,open('data.json','w'),separators=(',',':'),ensure_ascii=False)
 print([ (r['id'],r['med'],r['best'],r['sm']) for r in runs],allr['sm'],pro,[len(v['l']['you']) for v in cv.values()],[ (k,len(v['dots']['you']),len(v['dots']['pro'])) for k,v in cv.items()],os.path.getsize('maps.json')//1000,'KB')
