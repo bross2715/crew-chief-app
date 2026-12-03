@@ -5,12 +5,15 @@ Sectors are the atlas 4 (S1 frontstretch, S2 T1-T2, S3 backstretch, S4 T3-T4). R
 All lanes are Grok guesses from car-width reads; speeds at gates are HUD reads; dot station is a speed-integral guess."""
 import json,sys,io,base64,math,os,statistics as st
 from PIL import Image
-TRK,XY,LV2,PACK=sys.argv[1:5];XY2=sys.argv[5] if len(sys.argv)>5 else None
+TRK,XY,LV2,PACK=sys.argv[1:5];XY2=sys.argv[5] if len(sys.argv)>5 else None;XY3=sys.argv[6] if len(sys.argv)>6 else None
 T=json.load(open(TRK));X=json.load(open(XY));L2=json.load(open(LV2));M=json.load(open(os.path.join(PACK,'overlay_manifest.json')))
 SK=['S1','S2','S3','S4']
 BEST='you_L35';BESTDOT='test3-L35';BESTLAP=15.813
 if XY2:
     X2=json.load(open(XY2));X['lines']['you_B9_15571']=X2['lines']['you_B9_15571'];X['dots']['laps'].append([d for d in X2['dots']['laps'] if d['lap_id']=='B9-15.571'][0]);BEST='you_B9_15571';BESTDOT='B9-15.571';BESTLAP=15.571
+TOP=None
+if XY3:
+    X3=json.load(open(XY3));X['lines']['you_top_best']=X3['lines']['you_top_best'];X['dots']['laps'].append([d for d in X3['dots']['laps'] if d['lap_id']=='B9-3358-15.636'][0]);TOP=X3['top_vs_bottom'];PPR=X3['pro_top_reference']
 # ---------- runs ----------
 laps=[(s['id'],l) for s in T['sessions'] for l in s['laps']]
 def okl(l): return l.get('clean') and not l.get('partial')
@@ -85,8 +88,8 @@ fixes=[
  {'s':3,'turn':'T3','t':'Copy T3 to T4 into T1 to T2','c':'T3 to T4 is your steadiest corner: 1 to 1.5 car widths, 114 mph at the slowest point, clean exit every lap. Run T1 to T2 the same way.','e':'Mid-corner speeds match the Pro Line. The gap is the exit.','pin':lp('target_v1',0.68)},
  {'s':0,'turn':'T4','t':'T4 exit: carry speed to the stripe','c':'Stay low off T4 (about 1.25 car widths) and squeeze the gas early. You are at 122 at the gate, the Pro Line is at 130.','e':'S3 and S1 are 0.38 s of the 0.66 s gap to the Pro Line (Grok, seen).','pin':lp('target_v1',0.9)}]
 # ---------- corner views ----------
-LN={'you':'you_typical','best':BEST,'pro':'pro_pinnacle','tg':'target_v1'}
-DOTS={'you':BESTDOT,'pro':'pro-P1-15.157'}
+LN={'you':'you_typical','best':BEST,'pro':'pro_pinnacle','tg':'target_v1','top':'you_top_best'}
+DOTS={'you':BESTDOT,'pro':'pro-P1-15.157','top':'B9-3358-15.636'}
 dl={l['lap_id']:l for l in X['dots']['laps']}
 def xf(m,x,y):
     r=m['world_to_asset'];return (r[0][0]*x+r[0][1]*y+r[0][2],r[1][0]*x+r[1][1]*y+r[1][2])
@@ -111,14 +114,14 @@ FL={'l':{},'dots':{}}
 for k,ln in LN.items():
     FL['l'][k]=smooth([(q[2],q[3]) for q in X['lines'][ln]['points']])
 def rowsof(lid): return [(r[0],r[2],r[3],r[4],r[5]) for r in dl[lid]['samples']]
-DL={'you':'test3-L51','best':BESTDOT,'pro':'pro-P1-15.157'}
+DL={'you':'test3-L51','best':BESTDOT,'pro':'pro-P1-15.157','top':'B9-3358-15.636'}
 for k,lid in DL.items(): FL['dots'][k]=[[round(t,2),round(x,1),round(y,1),mph] for t,stn,x,y,mph in rowsof(lid)]
 # Target has no observed lap: walk the target line on the Pro Line's station-time curve, stretched to a lap halfway between L35 and the Pro lap (illustrative only)
 TP=X['lines']['target_v1']['points'];TLAP=round((BESTLAP+15.157)/2,3);kk=TLAP/15.157
 def tpt(stn):
     i=min(range(len(TP)),key=lambda j:abs(TP[j][0]-stn));return TP[i][2],TP[i][3]
 FL['dots']['tg']=[[round(t*kk,2),round(tpt(stn)[0],1),round(tpt(stn)[1],1),None] for t,stn,x,y,mph in rowsof('pro-P1-15.157')]
-FL['laps']={'you':15.914,'best':BESTLAP,'pro':15.157,'tg':TLAP}
+FL['laps']={'top':15.636,'you':15.914,'best':BESTLAP,'pro':15.157,'tg':TLAP}
 im=Image.open(os.path.join(PACK,'png','Bristol_full.png')).convert('RGB').resize((960,480),Image.LANCZOS).quantize(48)
 bio=io.BytesIO();im.save(bio,'PNG',optimize=True);FL['img']='data:image/png;base64,'+base64.b64encode(bio.getvalue()).decode()
 b['fl']=FL
@@ -164,5 +167,8 @@ D['setups'].append({'track':'Bristol','id':'BRI-07','lf':15.0,'rf':15.0,'lr':15.
 D['setups'].append({'track':'Bristol','id':'BRI-08','lf':None,'rf':None,'lr':None,'rr':None,'wedge':'47.0','preset':None,'best_lap':15.571,'vals':"Online race, race-time setup label never shown. Wedge by pit screen: 48.0, 47.5, 47.0, 46.5, 46.0, 45.5, 45.0. Pressures partly heard at the start ('15 with a 17.5 right'), not on a screen. Throttle Non Linear 65 (Brandon).",
  'handling':"Test 9, 106 timed laps. Best lap 15.571 at wedge 47.0 (S2 as fast as the Pro Line, T3-T4 +0.17 s). Median 15.98 to 16.19 at every wedge from 45.0 to 48.0. Heard: tight in the middle of the turn, looser out of the corners, tapping the pit wall.",
  'status':'tested','band':'best 15.571 at wedge 47.0, stint median 16.02 over 26 laps, Throttle Non Linear 65','verdict':'Best lap of all nine tests, but the typical lap is still 16.0. The gap between best and typical is consistency, not wedge.'})
+bt['tc']['two']={'rows':[['Top lane (seam off frame)',TOP['top']['n'],TOP['top']['median'],TOP['top']['mean_min_S2'],TOP['top']['mean_T2exit']],['Read as bottom',TOP['read_bottom']['n'],TOP['read_bottom']['median'],TOP['read_bottom']['mean_min_S2'],TOP['read_bottom']['mean_T2exit']],['All other laps',TOP['others_all']['n'],TOP['others_all']['median'],TOP['others_all']['mean_min_S2'],TOP['others_all']['mean_T2exit']]],
+ 'note':'Grok, Test 9 stints at wedge 45.5 and 45.0, Throttle Non Linear 65. Four laps only, picked by a lane read on night frames, so this is a signal, not a result. The top laps are also your fastest. None of the four has a contact or a tap, and the loose off the top is only in your words. The top line carries about 5 mph more through T1-T2 and exits T2 at about 125. Tests 1 to 5 have no clean top lane lap.',
+ 'pp':"Peak Performance ride-along (goal 14.783, you have not tested it): the guide runs the top lane through T1-T2 and the middle of the track through T3-T4, and gets back on the throttle about 1 s after the T1 lift. Your 15.571 lap is back on it 2.5 s after the lift. That throttle timing is the biggest item to work on. It is a cockpit view, so no lateral numbers."}
 json.dump(D,open('data.json','w'),separators=(',',':'),ensure_ascii=False)
 print([ (r['id'],r['med'],r['best'],r['sm']) for r in runs],allr['sm'],pro,[len(v['l']['you']) for v in cv.values()],[ (k,len(v['dots']['you']),len(v['dots']['pro'])) for k,v in cv.items()],os.path.getsize('maps.json')//1000,'KB')
