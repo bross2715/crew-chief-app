@@ -14,16 +14,29 @@ def okl(l): return l.get('clean') and not l.get('partial')
 def meds(sel):
     out=[];bs=[]
     for k in SK:
-        v=[l['sectors'][k] for i,l in sel if okl(l) and l.get('sectors',{}).get(k)]
+        v=[l['sectors'][k] for i,l in sel if okl(l) and (l.get('sectors') or {}).get(k)]
         out.append(round(st.median(v),2));bs.append(round(min(v),2))
     return out,bs
 def lapstats(sel):
     v=[l['lap_time_s'] for i,l in sel if okl(l)];return round(st.median(v),3),round(min(l['lap_time_s'] for i,l in sel if l.get('lap_time_s')),3)
-names={'B%d'%i:'Test %d'%i for i in range(1,6)}
+NM={'B1':'Test 1','B2':'Test 2','B3':'Test 3','B4':'Test 4','B5':'Test 5','B6':'Test 6 race','B7':'Test 7 race','B8':'Test 8 race','B9':'Test 9 race'}
+C=T['comparison_tests_1_to_6']
+def racerun(sess):
+    ls=[l for l in sess['laps'] if l.get('lap_time_s')]
+    t=[l['lap_time_s'] for l in ls]
+    sm_=[];sb_=[]
+    for k in SK:
+        v=[l['sectors'][k] for l in ls if (l.get('sectors') or {}).get(k)]
+        sm_.append(round(st.median(v),2));sb_.append(round(min(v),2))
+    return {'med':round(st.median(t),3),'best':round(min(t),3),'sm':sm_,'sb':sb_,'n':len(t)}
 runs=[]
-for s in T['sessions']:
-    sel=[(s['id'],l) for l in s['laps']];C=T['comparison_tests_1_to_5'];i=s['id']
-    runs.append({'id':i,'name':names.get(i,i),'date':s.get('date'),'med':C['lap_median'][i],'best':C['best'][i],'sm':[C[k+'_median'][i] for k in SK],'sb':[C[k+'_best'][i] for k in SK],'n':sum(1 for _,l in sel if okl(l))})
+for s_ in T['sessions']:
+    i=s_['id'];sel=[(i,l) for l in s_['laps']]
+    if i in C['lap_median']:
+        r={'id':i,'name':NM.get(i,i),'date':s_.get('date'),'med':C['lap_median'][i],'best':C['best'][i],'sm':[C[k+'_median'][i] for k in SK],'sb':[C[k+'_best'][i] for k in SK],'n':sum(1 for _,l in sel if okl(l))}
+    else:
+        r=dict({'id':i,'name':NM.get(i,i),'date':s_.get('date'),'race':True},**racerun(s_))
+    runs.append(r)
 sm,sb=meds(laps);m,b=lapstats(laps);allr={'id':'all','name':'All tests','med':m,'best':b,'sm':sm,'sb':sb,'n':sum(1 for i,l in laps if okl(l))}
 P=T['pro_line']['best_lap_sectors_s'];pro=[P[k] for k in SK]
 # L35 sectors
@@ -117,28 +130,36 @@ for c in L2['corners']:
     corners.append({'k':k,'name':'Turns 1 and 2' if k=='T1-T2' else 'Turns 3 and 4','s':1 if k=='T1-T2' else 3,'lift':c['lift'],'lane':lanes[k],'best_min':c['your_best_min_mph'],'med_min':c['median_min_mph'],'med_exit':c['median_exit_mph'],'ref':c.get('reference_lap'),'best_sector':c['best_sector_s'],'steps':[[a,v] for a,v in fl.items() if a!='no_go'],'nogo':fl.get('no_go')})
 inc={'saves':'Loose saves, no contact (test 3 L40, L42, L43, L52): caught the slide off T2, lifted down the backstretch.','hits':'Wall contact, not saves (test 2 L18-19 and L21): loose off T4, hit the inside pit wall past the line. Stay against the outside wall to the lift point.'}
 D=json.load(open('data.json'));bt=[t for t in D['tracks'] if t['track']=='Bristol'][0]
-bt['tc']={'src':'Grokbot sector tracker (atlas 4 sectors, HUD speed integrated, about 0.15 s absolute, lap to lap about 0.05 s), tests 1 to 5, Dec 1. Reference is the Pinnacle Racing Pro Line best lap 15.157 (hood cam, his own setup).','src2':'Grokbot lines v2 and x/y points. Lanes are read from the chase cam in car widths, so lines are guesses; lift and apex speeds are read from the HUD.',
+bt['tc']={'src':'Grokbot sector tracker (atlas 4 sectors, HUD speed integrated, about 0.15 s absolute, lap to lap about 0.05 s), tests 1 to 9, Dec 1 to 3 (tests 6 to 9 are online races with AI traffic and 2x tire wear, all timed laps, sector splits guess grade). Reference is the Pinnacle Racing Pro Line best lap 15.157 (hood cam, his own setup).','src2':'Grokbot lines v2 and x/y points. Lanes are read from the chase cam in car widths, so lines are guesses; lift and apex speeds are read from the HUD.',
  'goal':T['pro_line']['practice_goal_s'],'proLap':T['pro_line']['lap'],'theory':None,'runs':runs,'all':allr,'sectors':secs,'fixes':fixes,'corners':corners,'inc':inc,
- 'pending':'Tests 4 and 5 (wedge 48) are in. The lines and dots still come from Test 3 L35 until Grok registers the new best laps (Test 5 C4 15.710, Test 4 L24 15.753).','wedge':{'rows':[['Wedge 47.5',4,16.084,15.883],['Wedge 48 (test 4)',16,15.942,15.753],['Wedge 48 (test 5)',13,15.94,15.71]],'note':'Grok, clean laps. 48 is about 0.14 s better on the median, and both best laps are on it. It gains in T1-T2 and off T2. T3-T4 is about 0.05 s slower on 48, and the loose exits did not go away: 4 inside-wall hits off T4 and 1 loose off T2 into the wall.'}}
+ 'pending':'Tests 1 to 9 are in. Tests 6 to 9 are races with traffic, so their medians are not like for like with the practice runs. The lines and dots still come from Test 3 L35 until Grok registers the new best laps (Test 9 15.571, Test 7 15.648, Test 6 15.669, Test 5 15.710).','wedge':{'rows':[['Wedge 47.5 (practice)',4,16.084,15.883],['Wedge 48 (test 4)',16,15.942,15.753],['Wedge 48 (test 5)',13,15.94,15.71],['Wedge 48 (test 6 race)',6,15.91,15.669],['Race 45.0',8,16.069,15.636],['Race 45.5',26,16.193,15.61],['Race 46.0',15,16.035,15.769],['Race 46.5',16,16.138,15.75],['Race 47.0',26,16.024,15.571],['Race 47.5',8,15.978,15.779],['Race 48.0',7,16.026,15.745],['Race 49.0',19,16.189,15.798],['Race 50.0',28,16.114,15.833],['Race 50.5',27,16.125,15.654]],'note':'Practice rows are clean laps only. Race rows (tests 7 to 9) are all timed laps with traffic and 2x tire wear, so they run about 0.1 to 0.2 s slower. Wedge from 45 to 50.5 did not move the median: 15.98 to 16.19 in every stint. Wedge is not the lever. The best lap of the whole run, 15.571, was at 47.0. The loose exits off T2 and T4 showed up at every wedge value.'}}
 
-# ---------- controller and per-run setup notes (Brandon's words, Dec 1 evening) ----------
-for r in bt['tc']['runs']:
-    r['setup']={'B1':'Throttle Non Linear 70','B2':'Throttle Non Linear 70','B3':'Throttle Non Linear 70, wedge 47.5 late','B4':'Throttle Non Linear 80, wedge 47.5 then 48','B5':'Throttle Non Linear 80, wedge 48, AI cars off'}.get(r['id'])
-bt['tc']['all']['setup']='Tests 1 to 3 at Throttle Non Linear 70, tests 4 and 5 at 80'
+# ---------- controller and per-run setup notes (Brandon's words, Dec 1 to 3) ----------
+TNL={'B1':'70','B2':'70','B3':'70','B4':'80','B5':'80','B6':'80','B7':'80','B8':'80','B9':'65'}
+SU={'B1':'Throttle Non Linear 70','B2':'Throttle Non Linear 70','B3':'Throttle Non Linear 70, wedge 47.5 late','B4':'Throttle Non Linear 80, wedge 47.5 then 48','B5':'Throttle Non Linear 80, wedge 48, AI cars off',
+ 'B6':'Throttle Non Linear 80, wedge 48 (Brandon, no screen). Online race, 2x wear, traffic','B7':'25% Loose preset, Throttle Non Linear 80, wedge 48 to 50.5 in the pits. Online race, 2x wear','B8':'25% Loose preset, Throttle Non Linear 80, wedge 49 (heard) to 49.0 (pit screen). Same race continued','B9':'Throttle Non Linear 65 (Brandon), wedge 48 down to 45 in the pits. Online race, 2x wear'}
+for r in bt['tc']['runs']: r['setup']=SU.get(r['id'])
+bt['tc']['all']['setup']='Tests 1 to 3 at Throttle Non Linear 70, tests 4 to 8 at 80, test 9 at 65. A later neutral run at 90 had no video and is not logged.'
 ct=bt['controller']
 for row in ct['rows']:
-    if row[0]=='Throttle Non Linear': row[1]=80
-ct['note']="COTA custom values with Braking Strength 65 (Brandon's word). Throttle Non Linear went from 70 to 80 for the last two sessions, Tests 4 and 5 (Brandon's word, not visible on the video). An oval profile from a community guide (Steering Non Linear 50, Throttle and Brake Non Linear 100) is queued as a later A/B test. No Bristol specific controller values exist anywhere, so every value here is a test, not a recommendation."
-bt['next_obj']="Throttle Non Linear 80 is loaded (Tests 4 and 5). Next: stop the loose exits off T4 and T2, and learn to run the top line as well as the bottom line (Brandon's words). Wedge is 48."
+    if row[0]=='Throttle Non Linear': row[1]=65
+ct['note']="COTA custom values with Braking Strength 65 (Brandon's word). Throttle Non Linear went 70 (tests 1 to 3), 80 (tests 4 to 8), then 65 for the Test 9 race that ran the 15.571 best lap (all Brandon's words, none visible on the video; Grok's audio read at 9:36 of Test 9 heard 70 to 80, Brandon says it was 65). A neutral run at 90 on Dec 2 had no video and is not logged. Throttle Non Linear 65 gave the best lap but the typical lap stayed at about 16.0 to 16.1, the same as 80. No Bristol specific controller values exist anywhere, so every value here is a test, not a recommendation."
+bt['next_obj']="Stop walking the wedge. 45 to 50.5 gave the same median lap. Hold wedge 47 and 15 psi all around for 30 clean laps with Throttle Non Linear 65, then change one thing. Fix the exits off T2 and T4 first (hold about half throttle until the wheel is nearly straight, then roll in the rest)."
 
-# ---------- new setups: tests 4 and 5 (Grokbot app outputs v2; Throttle Non Linear is Brandon's word) ----------
+# ---------- setups: tests 4 to 9 (Grokbot app outputs v2; Throttle Non Linear is Brandon's word) ----------
 VALS="Springs 1410 / 1680 / 1087.5 / 1425, camber +5.0 / -6.0 / -2.0 / -2.0, sways F 1.00 R 0.750, wheel lock 7.50, brake bias 58%, RER 5.200, left 53.0%, nose 50.0%, Throttle Non Linear 80"
-D['setups']=[x for x in D['setups'] if x.get('id') not in('BRI-05','BRI-06')]
+D['setups']=[x for x in D['setups'] if x.get('id') not in('BRI-05','BRI-06','BRI-07','BRI-08')]
 D['setups'].append({'track':'Bristol','id':'BRI-05','lf':17.5,'rf':17.5,'lr':15.0,'rr':15.0,'wedge':'48.0','preset':None,'best_lap':15.753,'vals':VALS+' (seen in the garage at 0:50 of Test 4, with wedge 47.5 then; wedge 48.0 saved at 3:31)',
  'handling':"Test 4 stints B to D, wedge 47.5 to 48.0 at 3:31 (who changed it: can't tell). Throttle Non Linear 80 (Brandon). The loose backstretch moments off T2 stopped after the change. 3 wall contacts, all loose off T4 exit down to the inside pit wall (L19, L25, L32). RF wears about 1.0 to 1.1% a lap and runs far the hottest.",
  'status':'tested','band':'best 15.753 (L24), clean median 15.942 over 16 laps, stints B to D','verdict':'Best setup so far on the median, about 0.14 s better than wedge 47.5. T4 exit is still loose.'})
-D['setups'].append({'track':'Bristol','id':'BRI-06','lf':17.5,'rf':17.5,'lr':15.0,'rr':15.0,'wedge':'48.0','preset':None,'best_lap':15.710,'vals':'Same as BRI-05 (guess: no car setup screen was opened in Test 5). Throttle Non Linear 80 (Brandon). AI cars in practice 10 to 0.',
- 'handling':'Test 5, 22 timed laps, 13 clean. 0 saves, 3 contact incidents off T4 exit. Slowing more in the middle of T1-T2 (106 mph) and T3-T4 (108) than in Test 4, getting a little back off T2 (120 mph). Best C4 15.710 was a fresh-tire lap.',
- 'status':'tested','band':'best 15.710 (C4), clean median 15.940 over 13 laps','verdict':'New best lap, but the typical lap is flat against Test 4. The T4 exit loose moments are the next fix.'})
+D['setups'].append({'track':'Bristol','id':'BRI-06','lf':17.5,'rf':17.5,'lr':15.0,'rr':15.0,'wedge':'48.0','preset':None,'best_lap':15.669,'vals':'Same as BRI-05 (Test 5: no setup screen opened, so a guess). Test 6 audio heard "48 wedge 17 front 15 back". Throttle Non Linear 80 (Brandon).',
+ 'handling':'Tests 5 and 6, same setup (Brandon: Test 6 was just the next run). Test 5: 22 timed laps, 13 clean, 3 contact incidents off T4 exit. Test 6 race: 6 clean laps, best 15.669, clean median 15.91, tight in the middle and slow off the exits, then a snap off T2 into the backstretch wall (R19). Mid-corner speeds 4 mph above Tests 4 and 5, exits 3 to 5 mph under the Pro Line.',
+ 'status':'tested','band':'best 15.669 (Test 6 R8), Test 5 best 15.710, clean median 15.91 to 15.94','verdict':'Fast mid-corner, no exit speed, still loose when the gas goes down.'})
+D['setups'].append({'track':'Bristol','id':'BRI-07','lf':15.0,'rf':15.0,'lr':15.0,'rr':15.0,'wedge':'49.0','preset':'25% Loose','best_lap':15.648,'vals':"Online lobby: MY SETUP 25% LOOSE (seen), the preset's own values were never on screen. Wedge by pit screen: 48.0, 48.5, 50.5, 49.0, 50.0, then 49.0 at the Test 8 stop. Pressures are Brandon's word (49 wedge, 15 psi all around); Grok heard 17.5 right and 15 left at the first stop. Throttle Non Linear 80.",
+ 'handling':"Tests 7 and 8, one long race, wedge changed in the pits 48.0 to 50.5 and back. Median lap 16.11 to 16.19 at every wedge value, no clear trend. A 15.648 lap is listed in both Test 7 (stint 7B, wedge 48.5 seen on the pit screen) and Test 8 (stint 8F at 12:25, wedge not on a screen, 49 heard), plus a 15.651 in 8F; Grok's lap list and its stint table disagree on Test 8's best (15.743), so which wedge the 15.648 was on is not settled. Brandon says it was 49 to 50. Brandon said he is so loose off the corner from over driving, and the car wants to drive on the apron when he gets on the gas.",
+ 'status':'tested','band':'best 15.648 (Tests 7 and 8, wedge not settled), median 16.11 to 16.19, 25% Loose preset','verdict':'Wedge moves did not change the pace. The loose exit stayed.'})
+D['setups'].append({'track':'Bristol','id':'BRI-08','lf':None,'rf':None,'lr':None,'rr':None,'wedge':'47.0','preset':None,'best_lap':15.571,'vals':"Online race, race-time setup label never shown. Wedge by pit screen: 48.0, 47.5, 47.0, 46.5, 46.0, 45.5, 45.0. Pressures partly heard at the start ('15 with a 17.5 right'), not on a screen. Throttle Non Linear 65 (Brandon).",
+ 'handling':"Test 9, 106 timed laps. Best lap 15.571 at wedge 47.0 (S2 as fast as the Pro Line, T3-T4 +0.17 s). Median 15.98 to 16.19 at every wedge from 45.0 to 48.0. Heard: tight in the middle of the turn, looser out of the corners, tapping the pit wall.",
+ 'status':'tested','band':'best 15.571 at wedge 47.0, stint median 16.02 over 26 laps, Throttle Non Linear 65','verdict':'Best lap of all nine tests, but the typical lap is still 16.0. The gap between best and typical is consistency, not wedge.'})
 json.dump(D,open('data.json','w'),separators=(',',':'),ensure_ascii=False)
 print([ (r['id'],r['med'],r['best'],r['sm']) for r in runs],allr['sm'],pro,[len(v['l']['you']) for v in cv.values()],[ (k,len(v['dots']['you']),len(v['dots']['pro'])) for k,v in cv.items()],os.path.getsize('maps.json')//1000,'KB')

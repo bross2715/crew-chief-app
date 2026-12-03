@@ -939,7 +939,7 @@ c.fixes.forEach(function(f,i){var q=f.pin;s+='<g data-tcpin="'+i+'" style="curso
 return s+'</svg>'}
 function tcLearn(n,t,c){var r=tcRunO(c,tcRun),G=tcGaps(c,r),h='',pr=c.proLap,last=c.runs[c.runs.length-1];
 h+='<div class="chips2" style="grid-column:span 12;margin:0">'+[["all","All tests"]].concat(c.runs.map(function(x,i){return[x.id,x.name+(i===c.runs.length-1?" (last)":"")]})).map(function(x){return'<button data-tcrun="'+x[0]+'" class="'+(tcRun===x[0]?"on":"")+'" style="border-top:0">'+esc(x[1])+'</button>'}).join('')+'</div>';
-if(r.setup)h+='<div class="mut sm" style="grid-column:span 12;margin:0 2px">Setup: '+esc(r.setup)+'</div>';h+='<div class="tiles3" style="grid-column:span 12"><div><small>Clean median</small><b>'+f3(r.med)+'</b></div><div><small>Best lap</small><b>'+f3(r.best)+'</b></div><div><small>Pro Line</small><b>'+f3(pr)+'</b></div></div>';
+if(r.setup)h+='<div class="mut sm" style="grid-column:span 12;margin:0 2px">Setup: '+esc(r.setup)+'</div>';h+='<div class="tiles3" style="grid-column:span 12"><div><small>'+(r.race?'Median (traffic)':'Clean median')+'</small><b>'+f3(r.med)+'</b></div><div><small>Best lap</small><b>'+f3(r.best)+'</b></div><div><small>Pro Line</small><b>'+f3(pr)+'</b></div></div>';
 var srt=c.sectors.map(function(x,i){return i}).sort(function(a,b){return G[b]-G[a]}),good=srt[srt.length-1],bad=srt[0];
 var f=tcRunO(c,c.runs[0].id),l=last,ups=[],dns=[];c.sectors.forEach(function(x,i){var d=f.sm[i]-l.sm[i];if(d>=.05)ups.push([i,d]);else if(d<=-.05)dns.push([i,-d])});
 function sl(i,v,col){return'<span style="color:'+col+'">'+esc(c.sectors[i].name)+' <b>'+v+'</b></span>'}
