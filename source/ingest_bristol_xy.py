@@ -148,8 +148,9 @@ for r in bt['tc']['runs']: r['setup']=SU.get(r['id'])
 bt['tc']['all']['setup']='Tests 1 to 3 at Throttle Non Linear 70, tests 4 to 8 at 80, test 9 at 65. A later neutral run at 90 had no video and is not logged.'
 ct=bt['controller']
 for row in ct['rows']:
-    if row[0]=='Throttle Non Linear': row[1]=65
-ct['note']="COTA custom values with Braking Strength 65 (Brandon's word). Throttle Non Linear went 70 (tests 1 to 3), 80 (tests 4 to 8), then 65 for the Test 9 race that ran the 15.571 best lap (all Brandon's words, none visible on the video; Grok's audio read at 9:36 of Test 9 heard 70 to 80, Brandon says it was 65). A neutral run at 90 on Dec 2 had no video and is not logged. Throttle Non Linear 65 gave the best lap but the typical lap stayed at about 16.0 to 16.1, the same as 80. No Bristol specific controller values exist anywhere, so every value here is a test, not a recommendation."
+    row[1]=65 if row[0]=='Throttle Non Linear' else 'not read'
+ct['status']='Bristol values not read, only Throttle Non Linear is known'
+ct['note']="These are not COTA's numbers and not a base setup. The COTA custom profile (Braking Strength 65 and the rest) was a COTA test and has not been confirmed for Bristol, so it is not shown here. Only Throttle Non Linear is known for Bristol, all Brandon's words, none visible on the video: 70 (tests 1 to 3), 80 (tests 4 to 8), 65 for the Test 9 race that ran the 15.571 best lap. A neutral run at 90 on Dec 2 had no video and is not logged. 65 gave the best lap, but the typical lap stayed at 16.0 to 16.1, the same as 80. Next: Grok reads the controller screen once so every Bristol value is real. Bristol and COTA will not want the same settings."
 bt['next_obj']="Stop walking the wedge. 45 to 50.5 gave the same median lap. Hold wedge 47 and 15 psi all around for 30 clean laps with Throttle Non Linear 65, then change one thing. Fix the exits off T2 and T4 first (hold about half throttle until the wheel is nearly straight, then roll in the rest)."
 
 # ---------- setups: tests 4 to 9 (Grokbot app outputs v2; Throttle Non Linear is Brandon's word) ----------
