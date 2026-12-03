@@ -961,7 +961,7 @@ h+='<div class="card" style="grid-column:span 12"><div class="lbl">'+x.k+' &midd
 return h}
 function tcCvView(n,c){var m=MAPS[n],V=m&&m.cv&&m.cv[tcCv];if(!V)return'';var L=V.l;
 var h='<div class="sec" style="grid-column:span 12;margin:6px 2px 0"><b>Pick a corner</b><span>Grok&rsquo;s lines on ChatGPT&rsquo;s turn art</span></div><div class="card" style="grid-column:span 12"><div class="chips2" style="margin-top:0">'+["T1","T2","T3","T4"].map(function(q){return'<button data-cvt="'+q+'" class="'+(q===tcCv?"on":"")+'" style="border-top:0">'+q+'</button>'}).join('')+'</div>';
-var LV=[["you","You","#38bdf8"],["best","Best lap (L35)","#c4b5fd"],["pro","Pro Line","#f5c518"],["tg","Target","#22c55e"]];
+var LV=[["you","You","#38bdf8"],["best","Best lap (15.571)","#c4b5fd"],["pro","Pro Line","#f5c518"],["tg","Target","#22c55e"]];
 h+='<div class="lvt" role="group" aria-label="Show or hide lines">'+LV.map(function(x){return'<button data-cvl="'+x[0]+'" aria-pressed="'+(tcLv[x[0]]?"true":"false")+'" class="'+(tcLv[x[0]]?"on":"")+'"><i style="background:'+x[2]+'"></i>'+x[1]+'</button>'}).join('')+'</div>';
 h+='<svg id="cvsvg" viewBox="0 0 '+V.vb[2]+' '+V.vb[3]+'" role="img" aria-label="'+tcCv+' lines" style="width:100%;display:block;border-radius:12px;margin-top:6px"><image href="'+V.img+'" x="0" y="0" width="'+V.vb[2]+'" height="'+V.vb[3]+'"/>';
 LV.forEach(function(x){var on=tcLv[x[0]],s0=on?"":"display:none";h+='<path id="cvl_'+x[0]+'" d="'+L[x[0]]+'" fill="none" stroke="'+x[2]+'" stroke-width="'+(x[0]==="tg"?5:7)+'" stroke-linecap="round" stroke-linejoin="round" opacity="'+(x[0]==="tg"?.9:.55)+'" style="'+s0+'"'+(x[0]==="tg"?' stroke-dasharray="14 10"':'')+'/>'});
@@ -977,7 +977,7 @@ function draw(){var sp=document.getElementById("cvspd");if(!document.getElementB
 function tick(ts){if(!document.getElementById("cvsvg")){tcPl=false;return}if(!last)last=ts;if(tcPl){tcT+=(ts-last)/1000*tcRate;if(tcT>=Tm){tcT=Tm;tcPl=false;var pb=document.getElementById("cvpb");if(pb)pb.textContent="Play"}}last=ts;draw();if(tcPl)tcRaf=requestAnimationFrame(tick)}
 cancelAnimationFrame(tcRaf);draw();if(tcPl){last=0;tcRaf=requestAnimationFrame(tick)}}
 var tcFT=0,tcFP=false,tcFR=0;
-var TCLV=[["you","You (typical)","#38bdf8"],["best","Best lap (L35)","#c4b5fd"],["pro","Pro Line","#f5c518"],["tg","Target","#22c55e"]];
+var TCLV=[["you","You (typical)","#38bdf8"],["best","Best lap (15.571)","#c4b5fd"],["pro","Pro Line","#f5c518"],["tg","Target","#22c55e"]];
 function tcFlView(n,c){var m=MAPS[n],F=m&&m.fl;if(!F)return'';
 var h='<div class="card" style="grid-column:span 12"><div class="lbl">Full lap<em>every line has its own dot</em></div><div class="lvt" role="group" aria-label="Show or hide lines">'+TCLV.map(function(x){return'<button data-cvl="'+x[0]+'" aria-pressed="'+(tcLv[x[0]]?"true":"false")+'" class="'+(tcLv[x[0]]?"on":"")+'"><i style="background:'+x[2]+'"></i>'+x[1]+'</button>'}).join('')+'</div>';
 h+='<svg id="flsvg" viewBox="0 0 1280 640" role="img" aria-label="Full lap with all lines and dots" style="width:100%;display:block;border-radius:12px;margin-top:6px"><image href="'+F.img+'" x="0" y="0" width="1280" height="640"/>';

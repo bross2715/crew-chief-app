@@ -5,9 +5,12 @@ Sectors are the atlas 4 (S1 frontstretch, S2 T1-T2, S3 backstretch, S4 T3-T4). R
 All lanes are Grok guesses from car-width reads; speeds at gates are HUD reads; dot station is a speed-integral guess."""
 import json,sys,io,base64,math,os,statistics as st
 from PIL import Image
-TRK,XY,LV2,PACK=sys.argv[1:5]
+TRK,XY,LV2,PACK=sys.argv[1:5];XY2=sys.argv[5] if len(sys.argv)>5 else None
 T=json.load(open(TRK));X=json.load(open(XY));L2=json.load(open(LV2));M=json.load(open(os.path.join(PACK,'overlay_manifest.json')))
 SK=['S1','S2','S3','S4']
+BEST='you_L35';BESTDOT='test3-L35';BESTLAP=15.813
+if XY2:
+    X2=json.load(open(XY2));X['lines']['you_B9_15571']=X2['lines']['you_B9_15571'];X['dots']['laps'].append([d for d in X2['dots']['laps'] if d['lap_id']=='B9-15.571'][0]);BEST='you_B9_15571';BESTDOT='B9-15.571';BESTLAP=15.571
 # ---------- runs ----------
 laps=[(s['id'],l) for s in T['sessions'] for l in s['laps']]
 def okl(l): return l.get('clean') and not l.get('partial')
@@ -82,8 +85,8 @@ fixes=[
  {'s':3,'turn':'T3','t':'Copy T3 to T4 into T1 to T2','c':'T3 to T4 is your steadiest corner: 1 to 1.5 car widths, 114 mph at the slowest point, clean exit every lap. Run T1 to T2 the same way.','e':'Mid-corner speeds match the Pro Line. The gap is the exit.','pin':lp('target_v1',0.68)},
  {'s':0,'turn':'T4','t':'T4 exit: carry speed to the stripe','c':'Stay low off T4 (about 1.25 car widths) and squeeze the gas early. You are at 122 at the gate, the Pro Line is at 130.','e':'S3 and S1 are 0.38 s of the 0.66 s gap to the Pro Line (Grok, seen).','pin':lp('target_v1',0.9)}]
 # ---------- corner views ----------
-LN={'you':'you_typical','best':'you_L35','pro':'pro_pinnacle','tg':'target_v1'}
-DOTS={'you':'test3-L35','pro':'pro-P1-15.157'}
+LN={'you':'you_typical','best':BEST,'pro':'pro_pinnacle','tg':'target_v1'}
+DOTS={'you':BESTDOT,'pro':'pro-P1-15.157'}
 dl={l['lap_id']:l for l in X['dots']['laps']}
 def xf(m,x,y):
     r=m['world_to_asset'];return (r[0][0]*x+r[0][1]*y+r[0][2],r[1][0]*x+r[1][1]*y+r[1][2])
@@ -108,14 +111,14 @@ FL={'l':{},'dots':{}}
 for k,ln in LN.items():
     FL['l'][k]=smooth([(q[2],q[3]) for q in X['lines'][ln]['points']])
 def rowsof(lid): return [(r[0],r[2],r[3],r[4],r[5]) for r in dl[lid]['samples']]
-DL={'you':'test3-L51','best':'test3-L35','pro':'pro-P1-15.157'}
+DL={'you':'test3-L51','best':BESTDOT,'pro':'pro-P1-15.157'}
 for k,lid in DL.items(): FL['dots'][k]=[[round(t,2),round(x,1),round(y,1),mph] for t,stn,x,y,mph in rowsof(lid)]
 # Target has no observed lap: walk the target line on the Pro Line's station-time curve, stretched to a lap halfway between L35 and the Pro lap (illustrative only)
-TP=X['lines']['target_v1']['points'];TLAP=round((15.813+15.157)/2,3);kk=TLAP/15.157
+TP=X['lines']['target_v1']['points'];TLAP=round((BESTLAP+15.157)/2,3);kk=TLAP/15.157
 def tpt(stn):
     i=min(range(len(TP)),key=lambda j:abs(TP[j][0]-stn));return TP[i][2],TP[i][3]
 FL['dots']['tg']=[[round(t*kk,2),round(tpt(stn)[0],1),round(tpt(stn)[1],1),None] for t,stn,x,y,mph in rowsof('pro-P1-15.157')]
-FL['laps']={'you':15.914,'best':15.813,'pro':15.157,'tg':TLAP}
+FL['laps']={'you':15.914,'best':BESTLAP,'pro':15.157,'tg':TLAP}
 im=Image.open(os.path.join(PACK,'png','Bristol_full.png')).convert('RGB').resize((960,480),Image.LANCZOS).quantize(48)
 bio=io.BytesIO();im.save(bio,'PNG',optimize=True);FL['img']='data:image/png;base64,'+base64.b64encode(bio.getvalue()).decode()
 b['fl']=FL
@@ -132,7 +135,7 @@ inc={'saves':'Loose saves, no contact (test 3 L40, L42, L43, L52): caught the sl
 D=json.load(open('data.json'));bt=[t for t in D['tracks'] if t['track']=='Bristol'][0]
 bt['tc']={'src':'Grokbot sector tracker (atlas 4 sectors, HUD speed integrated, about 0.15 s absolute, lap to lap about 0.05 s), tests 1 to 9, Dec 1 to 3 (tests 6 to 9 are online races with AI traffic and 2x tire wear, all timed laps, sector splits guess grade). Reference is the Pinnacle Racing Pro Line best lap 15.157 (hood cam, his own setup).','src2':'Grokbot lines v2 and x/y points. Lanes are read from the chase cam in car widths, so lines are guesses; lift and apex speeds are read from the HUD.',
  'goal':T['pro_line']['practice_goal_s'],'proLap':T['pro_line']['lap'],'theory':None,'runs':runs,'all':allr,'sectors':secs,'fixes':fixes,'corners':corners,'inc':inc,
- 'pending':'Tests 1 to 9 are in. Tests 6 to 9 are races with traffic, so their medians are not like for like with the practice runs. The lines and dots still come from Test 3 L35 until Grok registers the new best laps (Test 9 15.571, Test 7 15.648, Test 6 15.669, Test 5 15.710).','wedge':{'rows':[['Wedge 47.5 (practice)',4,16.084,15.883],['Wedge 48 (test 4)',16,15.942,15.753],['Wedge 48 (test 5)',13,15.94,15.71],['Wedge 48 (test 6 race)',6,15.91,15.669],['Race 45.0',8,16.069,15.636],['Race 45.5',26,16.193,15.61],['Race 46.0',15,16.035,15.769],['Race 46.5',16,16.138,15.75],['Race 47.0',26,16.024,15.571],['Race 47.5',8,15.978,15.779],['Race 48.0',7,16.026,15.745],['Race 49.0',19,16.189,15.798],['Race 50.0',28,16.114,15.833],['Race 50.5',27,16.125,15.654]],'note':'Practice rows are clean laps only. Race rows (tests 7 to 9) are all timed laps with traffic and 2x tire wear, so they run about 0.1 to 0.2 s slower. Wedge from 45 to 50.5 did not move the median: 15.98 to 16.19 in every stint. Wedge is not the lever. The best lap of the whole run, 15.571, was at 47.0. The loose exits off T2 and T4 showed up at every wedge value.'}}
+ 'pending':'Tests 1 to 9 are in. Tests 6 to 9 are races with traffic, so their medians are not like for like with the practice runs. The Best lap line and dot are now the Test 9 15.571 lap (Grok, lanes about +/-0.5 car width, many knots read, 4 of 18 carried from L35). You (typical) is still Test 3 L51 and the Target dot is illustrative. Lines for the 15.648 laps and Test 6 R8 are low confidence and not shown.','wedge':{'rows':[['Wedge 47.5 (practice)',4,16.084,15.883],['Wedge 48 (test 4)',16,15.942,15.753],['Wedge 48 (test 5)',13,15.94,15.71],['Wedge 48 (test 6 race)',6,15.91,15.669],['Race 45.0',8,16.069,15.636],['Race 45.5',26,16.193,15.61],['Race 46.0',15,16.035,15.769],['Race 46.5',16,16.138,15.75],['Race 47.0',26,16.024,15.571],['Race 47.5',8,15.978,15.779],['Race 48.0',7,16.026,15.745],['Race 49.0',19,16.189,15.798],['Race 50.0',28,16.114,15.833],['Race 50.5',27,16.125,15.654]],'note':'Practice rows are clean laps only. Race rows (tests 7 to 9) are all timed laps with traffic and 2x tire wear, so they run about 0.1 to 0.2 s slower. Wedge from 45 to 50.5 did not move the median: 15.98 to 16.19 in every stint. Wedge is not the lever. The best lap of the whole run, 15.571, was at 47.0. The loose exits off T2 and T4 showed up at every wedge value.'}}
 
 # ---------- controller and per-run setup notes (Brandon's words, Dec 1 to 3) ----------
 TNL={'B1':'70','B2':'70','B3':'70','B4':'80','B5':'80','B6':'80','B7':'80','B8':'80','B9':'65'}
