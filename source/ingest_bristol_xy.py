@@ -203,6 +203,36 @@ CTL=[('Throttle NL 70 (tests 1 to 3)',['B1','B2','B3'],True),('Throttle NL 80 (t
 ctl=[[n]+_grp(ids,c) for n,ids,c in CTL]
 for r in ctl:
     if r[0].startswith('NL 65, dead zone 0'): r[5],r[6]=117.6,121.9
+# ---------- telemetry from DALE HUD speed reader (estimated) ----------
+import csv
+FB=os.path.dirname(os.path.abspath(sys.argv[1]))
+_tl={}
+for _r in csv.DictReader(open(os.path.join(FB,'2026-12-07_bristol_race_laps_hud_speed.csv'))):
+    _tl.setdefault(_r['lap_time'],[]).append((float(_r['t_in_lap']),float(_r['mph'])))
+def _tel_lap(pts):
+    d=[0.0]
+    for (t0,v0),(t1,v1) in zip(pts[:-1],pts[1:]): d.append(d[-1]+(v0+v1)/2*(t1-t0))
+    f=[x/d[-1] for x in d];v=[p[1] for p in pts]
+    def at(x):
+        for i in range(1,len(f)):
+            if f[i]>=x:
+                w=(x-f[i-1])/(f[i]-f[i-1]) if f[i]>f[i-1] else 0
+                return v[i-1]+w*(v[i]-v[i-1])
+        return v[-1]
+    curve=[round(at(i/100),1) for i in range(101)]
+    seg=lambda a,b:[at(a+(b-a)*k/40) for k in range(41)]
+    wrap=seg(0.84,1.0)+seg(0.0,0.10)
+    m={'fs':round(max(wrap)),'t1':round(at(0.10)),'min12':round(min(seg(0.10,0.34))),'x2':round(at(0.34)),'bs':round(max(seg(0.34,0.58))),'t3':round(at(0.58)),'min34':round(min(seg(0.58,0.84))),'x4':round(at(0.84))}
+    return curve,m
+_TL=[('15.363','Best, 15.363','#ffd23f',0),('15.379','15.379','#2fe07f',1),('16.211','Slow, 16.211','#ff4d5a',5)]
+tel_laps=[]
+for k,lab,col,rl in _TL:
+    cv,m=_tel_lap(_tl[k]);m['rl']=rl
+    tel_laps.append({'id':k,'label':lab,'col':col,'pts':cv,'m':m})
+print('TEL',[(x['id'],x['m']) for x in tel_laps])
+bt['tc']['tel']={'laps':tel_laps,'marks':[[0.10,'T1'],[0.34,'T2 exit'],[0.58,'T3'],[0.84,'T4 exit']],'zones':[[0.10,0.34,'T1-2'],[0.58,0.84,'T3-4']],
+ 'peak':[['Reference',115,125,117,125],['Your lap 7',109,113,108,116],['Your lap 8',108,115,104,111]],
+ 'notes':['Estimated from the speedometer in the video (DALE). The game sends no telemetry, so this is read from the picture, about 10 readings a second.','Race laps from the 50% race against 102 AI on Dec 6, in traffic and the draft. The speedometer reads about 3 mph higher than the game own trace, so compare laps with each other, not with other numbers.','The best lap is the only one with no lifts on the straights. The slow lap is 4 to 5 mph down at both corner minimums, lifts 5 times, and never gets back to 130 off turn 4.','Peak Performance, game trace units: you are 7 to 13 mph under the reference at the corner minimums. Brakes match the reference. The time goes on the throttle: a lift before turn 1, part throttle off turn 2, and lifts on the backstretch.']}
 bt['tc']['ctl']={'rows':ctl,'note':"Practice rows are clean laps only. Race rows are all timed laps with traffic and 2x wear, so they run 0.1 to 0.2 s slower. First six clean laps after a restart, Grok: the 65 stints are 16.00 to 16.14, the 60 stint is 15.745. Speeds are medians of gate reads (seen on the HUD) where Grok read them: slowest speed in T1-T2, T2 exit, T4 exit. Test 10 exit speeds are Grok's medians; tests 7 to 9 have no speed reads yet, shown as a dash. The controller values themselves are Brandon's words, not on screen. Pro Line: 106 to 110 slowest, 126 T2 exit, 130 T4 exit."}
 D['setups'].append({'track':'Bristol','id':'BRI-11','lf':15.0,'rf':15.0,'lr':15.0,'rr':15.0,'wedge':'47.0','preset':None,'best_lap':15.712,'vals':"Same car as BRI-09 and BRI-10 (seen on the garage screen). Controller Profile 1, Steering Dead Zone 25, Throttle Non Linear 65 (Brandon).",
  'handling':'Test 13, two stints, 47 laps. First six clean median 16.06 and 16.00. No contact on a timed lap. Loses 0.3 to 0.5 s from the first six to the last six, minimum corner speeds fall 3 to 9 mph. Lift to throttle after T1 3.1 to 3.4 s.',
