@@ -30,6 +30,19 @@ d["recommendations"] = [{"id": "REC-%03d" % (i + 1), "version": 1, "owner": "tra
     "issue": c["issue"], "evidence": c["evidence"], "drill": c["drill"], "status": smap.get(c["status"], c["status"]),
     "tag": c.get("tag"), "retest_id": None} for i, c in enumerate(d["coach"])]
 d.setdefault("retests", [])
+
+# Drivers: Zigzagger (unofficial profile). Only public league-hub results already stored in tracks[].league.bro,
+# plus Brandon's own reported statement. Coaching history and private notes stay in crew-chief-hq.
+res=[]
+for t in d["tracks"]:
+    b=(t.get("league") or {}).get("bro")
+    if b and any(v is not None for v in b.values()):
+        res.append({"track":t["track"],"qual":b.get("qual"),"fin":b.get("fin"),"lap":b.get("lap"),"status":"verified","source":"league race hub"})
+d["drivers"]=[{"id":"zigzagger","name":"Zigzagger","relation":"brother","car":"15","device":"controller","device_status":"reported",
+  "profile":"unofficial","league_results":res,
+  "reported":[{"track":"COTA","note":"Race 8: third fastest lap, led 6 laps, finished one place behind Brandon on the same setups Brandon gave him.","status":"reported","source":"Brandon"}],
+  "baselines":[],"recommendations":[],"retests":[],
+  "note":"Unofficial profile. Public league results only. Private coaching history lives in crew-chief-hq."}]
 json.dump(d, open(P, "w"), ensure_ascii=False, separators=(",", ":"))
 print("ok", len(base), "baselines", len(d["recommendations"]), "recs")
 for b in base: print(b["track"], b["n_used"], b["best"], b["median"], b["status"])
