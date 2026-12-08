@@ -1099,7 +1099,7 @@ var L=D.laps.filter(function(x){return x.track===name&&x.series==="main"}),O=D.l
 var S=D.setups.filter(function(x){return x.track===name});
 var first=L.length?L[0].lap:null,pb=t.pb;
 var solo=soloLaps(L).map(function(l){return l.lap}),hot=solo.length?Math.min.apply(null,solo):null,bs=best(S,t);
-var h=bar(name)+(bview==="plan"?planHead(name,t):hero(name,''))+'<div class="bento">';
+var h=bar(name)+(bview==="plan"?planHead(name,t):trackHead(name,t,''))+'<div class="bento">';
 if(bview==="garage"){
 h+=controllerCard(t)+'<div class="card" style="grid-column:span 12"><div class="lbl">Setups<em>newest first</em></div>'+scoreCards(S,t)+'</div>'+carCard(t)+readCard(t)+compareCard(t)}
 else if(bview==="plan"){
@@ -1282,4 +1282,15 @@ var h='<div class="mp y" style="margin-top:10px;padding:12px 14px"><div class="m
 if(bs){h+='<div class="msec" style="display:flex;justify-content:space-between"><span>Setup '+esc(bs.id)+'</span><span>'+esc(bs.status||'')+'</span></div><div class="tg"><div class="tp"><small>Left front</small><b>'+fmt(bs.lf)+'</b><i>psi</i></div><div class="tp b"><small>Right front</small><b>'+fmt(bs.rf)+'</b><i>psi</i></div><div class="tp"><small>Left rear</small><b>'+fmt(bs.lr)+'</b><i>psi</i></div><div class="tp b"><small>Right rear</small><b>'+fmt(bs.rr)+'</b><i>psi</i></div></div><div class="mp y" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><div class="ml"><span>Wedge</span></div><div class="mb" style="margin:0;color:var(--gold)">'+(bs.wedge==null?'n/a':bs.wedge)+'</div></div>'}
 h+='<div class="mg"><div class="mp y"><div class="ml"><span>Best lap</span></div><div class="mb" style="color:var(--gold)">'+f3(pb)+'</div></div><div class="mp b"><div class="ml"><span>Target</span></div><div class="mb">'+f3(t.target)+'</div></div></div>';
 return h}
+
+/* ---- track score on every track, COTA in the same structure ---- */
+function trackPbr(t){var P=pbrTrack(t);if(P)return{tot:P.tot,full:true,d:P.d,n:P.n};var g=pbrGoal(t),b=t.pb;if(!g||!b)return null;return{tot:clamp(100-1000*(b-g)/g),full:false,n:0}}
+function pbrAll(){var a=[],names=[];D.tracks.forEach(function(t){var p=trackPbr(t);if(p){a.push({tot:p.tot});names.push(t.track)}});if(!a.length)return null;return{tot:pbrAvg(a),names:names}}
+function scorePanel(t){var S=trackPbr(t);if(!S)return'<div class="mp y" style="margin:10px 0"><div class="ml"><span>Track PBR</span></div><p>No goal lap is set for this track yet, so it can not be rated.</p></div>';var v=verd(S.tot);return'<div class="mp y" style="margin:10px 0"><div class="mpb">'+pbrRing(S.tot,v[1])+'<div style="flex:1"><div class="ml"><span>Track PBR</span><span class="mpl '+(S.full?'g':'k')+'">'+(S.full?'LAST 3 RUNS':'BEST LAP ONLY')+'</span></div><div class="mb" style="font-size:24px;color:'+v[1]+'">'+v[0]+'</div><div class="ms">Best '+f3(t.pb)+' &middot; goal '+f3(pbrGoal(t))+'</div></div></div></div>'}
+function trackHead(n,t,tabsHtml){var no=raceNo(n),q=resultOf(n);return'<section class="mh sm"><div class="ck"></div><div class="t1"><span>Race '+(no||'-')+' of '+SCHED.length+'</span><span class="mpl '+(t&&t.active?'g':'k')+'">'+(t&&t.active?'ACTIVE':(no&&no<=RACED?'RACED':'UPCOMING'))+'</span></div><div class="t2"><b>'+esc(n)+'</b><div class="mm">'+mapSvg2(n,false)+'</div></div><div class="tri"></div>'+(q?'<div class="res2"><div>Qualified<b>P'+q.qual+'</b></div><div>Finished<b>P'+q.fin+'</b></div><div>Field<b>'+q.field+'</b></div></div>':'')+'</section>'+(t?scorePanel(t):'')+(tabsHtml||'')}
+function planHead(n,t){return trackHead(n,t,'<div class="pt">'+[["plan","Plan"],["controller","Controller"],["setups","Setups"]].map(function(x){return'<button data-ptab="'+x[0]+'"'+(ptab===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>')}
+function crewSetup(t){var n=t.track,S=D.setups.filter(function(x){return x.track===n}),bs=best(S,t),old=ptab,h;ptab="plan";h=planBody(n,t,S,bs,t.pb);ptab="controller";h+=ctlGroups(t);ptab=old;return h}
+var _cb=crewBody;crewBody=function(t){if(crewTab==="setup")return crewSetup(t);return(crewTab==="runs"?lastRaceCard(t):'')+_cb(t)};
+function renderCrew(name){var t=trk(name),tabs=[["setup","Crew"],["track","Track"],["fix","Coach"],["times","Times"],["runs","Runs"]];
+document.getElementById("main").innerHTML=bar(name)+trackHead(name,t,'<nav class="ctabs">'+tabs.map(function(x){return'<button data-ctab="'+x[0]+'" class="'+(crewTab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</nav>')+'<div class="cbody" id="cbody">'+crewBody(t)+'</div>';if(crewTab==="track"&&!(t.corners&&t.corners.full))repInit()}
 </script></body></html>
