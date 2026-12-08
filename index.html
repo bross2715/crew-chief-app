@@ -1106,8 +1106,7 @@ h+=controllerCard(t)+'<div class="card" style="grid-column:span 12"><div class="
 else if(bview==="plan"){
 h+='<div style="grid-column:1/-1">'+planBody(name,t,S,bs,pb)+'</div>'}
 else if(bview==="recaps"){
-h+=recapCard(name)+seasonCard(name)+paceCard(t,L)+'<div class="card s4"><div class="lbl">Lap trend</div>'+(lapChart(L)||'<div class="mut sm">Needs at least two laps.</div>')+'</div>';
-h+='<div class="card" style="grid-column:span 12"><div class="lbl">All laps<em>'+(name==="Darlington"?"unordered samples":"as logged")+'</em></div><div style="max-height:520px;overflow:auto">'+lapList(L,O,pb,name,t)+'</div></div>'}
+h+=recapCard(name)||'<div class="card" style="grid-column:span 12"><div class="lbl">Race recap</div><div class="mut sm">'+(resultOf(name)?'No recap written for this race yet. Send your notes and I will add it.':'No race here yet.')+'</div></div>'}
 else if(t.tc){h+=trackCoach(name,t)}
 else{
 h+=secMapCard(name)+reportCard(t)+cornerList(t)+progressCard(t)+proCard(t);
@@ -1291,7 +1290,7 @@ function scorePanel(t){var S=trackPbr(t);if(!S)return'<div class="mp y" style="m
 function trackHead(n,t,tabsHtml){var no=raceNo(n),q=resultOf(n);return'<section class="mh sm"><div class="ck"></div><div class="t1"><span>Race '+(no||'-')+' of '+SCHED.length+'</span><span class="mpl '+(t&&t.active?'g':'k')+'">'+(t&&t.active?'ACTIVE':(no&&no<=RACED?'RACED':'UPCOMING'))+'</span></div><div class="t2"><b>'+esc(n)+'</b><div class="mm">'+mapSvg2(n,false)+'</div></div><div class="tri"></div>'+(q?'<div class="res2"><div>Qualified<b>P'+q.qual+'</b></div><div>Finished<b>P'+q.fin+'</b></div><div>Field<b>'+q.field+'</b></div></div>':'')+(t&&t.pb?'<div class="res2 fl"><div>Fastest<b style="color:var(--gold)">'+f3(t.pb)+'</b></div><div>Race best<b>'+(t.race_best?f3(t.race_best):'none')+'</b></div><div>Practice best<b>'+(t.prac_best?f3(t.prac_best):'none')+'</b></div></div>':'')+'</section>'+(t?scorePanel(t):'')+(tabsHtml||'')}
 function planHead(n,t){return trackHead(n,t,'<div class="pt">'+[["plan","Plan"],["controller","Controller"],["setups","Setups"]].map(function(x){return'<button data-ptab="'+x[0]+'"'+(ptab===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>')}
 function crewSetup(t){var n=t.track,S=D.setups.filter(function(x){return x.track===n}),bs=best(S,t),old=ptab,h;ptab="plan";h=planBody(n,t,S,bs,t.pb);ptab="controller";h+=ctlGroups(t);ptab=old;return h}
-var _cb=crewBody;crewBody=function(t){if(crewTab==="setup")return crewSetup(t);return(crewTab==="runs"?lastRaceCard(t):'')+_cb(t)};
+var _cb=crewBody;crewBody=function(t){if(crewTab==="setup")return crewSetup(t);if(crewTab==="runs")return lastRaceCard(t)||'<div class="card"><div class="mut sm">No race recap yet.</div></div>';return _cb(t)};
 function renderCrew(name){var t=trk(name),tabs=[["setup","Crew"],["track","Track"],["fix","Coach"],["times","Times"],["runs","Runs"]];
 document.getElementById("main").innerHTML=bar(name)+trackHead(name,t,'<nav class="ctabs">'+tabs.map(function(x){return'<button data-ctab="'+x[0]+'" class="'+(crewTab===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</nav>')+'<div class="cbody" id="cbody">'+crewBody(t)+'</div>';if(crewTab==="track"&&!(t.corners&&t.corners.full))repInit()}
 
