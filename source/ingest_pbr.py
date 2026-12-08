@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
-# PBR goal per track. Run after the other ingests, before build.py.
-# goal = the lap the PBR pace scores are measured against. Falls back to track target in the app.
+# PBR goal per track plus the split fastest laps. Run after the other ingests, before build.py. Safe to re-run.
 import json
 D=json.load(open('data.json'))
 GOAL={'COTA':99.0}
-# Best laps the app had stale. Bristol: BRI-19 15.363 (practice race vs AI 102, HUD verified) beats the old 15.813.
-PB={'Bristol':(15.363,'practice race vs AI 102, HUD verified (BRI-19)')}
+# Practice bests the app had stale. Bristol: BRI-19 15.363 (practice race vs AI 102, HUD verified) beats the old 15.813.
+PRAC={'Bristol':(15.363,'practice race vs AI 102, HUD verified (BRI-19)')}
+BADQ={'COTA'}  # COTA qualifying 1:46.143 is a bad read, ignored
 for t in D['tracks']:
-    if t['track'] in GOAL: t['goal']=GOAL[t['track']]
-    if t['track'] in PB: t['pb'],t['pb_status']=PB[t['track']]
+    n=t['track']; q=t.get('league') or {}
+    if n in GOAL: t['goal']=GOAL[n]
+    if 'prac_best' not in t: t['prac_best']=t.get('pb'); t['prac_status']=t.get('pb_status')
+    if n in PRAC: t['prac_best'],t['prac_status']=PRAC[n]
+    prac=t['prac_best']; race=q.get('lap'); qual=None if n in BADQ else q.get('qlap')
+    t['race_best']=race; t['qual_best']=qual
+    c=[(v,k) for v,k in ((prac,'practice'),(race,'race'),(qual,'qualifying')) if v]
+    if c:
+        v,k=min(c); t['pb']=v; t['pb_kind']=k
+        t['pb_status']=t['prac_status'] if k=='practice' else 'league '+k+' lap'
 json.dump(D,open('data.json','w'),separators=(',',':'),ensure_ascii=False)
-print('pbr goals ok')
+for t in D['tracks']: print(t['track'],'fastest',t.get('pb'),t.get('pb_kind'),'| practice',t.get('prac_best'),'| race',t.get('race_best'),'| qual',t.get('qual_best'))
