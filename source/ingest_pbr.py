@@ -17,5 +17,12 @@ for t in D['tracks']:
     if c:
         v,k=min(c); t['pb']=v; t['pb_kind']=k
         t['pb_status']=t['prac_status'] if k=='practice' else 'league '+k+' lap'
+# Race median lap and lap rank live on the track too (from the recap hub when it has them)
+for t in D['tracks']:
+    h=((D.get('recaps') or {}).get(t['track']) or {}).get('hub') or {}
+    q=t.get('league')
+    if q is not None:
+        for k in ('median','lap_rank','lap_of'):
+            if h.get(k) is not None: q[k]=h[k]
 json.dump(D,open('data.json','w'),separators=(',',':'),ensure_ascii=False)
 for t in D['tracks']: print(t['track'],'fastest',t.get('pb'),t.get('pb_kind'),'| practice',t.get('prac_best'),'| race',t.get('race_best'),'| qual',t.get('qual_best'))
