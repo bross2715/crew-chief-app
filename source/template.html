@@ -356,7 +356,7 @@ var MAPS=__MAPS__;
 var ORDER=["COTA","Michigan","Darlington","Iowa","Dover","Texas","Las Vegas"];
 var SCHED=["Daytona","Las Vegas","Dover","Texas","Iowa","Darlington","Michigan","COTA","Bristol","The Rock","Indianapolis","Richmond","San Diego","Chicagoland","Charlotte","Atlanta","Kansas","Phoenix","Watkins Glen","Martinsville","Homestead"];
 var OFF=["Nashville","New Hampshire","North Wilkesboro","Pocono","Sonoma","Talladega","WWT Raceway"];
-var RACED=8,HUB="https://bross2715.github.io/pace-point-standings/";
+var RACED=9,HUB="https://bross2715.github.io/pace-point-standings/";
 var MAPKEY={"Atlanta":"EchoPark","Homestead":"Homestead-Miami"};
 var KIND={"COTA":"Road course","San Diego":"Street course","Sonoma":"Road course","Watkins Glen":"Road course"};
 var ALL=SCHED.concat(OFF);
@@ -513,7 +513,7 @@ return'<div class="su '+cls+'"><div class="h"><b>'+s.id+'</b><small>'+(s.best_la
 var all=S.slice().reverse(),a=all.slice(0,4).map(card).join(''),b=all.slice(4).map(card).join('');
 return'<div class="sets">'+a+'</div>'+(b?'<details style="margin-top:12px"><summary>Older setups ('+(all.length-4)+')</summary><div class="sets" style="margin-top:10px">'+b+'</div></details>':'')}
 function recapCard(n){var r=D.recaps&&D.recaps[n];if(!r)return'';var H=r.hub,N=r.narrative,x='';
-x+='<div class="card" style="grid-column:span 12"><div class="lbl">Race recap<em>race '+r.n+' &middot; hub numbers 🟢</em></div>';
+x+='<div class="card" style="grid-column:span 12"><div class="lbl">Race recap<em>race '+r.n+' &middot; '+(r.src||'hub numbers 🟢')+'</em></div>';
 x+='<div class="mini" style="grid-template-columns:repeat(4,1fr)">'+(H.qual?'<div><small>Qualified</small><b>P'+H.qual+'</b></div>':'')+'<div><small>Finished</small><b>P'+H.fin+'</b></div><div><small>Best race lap</small><b>'+f3(H.lap)+'</b></div><div><small>Lap rank</small><b>'+(H.lap_rank?H.lap_rank+' / '+H.lap_of:'n/a')+'</b></div></div>';
 if(H.fl_field)x+='<div class="kv"><b>Field</b><span>Best lap '+f3(H.fl_field)+', median '+f3(H.median)+(H.qlap?', your qualifying '+f3(H.qlap):'')+'</span></div>';
 if(N){x+='<div class="kv"><b>Setup</b><span>'+esc(N.setup)+'</span></div><div class="kv"><b>Practice to race</b><span>'+esc(N.bridge)+'</span></div><div class="kv"><b>What happened</b><span>'+esc(N.chain)+'</span></div>';
