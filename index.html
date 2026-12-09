@@ -573,7 +573,7 @@ h+='<details class="slg"><summary><span class="lt'+(i===0?' top':'')+'">'+f3(s.b
 return h+(n?'<div class="mut sm" style="margin-top:8px">'+n+' more setup'+(n>1?'s':'')+' with no lap time logged.</div>':'')}
 function raceStats(t,H){var q=(t&&t.league)||{};H=H||q;var m=H.median!=null?H.median:q.median,rk=H.lap_rank!=null?H.lap_rank:q.lap_rank,of=H.lap_of!=null?H.lap_of:q.lap_of,lap=H.lap||q.lap,fl=H.fl_field||q.fl_field,qual=H.qual||q.qual,fin=H.fin||q.fin;
 function c(a,b,k){return'<div><small>'+a+'</small><b'+(k?' class="g"':'')+'>'+b+'</b></div>'}
-return'<div class="mini" style="grid-template-columns:repeat(3,1fr)">'+c('Qualified',qual?'P'+qual:'n/a')+c('Finished',fin?'P'+fin:'n/a')+c('Lap rank',rk?rk+' / '+of:'not logged')+c('Best race lap',lap?f3(lap):'n/a',1)+c('Median lap',m!=null?f3(m):'not logged')+c('Field best',fl?f3(fl):'n/a')+'</div>'}
+return'<div class="mini" style="grid-template-columns:repeat(3,1fr)">'+c('Qualified',qual?'P'+qual:'n/a')+c('Finished',fin?'P'+fin:'n/a')+c('Lap rank',rk?rk+' / '+of:'not logged')+c('Best race lap',lap?f3(lap):'n/a',1)+c('Median lap',m!=null?f3(m):'not logged')+c('Field best',fl?f3(fl):'n/a')+'</div>'+(q.med_note?'<div class="mut sm" style="margin-top:6px">'+esc(q.med_note)+'</div>':'')}
 function recapCard(n){var r=D.recaps&&D.recaps[n];if(!r)return'';var H=r.hub,N=r.narrative,x='';
 x+='<div class="card" style="grid-column:span 12"><div class="lbl">Race recap<em>race '+r.n+' &middot; '+(r.src||'hub numbers 🟢')+'</em></div>';
 x+=raceStats(trk(n),H);
@@ -1244,7 +1244,7 @@ var bs=Array.prototype.slice.call(document.querySelectorAll('.ctabs button')),i=
 function pbrGoal(t){return t.goal||t.target||null}
 function pbrSec(v){if(typeof v==="number")return v;var m=/^(\d+):(\d+\.?\d*)$/.exec(String(v||""));return m?(+m[1])*60+(+m[2]):null}
 function pbrRun(t,x){var g=pbrGoal(t),p=x.pace,na,nc,cm;if(p&&p.cm&&p.na){na=p.na;nc=p.nc;cm=p.cmed||p.cm}else{var m=/(\d+) of (\d+) timed laps clean/.exec(x.src||"");if(!m)return null;nc=+m[1];na=+m[2];cm=pbrSec(x.clean)}
-var b=pbrSec(x.best);if(!g||!b||!cm||na<5||nc<3)return null;var B=clamp(100-1000*(b-g)/g),T=clamp(100-1000*(cm-g)/g),K=clamp(100*nc/na);return{B:B,T:T,K:K,tot:Math.round(.4*B+.3*T+.3*K),run:x}}
+var b=pbrSec(x.best);if(!g||!b||!cm||na<5||nc<3)return null;var B=clamp(100-1000*(b-g)/g),T=clamp(100-1000*(cm-g)/g),K=clamp(100*nc/na);var nk=p&&p.nk;return{B:B,T:T,K:nk?null:K,tot:nk?Math.round((.4*B+.3*T)/.7):Math.round(.4*B+.3*T+.3*K),run:x}}
 function pbrAvg(a){return Math.round(a.reduce(function(s,x){return s+x.tot},0)/a.length)}
 function pbrTrack(t){var R=((t.crew&&t.crew.runs)||[]).map(function(x){return pbrRun(t,x)}).filter(Boolean);if(!R.length)return null;var tot=pbrAvg(R.slice(-3)),prev=R.length>1?pbrAvg(R.slice(Math.max(0,R.length-4),R.length-1)):null;return{n:R.length,tot:tot,d:prev==null?null:tot-prev,last:R[R.length-1],runs:R}}
 function pbrAll(){var a=[],names=[];D.tracks.forEach(function(t){var p=pbrTrack(t);if(p){a.push({tot:p.tot});names.push(t.track)}});if(!a.length)return null;return{tot:pbrAvg(a),names:names}}
@@ -1307,7 +1307,7 @@ document.getElementById("main").innerHTML=bar(name)+trackHead(name,t,'<nav class
 /* ---- PBR v2: overall driving. Races 60, practice 40. ---- */
 function pbrRef(t){return t.goal||t.target||(t.league&&t.league.fl_field)||null}
 function pbrWavg(a){var w=0,v=0;a.forEach(function(x){if(x[0]!=null){w+=x[1];v+=x[0]*x[1]}});return w?v/w:null}
-function pbrRuns(t){return((t.crew&&t.crew.runs)||[]).map(function(x){var r=pbrRun(t,x);if(r)r.kind=x.kind;return r}).filter(Boolean)}
+function pbrRuns(t){return((t.crew&&t.crew.runs)||t.pruns||[]).map(function(x){var r=pbrRun(t,x);if(r)r.kind=x.kind;return r}).filter(Boolean)}
 function pbrRace(t){var q=t.league;if(!q||!q.fin||!q.field||q.field<2)return null;var F=q.field-1,fin=100*(q.field-q.fin)/F,ql=q.qual?100*(q.field-q.qual)/F:null,pace=(q.lap&&q.fl_field)?clamp(100-1000*(q.lap-q.fl_field)/q.fl_field):null;
 var rr=pbrRuns(t).filter(function(r){return r.kind==="race"}),cl=rr.length?rr[rr.length-1].K:null;var tot=pbrWavg([[fin,.4],[pace,.25],[ql,.15],[cl,.2]]);return{tot:Math.round(tot),fin:Math.round(fin),pace:pace==null?null:Math.round(pace),ql:ql==null?null:Math.round(ql),cl:cl}}
 function pbrPractice(t){var R=pbrRuns(t).filter(function(r){return r.kind!=="race"});if(R.length){var a=R.slice(-3);return{tot:pbrAvg(a),runs:R.length,full:true}}var g=pbrRef(t),b=t.prac_best!==undefined?t.prac_best:t.pb;if(g&&b)return{tot:clamp(100-1000*(b-g)/g),runs:0,full:false};return null}
