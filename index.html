@@ -708,10 +708,10 @@ function indyLoad(){if(INDY.man||INDY.busy)return;INDY.busy=true;INDY.err=false;
 fetch(INDY.base+'overlay_manifest.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){INDY.man=j}).catch(function(){INDY.err=true}).then(function(){INDY.busy=false;if(INDY.mode==="2d")indyPaint()})}
 document.addEventListener('click',function(e){var a=e.target.closest('[data-indy-mode]'),b=e.target.closest('[data-indy-view]');
 if(a){INDY.mode=a.getAttribute('data-indy-mode');indyPaint()}else if(b&&INDY_IDS.indexOf(b.getAttribute('data-indy-view'))>=0){INDY.view=b.getAttribute('data-indy-view');indyPaint()}});
-/* COTA 3D/2D Track Coach: three cars on cleaned lines. Data in cota/cota_lap.json. */
-var CO={D:null,busy:false,err:false,mode:null,T:0,play:true,spd:1,zoom:1,follow:'you',show:{you:1,tg:1,pro:1,ped:0},ready:false,snap:true};
+/* COTA 3D/2D Track Coach: average, fastest and target laps. Data in cota/cota_lap.json. */
+var CO={D:null,busy:false,err:false,mode:null,T:0,play:true,spd:1,zoom:1,follow:'best',show:{avg:1,best:1,tg:1,ped:1},ready:false,snap:true};
 if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)CO.play=false;
-var COC={you:'#ffc83d',tg:'#3b9bff',pro:'#22c55e'},CON={you:'You',tg:'Target',pro:'Pro'},COP={b:'#ef4444',c:'#facc15',p:'#a3e635',f:'#22c55e'};
+var COC={avg:'#bf73ff',best:'#1ad9f2',tg:'#3b9bff'},CON={avg:'My average',best:'My fastest',tg:'Target'},COK=['avg','best','tg'],COPN={b:'BRAKE',c:'LIFT',p:'PART GAS',f:'FULL GAS'},COP={b:'#ef4444',c:'#facc15',p:'#a3e635',f:'#22c55e'};
 function coLoad(){if(CO.D||CO.busy)return;CO.busy=true;fetch('cota/cota_lap.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){CO.D=j}).catch(function(){CO.err=true}).then(function(){CO.busy=false;coPaint()})}
 function coCard(){return '<div class="card trc" id="cotac" style="grid-column:span 12;margin-top:0">'+coBody()+'</div>'}
 function coPaint(){var el=document.getElementById('cotac');if(el){el.innerHTML=coBody()}}
@@ -723,14 +723,18 @@ var lv=function(k){return '<button type="button" data-col="'+k+'" aria-pressed="
 var sp=function(k){return '<button type="button" data-cos="'+k+'" class="'+(CO.spd===k?'on':'')+'">'+k+'x</button>'};
 var fw=function(k){return '<button type="button" data-cof="'+k+'" class="'+(CO.follow===k?'on':'')+'"><i style="background:'+COC[k]+'"></i>'+CON[k]+'</button>'};
 var box='border:0;height:calc(100dvh - 450px);min-height:300px;width:100%;display:block;border-radius:12px';
-return '<div class="ibr">'+md('2d','2D')+md('3d','3D')+'</div><div class="lvt" role="group" aria-label="Show or hide lines">'+lv('you')+lv('tg')+lv('pro')+'<button type="button" data-col="ped" aria-pressed="'+!!CO.show.ped+'" class="'+(CO.show.ped?'on':'')+'">Pedals</button></div>'
-+(CO.show.ped?'<div class="pleg"><span>Target line:</span><i style="background:#ef4444"></i>brake<i style="background:#facc15"></i>lift<i style="background:#a3e635"></i>part gas<i style="background:#22c55e"></i>full gas</div>':'')
-+(CO.mode==='3d'?'<iframe class="cmap" title="COTA follow view" sandbox="allow-scripts" src="cota/viewer.html" style="'+box+'"></iframe>':'<svg id="co2d" class="cmap" role="img" aria-label="COTA follow view" style="'+box+';background:#56733a"></svg>')
-+'<div class="lvt" role="group" aria-label="Camera follows"><span class="mut sm">Follow</span>'+fw('you')+fw('tg')+fw('pro')+'</div>'
+return '<div class="ibr">'+md('2d','2D')+md('3d','3D')+'</div><div class="lvt" role="group" aria-label="Show or hide lines">'+lv('avg')+lv('best')+lv('tg')+'<button type="button" data-col="ped" aria-pressed="'+!!CO.show.ped+'" class="'+(CO.show.ped?'on':'')+'">Pedal colors</button></div>'
++(CO.show.ped?'<div class="pleg"><span>Target line shows the pedals:</span><i style="background:#ef4444"></i>brake<i style="background:#facc15"></i>lift<i style="background:#a3e635"></i>part gas<i style="background:#22c55e"></i>full gas</div>':'')
++'<div style="position:relative">'+(CO.mode==='3d'?'<iframe class="cmap" title="COTA follow view" sandbox="allow-scripts" src="cota/viewer.html" style="'+box+'"></iframe>':'<svg id="co2d" class="cmap" role="img" aria-label="COTA follow view" style="'+box+';background:#56733a"></svg>')+'<div id="cohud" aria-live="off" style="position:absolute;left:8px;bottom:8px;background:rgba(9,13,19,.86);color:#fff;border-radius:10px;padding:8px 10px;pointer-events:none;min-width:150px;font-variant-numeric:tabular-nums"></div><div id="coped" style="position:absolute;right:8px;bottom:8px;border-radius:10px;padding:8px 10px;pointer-events:none;text-align:center;min-width:92px;color:#0b1118"></div></div>'
++'<div class="lvt" role="group" aria-label="Camera follows"><span class="mut sm">Follow</span>'+fw('avg')+fw('best')+fw('tg')+'</div>'
 +'<div class="trh"><b id="cot">-</b><span class="d" id="cod"></span><span class="pill" id="cop"></span></div><div class="trs" id="cos"></div><div class="trq" id="coq" style="min-height:52px;display:block"></div>'
 +'<div class="fcb"><button type="button" id="cob" data-coplay>'+(CO.play?'Pause':'Play')+'</button>'+sp(0.5)+sp(1)+sp(2)+sp(4)+'<button type="button" data-coz="1.3" aria-label="Zoom in">+</button><button type="button" data-coz="0.77" aria-label="Zoom out">&minus;</button><span class="cmc" id="coc">0:00.0</span></div>'
 +'<input type="range" id="co-r" min="0" max="1000" value="0" aria-label="Scrub through the lap" style="width:100%">'
-+'<p class="mut sm">You is your 1:40.348. Pro is one 1:34.717 lap. Target is a computed fastest line that nobody has driven, so its car runs at Pro pace. Pedal colors on Target come from the Pro pedal read.</p>'}
++coSectors()
++'<p class="mut sm">Average is your four clean laps (1:40.865). Fastest is your 1:40.348. Target speeds are a plan for 1:35.6 that nobody has driven. Speeds are smoothed.</p>'}
+function coSectors(){var h='<div style="margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums"><caption style="text-align:left;font-weight:800;padding-bottom:4px">Average speed by sector (mph)</caption><tr><th style="text-align:left">Sector</th><th>Avg</th><th>Fastest</th><th style="color:#3b9bff">Target</th><th>Gap</th></tr>';
+CO.D.sectors.forEach(function(q){var d=q.best.s-q.tg.s;h+='<tr data-cosec="'+q.id+'" style="text-align:center;border-top:1px solid rgba(128,128,128,.25);cursor:pointer"><td style="text-align:left;padding:7px 0"><b>'+q.id+'</b> <span style="opacity:.7">'+esc(q.name)+'</span></td><td>'+q.avg.mph+'</td><td>'+q.best.mph+'</td><td><b>'+q.tg.mph+'</b></td><td style="white-space:nowrap">'+(d>=0?'+':'−')+Math.abs(d).toFixed(2)+' s</td></tr>'});
+return h+'</table><p class="mut sm">Gap is your fastest lap against the target, in seconds. Tap a sector to jump to it.</p></div>'}
 function coS(k,T){var t=CO.D.lines[k].t,n=t.length,lap=CO.D.lines[k].lap;if(T>=lap)return .99999;var lo=0,hi=n;while(hi-lo>1){var m=(lo+hi)>>1;if(t[m]<=T)lo=m;else hi=m}var a=t[lo],b=lo+1<n?t[lo+1]:lap;return(lo+Math.max(0,Math.min(1,(T-a)/(b-a||1))))/n}
 function coT(k,s){var t=CO.D.lines[k].t,n=t.length,u=s*n,i=Math.min(n-1,Math.floor(u)),b=i+1<n?t[i+1]:CO.D.lines[k].lap;return t[i]+(b-t[i])*(u-i)}
 function coXY(i,o){var D=CO.D,n=D.n;i=((i%n)+n)%n;var j=(i+1)%n,h=(i+n-1)%n,tx=D.c[0][j]-D.c[0][h],ty=D.c[1][j]-D.c[1][h],l=Math.hypot(tx,ty);return[D.c[0][i]+ty/l*o,-(D.c[1][i]-tx/l*o)]}
@@ -741,10 +745,10 @@ function coDraw2dBase(svg){var D=CO.D,n=D.n,h=function(k){return D.w[k]/2},P=fun
 var g='<g transform="matrix(1.00061 0 0 1.00061 465.18 -288.08)">'+coArt()+'</g><path d="'+coD(h,0,n)+'Z'+coD(function(k){return -h(k)},0,n)+'Z" fill="#383e46" fill-rule="evenodd"/>';
 D.turns.forEach(function(t){var ap=Math.round(t.apex*n),s=t.dir.charAt(0)==='L'?-1:1;[[s,ap-14,ap+14],[-s,ap+12,ap+44]].forEach(function(c){var d=coD(function(k){return c[0]*(h(k)+.8)},c[1],c[2]);g+=P(d,'#f2f2f2',1.6)+P(d,'#cc1f1a',1.6,' stroke-dasharray="4 4"')})});
 g+=P(coD(h,0,n),'#fff',.35)+P(coD(function(k){return -h(k)},0,n),'#fff',.35);
-['you','pro','tg'].forEach(function(k){if(!CO.show[k])return;var L=D.lines[k].o,f=function(i){return L[i]};
-if(k==='tg'&&CO.show.ped){var p=D.lines.tg.ped,a=0,i;for(i=1;i<=n;i++)if(i===n||p[i]!==p[a]){g+=P(coD(f,a,i),COP[p[a]],.9);a=i}}else g+=P(coD(f,0,n),COC[k],.7)});
+['avg','best','tg'].forEach(function(k){if(!CO.show[k])return;var L=D.lines[k].o,f=function(i){return L[i]};
+if(k==='tg'&&CO.show.ped){var p=D.lines.tg.ped,a=0,i;for(i=1;i<=n;i++)if(i===n||p[i]!==p[a]){g+=P(coD(f,a,i),COP[p[a]],1.3);a=i}}else g+=P(coD(f,0,n),COC[k],.55)});
 var a=coXY(0,-h(0)),b=coXY(0,h(0));g+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#fff" stroke-width="1.5"/>';
-['you','tg','pro'].forEach(function(k){g+='<g data-car="'+k+'"><rect x="-2.5" y="-1.15" width="5" height="2.3" rx=".8" fill="'+COC[k]+'" stroke="#0b1118" stroke-width=".3"/><path d="M.5 -.85L1.3 -.7V.7L.5 .85Z" fill="#0b1118"/><rect x="-1.7" y="-.75" width=".7" height="1.5" fill="#0b1118"/></g>'});
+COK.forEach(function(k){g+='<g data-car="'+k+'"><rect x="-2.5" y="-1.15" width="5" height="2.3" rx=".8" fill="'+COC[k]+'" stroke="#0b1118" stroke-width=".3"/><path d="M.5 -.85L1.3 -.7V.7L.5 .85Z" fill="#0b1118"/><rect x="-1.7" y="-.75" width=".7" height="1.5" fill="#0b1118"/></g>'});
 svg.innerHTML='<g id="co2w">'+g+'</g>'}
 var coRot=null,coLast=0;
 function coDraw2d(cars,snap){var svg=document.getElementById('co2d');if(!svg)return;if(!svg.firstChild)coDraw2dBase(svg);
@@ -752,23 +756,29 @@ var W=svg.clientWidth||360,H=svg.clientHeight||400,ww=75/CO.zoom,hh=ww*H/W,s=car
 if(coRot==null||snap)coRot=want;else coRot+=(((want-coRot+540)%360)-180)*Math.min(1,dt*5);
 svg.setAttribute('viewBox','0 0 '+ww.toFixed(1)+' '+hh.toFixed(1));
 document.getElementById('co2w').setAttribute('transform','translate('+ww/2+' '+hh*.68+') rotate('+coRot.toFixed(2)+') translate('+(-c[0])+' '+(-c[1])+')');
-['you','tg','pro'].forEach(function(k){var e=svg.querySelector('[data-car="'+k+'"]'),p=coAt(k,cars[k]),q=coAt(k,cars[k]+.0015);e.style.display=CO.show[k]||k===CO.follow?'':'none';e.style.opacity=k===CO.follow?1:.6;e.setAttribute('transform','translate('+p[0].toFixed(2)+' '+p[1].toFixed(2)+') rotate('+(Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI).toFixed(1)+')')})}
+COK.forEach(function(k){var e=svg.querySelector('[data-car="'+k+'"]'),p=coAt(k,cars[k]),q=coAt(k,cars[k]+.0015);e.style.display=CO.show[k]||k===CO.follow?'':'none';e.style.opacity=k===CO.follow?1:.6;e.setAttribute('transform','translate('+p[0].toFixed(2)+' '+p[1].toFixed(2)+') rotate('+(Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI).toFixed(1)+')')})}
 function coZoom(k){CO.zoom=Math.max(.15,Math.min(2.5,CO.zoom*k));CO.snap=true}
-function coRun(){var el=document.getElementById('cotac'),r=el&&el.querySelector('#co-r');if(!r||r.dataset.on)return;r.dataset.on=1;var lt=0,hold=0,sent='',key='',mx=CO.D.lines.you.lap,$=function(i){return el.querySelector('#'+i)};
+function coRun(){var el=document.getElementById('cotac'),r=el&&el.querySelector('#co-r');if(!r||r.dataset.on)return;r.dataset.on=1;var lt=0,hold=0,sent='',key='',mx=Math.max(CO.D.lines.avg.lap,CO.D.lines.best.lap),$=function(i){return el.querySelector('#'+i)};
 r.addEventListener('input',function(){CO.play=false;hold=0;CO.snap=true;CO.T=r.value/1000*mx;$('cob').textContent='Play'});
 function tick(now){if(!document.body.contains(r))return;var f=el.querySelector('iframe'),dt=lt?Math.min(.1,(now-lt)/1000):0;lt=now;if(!f)CO.ready=true;
 if(CO.play&&CO.ready){if(CO.T>=mx){hold+=dt;if(hold>1.5){CO.T=0;hold=0;CO.snap=true}}else CO.T=Math.min(mx,CO.T+dt*CO.spd)}
-var cars={you:coS('you',CO.T),tg:coS('tg',CO.T),pro:coS('pro',CO.T)},s=cars[CO.follow];r.value=Math.round(CO.T/mx*1000);$('coc').textContent=fmtT(CO.T);
+var cars={avg:coS('avg',CO.T),best:coS('best',CO.T),tg:coS('tg',CO.T)},s=cars[CO.follow];r.value=Math.round(CO.T/mx*1000);$('coc').textContent=fmtT(CO.T);
 var U=null,cur=false,q,T=CO.D.turns;for(q=0;q<T.length;q++)if(s>=T[q].a&&s<T[q].b){U=T[q];cur=true;break}if(!U){for(q=0;q<T.length;q++)if(T[q].a>s){U=T[q];break}if(!U)U=T[0]}
-var dist=cur?0:Math.round(((U.a-s+1)%1)*CO.D.L/10)*10,mph=CO.D.lines[CO.follow].mph[Math.floor(s*CO.D.n)%CO.D.n],gap=coT('you',Math.min(cars.you,cars.pro))-coT('pro',Math.min(cars.you,cars.pro));
-var k=U.t+'|'+dist+'|'+mph+'|'+gap.toFixed(1);if(k!==key){key=k;$('cot').textContent=U.t;$('cod').textContent=(cur?'in it now':'next, in '+dist+' m')+' · '+(U.dir.charAt(0)==='L'?'left':'right');$('cop').textContent='You '+(gap>=0?'+':'−')+Math.abs(gap).toFixed(1)+' s to Pro';$('cos').innerHTML='Slowest point: You <b>'+U.you+'</b> · Pro <b>'+U.pro+'</b> mph &nbsp;<span style="color:#8391a3">now '+mph+'</span>';$('coq').textContent=U.cue}
+var D_=CO.D,i=Math.floor(s*D_.n)%D_.n,me=CO.follow==='tg'?'best':CO.follow,im=Math.floor((CO.follow==='tg'?s:cars[me])*D_.n)%D_.n,mine=Math.round(D_.lines[me].mph[im]),tgm=Math.round(D_.lines.tg.mph[im]),diff=mine-tgm;
+var dist=cur?0:Math.round(((U.a-s+1)%1)*D_.L/10)*10,sec=D_.sectors[0];for(q=0;q<D_.sectors.length;q++)if(s>=D_.sectors[q].a&&s<D_.sectors[q].b)sec=D_.sectors[q];
+var pd=D_.lines.tg.ped,p=pd.charAt(i),nb=-1;if(p!=='b')for(q=1;q<150;q++)if(pd.charAt((i+q)%D_.n)==='b'){nb=Math.round(q*D_.L/D_.n/10)*10;break}
+var k=U.t+'|'+dist+'|'+mine+'|'+tgm+'|'+p+'|'+nb+'|'+sec.id+'|'+me;if(k!==key){key=k;$('cot').textContent=U.t;$('cod').textContent=(cur?'in it now':'next, in '+dist+' m')+' · '+(U.dir.charAt(0)==='L'?'left':'right');$('cop').textContent=sec.id;$('cos').innerHTML='Slowest point: avg <b>'+U.avg+'</b> · fastest <b>'+U.best+'</b> · target <b>'+U.tg+'</b> mph';$('coq').textContent=U.cue;
+$('cohud').innerHTML='<div style="font-size:11px;opacity:.75">'+sec.id+' · mph</div><div style="display:flex;gap:12px;align-items:flex-end"><div><div style="font-size:30px;font-weight:800;line-height:1;color:'+COC[me]+'">'+mine+'</div><div style="font-size:10px">'+(me==='avg'?'AVERAGE':'FASTEST')+'</div></div><div><div style="font-size:30px;font-weight:800;line-height:1;color:#7cc0ff">'+tgm+'</div><div style="font-size:10px">TARGET</div></div></div><div style="font-size:12px;font-weight:700;color:'+(diff<-2?'#ff8a8a':'#7ee2a0')+'">'+(diff>=0?'+':'−')+Math.abs(diff)+' to target</div>';
+var pe=$('coped');pe.style.background=COP[p];pe.innerHTML='<div style="font-size:19px;font-weight:900;line-height:1.1">'+COPN[p]+'</div><div style="font-size:11px;font-weight:700">'+(nb>0?'brake in '+nb+' m':'target pedal')+'</div>';
+el.querySelectorAll('[data-cosec]').forEach(function(tr){tr.style.background=tr.dataset.cosec===sec.id?'rgba(59,155,255,.18)':''})}
 var sig=JSON.stringify([cars,CO.follow,CO.show,CO.zoom]);
 if(CO.ready&&(sig!==sent||CO.snap||CO.play)){if(f)f.contentWindow.postMessage({cota:'frame',cars:cars,follow:CO.follow,show:CO.show,zoom:CO.zoom,snap:CO.snap},'*');else coDraw2d(cars,CO.snap);sent=sig;CO.snap=false}
 requestAnimationFrame(tick)}
 requestAnimationFrame(tick)}
 window.addEventListener('message',function(e){var d=e.data,f=document.querySelector('#cotac iframe');if(!d||!d.cota||!f||e.source!==f.contentWindow)return;
 if(d.cota==='load')f.contentWindow.postMessage({cota:'init',data:Object.assign({art:coArt()},CO.D)},'*');else if(d.cota==='ready'){CO.ready=true;CO.snap=true}else if(d.cota==='zoom'&&d.k>0&&isFinite(d.k))coZoom(d.k);else if(d.cota==='fail'){CO.mode='2d';coPaint()}});
-document.addEventListener('click',function(e){var b=e.target.closest('#cotac button');if(!b)return;var d=b.dataset;
+document.addEventListener('click',function(e){var tr=e.target.closest('#cotac [data-cosec]');if(tr){var q=CO.D.sectors.filter(function(x){return x.id===tr.dataset.cosec})[0],rg=document.getElementById('co-r'),me=CO.follow;rg.value=Math.ceil(coT(me,q.a)/Math.max(CO.D.lines.avg.lap,CO.D.lines.best.lap)*1000);rg.dispatchEvent(new Event('input'));document.querySelector('#cotac .cmap').scrollIntoView({block:'center'});return}
+var b=e.target.closest('#cotac button');if(!b)return;var d=b.dataset;
 if(b.hasAttribute('data-coplay')){CO.play=!CO.play;b.textContent=CO.play?'Pause':'Play'}
 else if(d.cos){CO.spd=+d.cos;b.parentNode.querySelectorAll('[data-cos]').forEach(function(x){x.classList.toggle('on',x===b)})}
 else if(d.coz)coZoom(+d.coz);
