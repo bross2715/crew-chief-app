@@ -401,7 +401,7 @@ html:not([data-th=light]) #tb::after{content:"";position:absolute;left:0;right:0
 .ibr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ib{font:inherit;font-size:13px;font-weight:600;min-width:48px;padding:9px 12px;border-radius:8px;border:1px solid rgba(128,140,155,.45);background:transparent;color:inherit;cursor:pointer}
 .ib.on{background:#ffc676;border-color:#ffc676;color:#111110}
-#itr .fcb{flex-wrap:wrap}#itr .fcb button.on,#itr .cmc{color:inherit}
+#cotac .fcb{flex-wrap:wrap}#cotac .fcb button.on,#cotac .cmc{color:inherit}#itr .fcb{flex-wrap:wrap}#itr .fcb button.on,#itr .cmc{color:inherit}
 </style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><button class="hb" data-back aria-label="Back" hidden>&lsaquo;</button><button class="hb" data-home aria-label="Home" hidden>&#8962;</button><div class="tt" id="tbt">Personal <b>Best</b></div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="bb" role="navigation" aria-label="Track sections"><button data-bb="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/></svg>Garage</button><button data-bb="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-7 14-3 14-10a4 4 0 0 0-8 0"/><circle cx="5" cy="20" r="1.5"/></svg>Track Coach</button><button data-bb="recaps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2 4 2 4H5"/></svg>Recaps</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d5a"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#2ee27a"/></linearGradient>
@@ -708,6 +708,74 @@ function indyLoad(){if(INDY.man||INDY.busy)return;INDY.busy=true;INDY.err=false;
 fetch(INDY.base+'overlay_manifest.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){INDY.man=j}).catch(function(){INDY.err=true}).then(function(){INDY.busy=false;if(INDY.mode==="2d")indyPaint()})}
 document.addEventListener('click',function(e){var a=e.target.closest('[data-indy-mode]'),b=e.target.closest('[data-indy-view]');
 if(a){INDY.mode=a.getAttribute('data-indy-mode');indyPaint()}else if(b&&INDY_IDS.indexOf(b.getAttribute('data-indy-view'))>=0){INDY.view=b.getAttribute('data-indy-view');indyPaint()}});
+/* COTA 3D/2D Track Coach: three cars on cleaned lines. Data in cota/cota_lap.json. */
+var CO={D:null,busy:false,err:false,mode:null,T:0,play:true,spd:1,zoom:1,follow:'you',show:{you:1,tg:1,pro:1,ped:0},ready:false,snap:true};
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)CO.play=false;
+var COC={you:'#ffc83d',tg:'#3b9bff',pro:'#22c55e'},CON={you:'You',tg:'Target',pro:'Pro'},COP={b:'#ef4444',c:'#facc15',p:'#a3e635',f:'#22c55e'};
+function coLoad(){if(CO.D||CO.busy)return;CO.busy=true;fetch('cota/cota_lap.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){CO.D=j}).catch(function(){CO.err=true}).then(function(){CO.busy=false;coPaint()})}
+function coCard(){return '<div class="card trc" id="cotac" style="grid-column:span 12;margin-top:0">'+coBody()+'</div>'}
+function coPaint(){var el=document.getElementById('cotac');if(el){el.innerHTML=coBody()}}
+function coBody(){if(!CO.mode)CO.mode=indyCan3d()?'3d':'2d';if(CO.err)return '<p class="mut sm">The COTA map did not load. Reload the page to try again.</p>';
+if(!CO.D){setTimeout(coLoad,0);return '<p class="mut sm">Loading COTA...</p>'}
+CO.ready=false;CO.snap=true;setTimeout(coRun,0);
+var md=function(k,n){return '<button type="button" class="ib'+(CO.mode===k?' on':'')+'" data-com="'+k+'" aria-pressed="'+(CO.mode===k)+'">'+n+'</button>'};
+var lv=function(k){return '<button type="button" data-col="'+k+'" aria-pressed="'+!!CO.show[k]+'" class="'+(CO.show[k]?'on':'')+'"><i style="background:'+COC[k]+'"></i>'+CON[k]+'</button>'};
+var sp=function(k){return '<button type="button" data-cos="'+k+'" class="'+(CO.spd===k?'on':'')+'">'+k+'x</button>'};
+var fw=function(k){return '<button type="button" data-cof="'+k+'" class="'+(CO.follow===k?'on':'')+'"><i style="background:'+COC[k]+'"></i>'+CON[k]+'</button>'};
+var box='border:0;height:calc(100dvh - 450px);min-height:300px;width:100%;display:block;border-radius:12px';
+return '<div class="ibr">'+md('2d','2D')+md('3d','3D')+'</div><div class="lvt" role="group" aria-label="Show or hide lines">'+lv('you')+lv('tg')+lv('pro')+'<button type="button" data-col="ped" aria-pressed="'+!!CO.show.ped+'" class="'+(CO.show.ped?'on':'')+'">Pedals</button></div>'
++(CO.show.ped?'<div class="pleg"><span>Target line:</span><i style="background:#ef4444"></i>brake<i style="background:#facc15"></i>lift<i style="background:#a3e635"></i>part gas<i style="background:#22c55e"></i>full gas</div>':'')
++(CO.mode==='3d'?'<iframe class="cmap" title="COTA follow view" sandbox="allow-scripts" src="cota/viewer.html" style="'+box+'"></iframe>':'<svg id="co2d" class="cmap" role="img" aria-label="COTA follow view" style="'+box+';background:#56733a"></svg>')
++'<div class="lvt" role="group" aria-label="Camera follows"><span class="mut sm">Follow</span>'+fw('you')+fw('tg')+fw('pro')+'</div>'
++'<div class="trh"><b id="cot">-</b><span class="d" id="cod"></span><span class="pill" id="cop"></span></div><div class="trs" id="cos"></div><div class="trq" id="coq" style="min-height:52px;display:block"></div>'
++'<div class="fcb"><button type="button" id="cob" data-coplay>'+(CO.play?'Pause':'Play')+'</button>'+sp(0.5)+sp(1)+sp(2)+sp(4)+'<button type="button" data-coz="1.3" aria-label="Zoom in">+</button><button type="button" data-coz="0.77" aria-label="Zoom out">&minus;</button><span class="cmc" id="coc">0:00.0</span></div>'
++'<input type="range" id="co-r" min="0" max="1000" value="0" aria-label="Scrub through the lap" style="width:100%">'
++'<p class="mut sm">You is your 1:40.348. Pro is one 1:34.717 lap. Target is a computed fastest line that nobody has driven, so its car runs at Pro pace. Pedal colors on Target come from the Pro pedal read.</p>'}
+function coS(k,T){var t=CO.D.lines[k].t,n=t.length,lap=CO.D.lines[k].lap;if(T>=lap)return .99999;var lo=0,hi=n;while(hi-lo>1){var m=(lo+hi)>>1;if(t[m]<=T)lo=m;else hi=m}var a=t[lo],b=lo+1<n?t[lo+1]:lap;return(lo+Math.max(0,Math.min(1,(T-a)/(b-a||1))))/n}
+function coT(k,s){var t=CO.D.lines[k].t,n=t.length,u=s*n,i=Math.min(n-1,Math.floor(u)),b=i+1<n?t[i+1]:CO.D.lines[k].lap;return t[i]+(b-t[i])*(u-i)}
+function coXY(i,o){var D=CO.D,n=D.n;i=((i%n)+n)%n;var j=(i+1)%n,h=(i+n-1)%n,tx=D.c[0][j]-D.c[0][h],ty=D.c[1][j]-D.c[1][h],l=Math.hypot(tx,ty);return[D.c[0][i]+ty/l*o,-(D.c[1][i]-tx/l*o)]}
+function coAt(k,s){var n=CO.D.n,L=CO.D.lines[k].o,u=(((s%1)+1)%1)*n,i=Math.floor(u),w=u-i,a=coXY(i,L[i%n]),b=coXY(i+1,L[(i+1)%n]);return[a[0]+(b[0]-a[0])*w,a[1]+(b[1]-a[1])*w]}
+function coD(f,a,b){var d='',i,q;for(i=a;i<=b;i++){q=coXY(i,f(((i%CO.D.n)+CO.D.n)%CO.D.n));d+=(d?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}return d}
+function coDraw2dBase(svg){var D=CO.D,n=D.n,h=function(k){return D.w[k]/2},P=function(d,c,w,x){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"'+(x||'')+'/>'};
+var g='<path d="'+coD(h,0,n)+'Z'+coD(function(k){return -h(k)},0,n)+'Z" fill="#383e46" fill-rule="evenodd"/>';
+D.turns.forEach(function(t){var ap=Math.round(t.apex*n),s=t.dir.charAt(0)==='L'?-1:1;[[s,ap-14,ap+14],[-s,ap+12,ap+44]].forEach(function(c){var d=coD(function(k){return c[0]*(h(k)+.8)},c[1],c[2]);g+=P(d,'#f2f2f2',1.6)+P(d,'#cc1f1a',1.6,' stroke-dasharray="4 4"')})});
+g+=P(coD(h,0,n),'#fff',.35)+P(coD(function(k){return -h(k)},0,n),'#fff',.35);
+['you','pro','tg'].forEach(function(k){if(!CO.show[k])return;var L=D.lines[k].o,f=function(i){return L[i]};
+if(k==='tg'&&CO.show.ped){var p=D.lines.tg.ped,a=0,i;for(i=1;i<=n;i++)if(i===n||p[i]!==p[a]){g+=P(coD(f,a,i),COP[p[a]],.9);a=i}}else g+=P(coD(f,0,n),COC[k],.7)});
+var a=coXY(0,-h(0)),b=coXY(0,h(0));g+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#fff" stroke-width="1.5"/>';
+['you','tg','pro'].forEach(function(k){g+='<g data-car="'+k+'"><rect x="-2.5" y="-1.15" width="5" height="2.3" rx=".8" fill="'+COC[k]+'" stroke="#0b1118" stroke-width=".3"/><path d="M.5 -.85L1.3 -.7V.7L.5 .85Z" fill="#0b1118"/><rect x="-1.7" y="-.75" width=".7" height="1.5" fill="#0b1118"/></g>'});
+svg.innerHTML='<g id="co2w">'+g+'</g>'}
+var coRot=null,coLast=0;
+function coDraw2d(cars,snap){var svg=document.getElementById('co2d');if(!svg)return;if(!svg.firstChild)coDraw2dBase(svg);
+var W=svg.clientWidth||360,H=svg.clientHeight||400,ww=75/CO.zoom,hh=ww*H/W,s=cars[CO.follow],c=coAt(CO.follow,s),a=coAt(CO.follow,s-.002),b=coAt(CO.follow,s+.007),want=-90-Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,now=performance.now(),dt=Math.min(.1,(now-coLast)/1000);coLast=now;
+if(coRot==null||snap)coRot=want;else coRot+=(((want-coRot+540)%360)-180)*Math.min(1,dt*5);
+svg.setAttribute('viewBox','0 0 '+ww.toFixed(1)+' '+hh.toFixed(1));
+document.getElementById('co2w').setAttribute('transform','translate('+ww/2+' '+hh*.68+') rotate('+coRot.toFixed(2)+') translate('+(-c[0])+' '+(-c[1])+')');
+['you','tg','pro'].forEach(function(k){var e=svg.querySelector('[data-car="'+k+'"]'),p=coAt(k,cars[k]),q=coAt(k,cars[k]+.0015);e.style.display=CO.show[k]||k===CO.follow?'':'none';e.style.opacity=k===CO.follow?1:.6;e.setAttribute('transform','translate('+p[0].toFixed(2)+' '+p[1].toFixed(2)+') rotate('+(Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI).toFixed(1)+')')})}
+function coZoom(k){CO.zoom=Math.max(.15,Math.min(2.5,CO.zoom*k));CO.snap=true}
+function coRun(){var el=document.getElementById('cotac'),r=el&&el.querySelector('#co-r');if(!r||r.dataset.on)return;r.dataset.on=1;var lt=0,hold=0,sent='',key='',mx=CO.D.lines.you.lap,$=function(i){return el.querySelector('#'+i)};
+r.addEventListener('input',function(){CO.play=false;hold=0;CO.snap=true;CO.T=r.value/1000*mx;$('cob').textContent='Play'});
+function tick(now){if(!document.body.contains(r))return;var f=el.querySelector('iframe'),dt=lt?Math.min(.1,(now-lt)/1000):0;lt=now;if(!f)CO.ready=true;
+if(CO.play&&CO.ready){if(CO.T>=mx){hold+=dt;if(hold>1.5){CO.T=0;hold=0;CO.snap=true}}else CO.T=Math.min(mx,CO.T+dt*CO.spd)}
+var cars={you:coS('you',CO.T),tg:coS('tg',CO.T),pro:coS('pro',CO.T)},s=cars[CO.follow];r.value=Math.round(CO.T/mx*1000);$('coc').textContent=fmtT(CO.T);
+var U=null,cur=false,q,T=CO.D.turns;for(q=0;q<T.length;q++)if(s>=T[q].a&&s<T[q].b){U=T[q];cur=true;break}if(!U){for(q=0;q<T.length;q++)if(T[q].a>s){U=T[q];break}if(!U)U=T[0]}
+var dist=cur?0:Math.round(((U.a-s+1)%1)*CO.D.L/10)*10,mph=CO.D.lines[CO.follow].mph[Math.floor(s*CO.D.n)%CO.D.n],gap=coT('you',Math.min(cars.you,cars.pro))-coT('pro',Math.min(cars.you,cars.pro));
+var k=U.t+'|'+dist+'|'+mph+'|'+gap.toFixed(1);if(k!==key){key=k;$('cot').textContent=U.t;$('cod').textContent=(cur?'in it now':'next, in '+dist+' m')+' · '+(U.dir.charAt(0)==='L'?'left':'right');$('cop').textContent='You '+(gap>=0?'+':'−')+Math.abs(gap).toFixed(1)+' s to Pro';$('cos').innerHTML='Slowest point: You <b>'+U.you+'</b> · Pro <b>'+U.pro+'</b> mph &nbsp;<span style="color:#8391a3">now '+mph+'</span>';$('coq').textContent=U.cue}
+var sig=JSON.stringify([cars,CO.follow,CO.show,CO.zoom]);
+if(CO.ready&&(sig!==sent||CO.snap||CO.play)){if(f)f.contentWindow.postMessage({cota:'frame',cars:cars,follow:CO.follow,show:CO.show,zoom:CO.zoom,snap:CO.snap},'*');else coDraw2d(cars,CO.snap);sent=sig;CO.snap=false}
+requestAnimationFrame(tick)}
+requestAnimationFrame(tick)}
+window.addEventListener('message',function(e){var d=e.data,f=document.querySelector('#cotac iframe');if(!d||!d.cota||!f||e.source!==f.contentWindow)return;
+if(d.cota==='load')f.contentWindow.postMessage({cota:'init',data:CO.D},'*');else if(d.cota==='ready'){CO.ready=true;CO.snap=true}else if(d.cota==='zoom'&&d.k>0&&isFinite(d.k))coZoom(d.k);else if(d.cota==='fail'){CO.mode='2d';coPaint()}});
+document.addEventListener('click',function(e){var b=e.target.closest('#cotac button');if(!b)return;var d=b.dataset;
+if(b.hasAttribute('data-coplay')){CO.play=!CO.play;b.textContent=CO.play?'Pause':'Play'}
+else if(d.cos){CO.spd=+d.cos;b.parentNode.querySelectorAll('[data-cos]').forEach(function(x){x.classList.toggle('on',x===b)})}
+else if(d.coz)coZoom(+d.coz);
+else if(d.cof){CO.follow=d.cof;CO.snap=true;b.parentNode.querySelectorAll('[data-cof]').forEach(function(x){x.classList.toggle('on',x===b)})}
+else if(d.col){CO.show[d.col]=CO.show[d.col]?0:1;coPaint()}else if(d.com){CO.mode=d.com;coPaint()}});
+(function(){var was=0,g=function(t){return Math.max(10,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY))};
+document.addEventListener('touchstart',function(e){if(e.touches.length===2&&e.target.closest('#co2d'))was=g(e.touches)},{passive:true});
+document.addEventListener('touchmove',function(e){if(e.touches.length!==2||!e.target.closest('#co2d'))return;e.preventDefault();var v=g(e.touches);if(was)coZoom(v/was);was=v},{passive:false})})();
 function renderOther(n){var no=raceNo(n),extra='';
 if(n==="COTA")extra='<p>Road course, race '+no+'. No practice data yet.</p>';
 var h=bar(n)+hero(n,extra);
@@ -953,7 +1021,7 @@ var stc={"locked in":"green","small gain":"amber","getting there":"orange","need
 function rowOf(n){return C.rows.concat(CR).filter(function(x){return x.t===n})[0]}
 function pl(P,tf){return P.map(function(q,i){var z=tf(q[0],q[1]);return(i?'L':'M')+z[0].toFixed(1)+' '+z[1].toFixed(1)}).join('')}
 function offs(cl,d){var o=[];for(var i=0;i<cl.length;i++){var a=cl[Math.max(0,i-1)],b=cl[Math.min(cl.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy)||1;o.push([cl[i][0]-dy/l*d,cl[i][1]+dx/l*d])}return o}
-var h=segHtml();if(fixMode==="track")return h+trCard(t);var h0=h;
+var h=segHtml();if(fixMode==="track")return h+(t.track==="COTA"?coCard():trCard(t));var h0=h;
 // whole lap
 var F=C.full,xs=F.map(function(q){return q[0]}),ys=F.map(function(q){return q[1]}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys),u=(x1-x0)/340,pad=u*34,id=function(x,y){return[x,-y]};
 var cx=(x0+x1)/2,cy=(y0+y1)/2;
