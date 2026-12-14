@@ -398,6 +398,9 @@ html:not([data-th=light]) #tb::after{content:"";position:absolute;left:0;right:0
 #dr .dtr>summary{list-style:none;cursor:pointer;text-transform:none;letter-spacing:0;font:600 16.5px var(--bd);color:var(--txt);padding:13px 10px;display:flex;align-items:center;gap:12px}#dr .dtr>summary::-webkit-details-marker{display:none}#dr .dtr>summary::after{content:'\25be';margin-left:8px;color:var(--mut)}#dr .dtr[open]>summary::after{content:'\25b4'}#dr .di.sub{padding:9px 10px 9px 26px;font-size:15px}
 .slg{border-top:1px solid var(--line);padding:10px 0}.slg summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none}.slg summary::-webkit-details-marker{display:none}.slg .lt{font:800 22px var(--hd);min-width:78px}.slg .lt.top{color:var(--gold)}.slg .sn{font-size:13px}.slg .sn em{font-style:normal;color:var(--mut);font-size:11px;text-transform:uppercase;margin-left:4px}.slg .sn small{color:var(--mut)}.slg .hd{margin-top:8px;font-size:13px;color:var(--t2);line-height:1.4}
 .slg[open] .hd{display:none}
+.ibr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ib{font:inherit;font-size:13px;font-weight:600;min-width:48px;padding:9px 12px;border-radius:8px;border:1px solid rgba(128,140,155,.45);background:transparent;color:inherit;cursor:pointer}
+.ib.on{background:#ffc676;border-color:#ffc676;color:#111110}
 </style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><button class="hb" data-back aria-label="Back" hidden>&lsaquo;</button><button class="hb" data-home aria-label="Home" hidden>&#8962;</button><div class="tt" id="tbt">Personal <b>Best</b></div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="bb" role="navigation" aria-label="Track sections"><button data-bb="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/></svg>Garage</button><button data-bb="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-7 14-3 14-10a4 4 0 0 0-8 0"/><circle cx="5" cy="20" r="1.5"/></svg>Track Coach</button><button data-bb="recaps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2 4 2 4H5"/></svg>Recaps</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d5a"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#2ee27a"/></linearGradient>
@@ -623,9 +626,49 @@ h+='<div class="sec"><b>Off the schedule</b><span>In the game, not in this seaso
 h+=coachCard();h+='<div class="mut sm" style="margin:22px 2px 0">Schedule and results from the <a href="'+HUB+'" style="color:var(--cy)">league race hub</a>. Maps traced from your PACE track sheet.'+(D.updated?' Data updated '+esc(D.updated)+'.':'')+'</div>';
 document.getElementById("main").innerHTML=h;kickoff()}
 function kickoff(){/* trace-in plays through CSS on .hmap.play */}
+/* Indianapolis: 2D Track Coach map with sectors, plus optional 3D view. Assets live in indy/. */
+var INDY={base:"indy/",mode:"2d",view:"full",man:null,err:false};
+var INDY_IDS=["full","S1","S2","S3","S4","T1","T2","T3","T4","CS","CN"];
+function indyEntry(id){var m=INDY.man;return id==="full"?m.full_map:(m.sectors[id]||m.turns[id]||m.chutes[id])}
+function indyRanges(id){var e=indyEntry(id);return e.station_ranges||[e.station_range]}
+function indyBand(r){var P=INDY.man.boundary_samples_world.filter(function(q){return q[0]>=r[0]-.0013&&q[0]<=r[1]+.0013});
+var pts=P.map(function(q){return q[1]}).concat(P.map(function(q){return q[2]}).reverse());
+return pts.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')}
+function indySvg(){var id=INDY.view,e=indyEntry(id),m=INDY.man,w=e.world_to_asset,
+tf='matrix('+[w[0][0],w[1][0],w[0][1],w[1][1],w[0][2],w[1][2]].join(' ')+')',col=m.colors.sectors,
+ids=id==="full"?m.sector_order:[id],o='';
+ids.forEach(function(k){var c=col[k]||col[indyEntry(k).sector];indyRanges(k).forEach(function(r){o+='<polygon data-band="'+k+'" points="'+indyBand(r)+'" fill="'+c+'" fill-opacity=".72" stroke="'+c+'" stroke-width="3" vector-effect="non-scaling-stroke"/>'})});
+m.gates.forEach(function(g){var a=g.inner_world,b=g.outer_world;o+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>'});
+var f=m.start_finish,a=f.inner_world,b=f.outer_world;o+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#111" stroke-width="5" vector-effect="non-scaling-stroke"/><line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#fff" stroke-width="5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>';
+/* Crops are tightened to the highlighted section so it is readable on a phone. */
+var vb=e.viewBox.slice();
+if(id!=="full"){var X=[],Y=[];indyRanges(id).forEach(function(r){indyBand(r).split(' ').forEach(function(t){var q=t.split(','),x=+q[0],y=+q[1];X.push(w[0][0]*x+w[0][1]*y+w[0][2]);Y.push(w[1][0]*x+w[1][1]*y+w[1][2])})});
+var x0=Math.min.apply(null,X)-50,x1=Math.max.apply(null,X)+50,y0=Math.min.apply(null,Y)-50,y1=Math.max.apply(null,Y)+50,ww=Math.max(x1-x0,(y1-y0)*4/3),hh=ww*.75;
+vb=[(x0+x1-ww)/2,(y0+y1-hh)/2,ww,hh]}
+return '<svg viewBox="'+vb.join(' ')+'" role="img" aria-label="Indianapolis '+id+' map" style="width:100%;display:block;border-radius:10px;background:#dcded2"><image href="'+INDY.base+e.svg+'" x="0" y="0" width="'+e.viewBox[2]+'" height="'+e.viewBox[3]+'"/><g transform="'+tf+'">'+o+'</g></svg>'}
+function indy2d(){if(INDY.err)return '<img alt="Indianapolis oval map" style="width:100%;display:block;border-radius:10px" src="'+INDY.base+'png/Indy_full.png"><p class="mut sm">Sector overlays could not load. The plain map is shown.</p>';
+if(!INDY.man)return '<p class="mut sm">Loading map…</p>';
+var m=INDY.man,id=INDY.view,e=indyEntry(id),b=function(k){return '<button type="button" class="ib'+(k===id?' on':'')+'" data-indy-view="'+k+'" aria-pressed="'+(k===id)+'">'+(k==="full"?"Full":k)+'</button>'};
+var title=id==="full"?"Full oval":(e.label?id+' · '+e.label:'Turn '+id.slice(1)+' · in '+e.sector);
+return '<div class="ibr">'+["full"].concat(m.sector_order).map(b).join('')+'</div><div class="ibr">'+["T1","T2","T3","T4","CS","CN"].map(b).join('')+'</div>'+indySvg()+
+'<div style="margin-top:10px"><b>'+title+'</b>'+(e.cue?'<div class="mut sm" style="margin-top:4px;line-height:1.5">'+e.cue+'</div>':'')+'</div>'+
+'<div class="mut sm" style="margin-top:8px">You, Target and Pro Line: no registered data yet.</div>'}
+function indyCan3d(){try{var c=document.createElement('canvas');return !!c.getContext('webgl')&&typeof DecompressionStream==='function'}catch(x){return false}}
+function indy3d(){var v=INDY.base+'Indy_3D_Viewer.html',p=INDY.base+'Indy_3D_Preview.jpg';
+var link='<p class="sm"><a href="'+v+'" target="_blank" rel="noopener" style="color:inherit">Open the 3D view on its own page</a></p>';
+if(!indyCan3d())return '<img src="'+p+'" alt="Still render of Indianapolis" style="width:100%;display:block;border-radius:10px"><p class="mut sm">3D is not available in this browser. This is the still render.</p>';
+return '<iframe title="Indianapolis 3D view" sandbox="allow-scripts" src="'+v+'" style="width:100%;height:max(560px,82vh);border:0;border-radius:10px;background:#f4f0e5 url('+p+') center/contain no-repeat"></iframe><div class="mut sm">3D is a visual only. Sectors and lines stay on the 2D map.</div>'+link}
+function indyCard(){var t=function(k,n){return '<button type="button" class="ib'+(INDY.mode===k?' on':'')+'" data-indy-mode="'+k+'" aria-pressed="'+(INDY.mode===k)+'">'+n+'</button>'};
+return '<div class="lbl">Track Coach<em>Indianapolis oval</em></div><div class="ibr">'+t("2d","2D Map")+t("3d","3D View")+'</div>'+(INDY.mode==="3d"?indy3d():indy2d())}
+function indyPaint(){var el=document.getElementById('indyc');if(el)el.innerHTML=indyCard()}
+function indyLoad(){if(INDY.man||INDY.busy)return;INDY.busy=true;INDY.err=false;
+fetch(INDY.base+'overlay_manifest.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){INDY.man=j}).catch(function(){INDY.err=true}).then(function(){INDY.busy=false;if(INDY.mode==="2d")indyPaint()})}
+document.addEventListener('click',function(e){var a=e.target.closest('[data-indy-mode]'),b=e.target.closest('[data-indy-view]');
+if(a){INDY.mode=a.getAttribute('data-indy-mode');indyPaint()}else if(b&&INDY_IDS.indexOf(b.getAttribute('data-indy-view'))>=0){INDY.view=b.getAttribute('data-indy-view');indyPaint()}});
 function renderOther(n){var no=raceNo(n),extra='';
 if(n==="COTA")extra='<p>Road course, race '+no+'. No practice data yet.</p>';
 var h=bar(n)+hero(n,extra);
+if(n==="Indianapolis"){INDY.mode="2d";INDY.view="full";h+='<div class="card" id="indyc" style="grid-column:span 12">'+indyCard()+'</div>';indyLoad()}
 if(n==="COTA"){h+='<div class="card" style="grid-column:span 12"><div class="lbl">First session plan<em>a plan, not data</em></div><div class="plan"><div><b>Device test</b>DualSense and automatic only. Same preset, same tires, same lap count each run.</div><div><b>Send me</b>Average lap and your worst lap for each device, plus the preset you started on.</div><div><b>Where you lose time</b>Braking zones, the esses, the hairpin. One line each is enough.</div><div><b>Rule</b>One change per run. Tell me every slider you touch, even one click.</div></div></div>'}
 else if(no&&no<=RACED){h+='<div class="card" style="grid-column:span 12"><div class="lbl">Daytona</div><div class="mut" style="font-size:13.5px;line-height:1.5">League race 1. You did not run it, so there are no laps, setups or notes here.</div></div>'}
 else{h+='<div class="card" style="grid-column:span 12"><div class="lbl">No data yet</div><div class="mut" style="font-size:13.5px;line-height:1.5">'+(no?'Not raced yet. Send me your first practice laps and the setup you ran and I will start the log.':'Not on this season\'s league schedule. Send me laps and a setup any time and I will log them here.')+'</div></div>'}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "source_track_id": "INDY",
+  "name": "Indianapolis Motor Speedway",
+  "layout": "NASCAR Cup oval",
+  "lap_miles": 2.5,
+  "files": {
+    "viewer": "Indy_3D_Viewer.html",
+    "model": "Indy_Oval_3D.glb",
+    "poster": "Indy_3D_Preview.jpg",
+    "overlay_manifest": "overlay_manifest.json"
+  },
+  "camera_presets": [
+    "oval",
+    "front",
+    "pylon",
+    "pit",
+    "top"
+  ],
+  "atlas_to_gltf": {
+    "svg_origin": [
+      815.88,
+      610.93
+    ],
+    "scale": 1.286274951117613,
+    "y": "elevation_metres"
+  },
+  "pylon_display": "illustrative"
+}
