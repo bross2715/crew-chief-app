@@ -402,6 +402,45 @@ html:not([data-th=light]) #tb::after{content:"";position:absolute;left:0;right:0
 .ib{font:inherit;font-size:13px;font-weight:600;min-width:48px;padding:9px 12px;border-radius:8px;border:1px solid rgba(128,140,155,.45);background:transparent;color:inherit;cursor:pointer}
 .ib.on{background:#ffc676;border-color:#ffc676;color:#111110}
 #cotac .fcb{flex-wrap:wrap}#cotac .fcb button.on,#cotac .cmc{color:inherit}#itr .fcb{flex-wrap:wrap}#itr .fcb button.on,#itr .cmc{color:inherit}
+</style><style id="prof-card">
+button.mp .mpb svg text{fill:var(--txt)!important}
+button.mp.wide{margin-top:10px;display:block}
+button.mp{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+#pbrsh{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.66);display:flex;align-items:flex-end;justify-content:center}
+#pbrsh .pn{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:#0e1013;color:#eef1f5;border:1px solid #262a31;border-bottom:0;border-radius:18px 18px 0 0;padding:0 0 calc(20px + env(safe-area-inset-bottom));animation:pbup .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pbup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes pbin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#pbrsh .in{animation:pbin .6s cubic-bezier(.22,.61,.36,1) both;animation-delay:var(--d,0ms)}
+#pbrsh .hd{display:flex;align-items:center;gap:12px;padding:16px 14px 12px}
+#pbrsh .hd img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+#pbrsh .hd b{display:block;font:italic 800 28px/1 var(--hd);text-transform:uppercase}
+#pbrsh .hd small{color:#8b929c;font-size:12px}
+#pbrsh .plate21{margin-left:auto;font:italic 800 26px/1 var(--hd);background:#d6232b;border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:6px 10px}
+#pbrsh .x{width:40px;height:40px;border-radius:10px;border:1px solid #2b3038;background:#171a1f;color:#fff;font-size:22px}
+#pbrsh .ck3{height:10px;background:conic-gradient(#f3f5f7 25%,#08090b 0 50%,#f3f5f7 0 75%,#08090b 0) 0 0/10px 10px}
+#pbrsh .tabs3{display:flex;position:sticky;top:0;z-index:2;background:#0e1013;border-bottom:1px solid #262a31;padding:4px 10px 0}
+#pbrsh .tabs3 button{flex:1;font:700 13px var(--hd);letter-spacing:1.3px;text-transform:uppercase;color:#8b929c;background:none;border:0;border-bottom:3px solid transparent;padding:11px 4px 9px}
+#pbrsh .tabs3 button.on{color:#fff;border-bottom-color:#d6232b}
+#pbrsh .bd{padding:14px}
+#pbrsh .big{display:flex;align-items:flex-end;gap:12px}
+#pbrsh .big b{font:800 72px/.85 var(--hd);font-variant-numeric:tabular-nums}
+#pbrsh .big span{font:italic 800 26px/1 var(--hd)}
+#pbrsh .att3{margin-top:14px;background:#15181d;border:1px solid #252a32;border-radius:10px;padding:10px 12px}
+#pbrsh .att3 .t{display:flex;justify-content:space-between;align-items:baseline;font:700 14px var(--hd);letter-spacing:1.1px;text-transform:uppercase}
+#pbrsh .att3 .t b{font-size:24px;font-variant-numeric:tabular-nums}
+#pbrsh .br{display:block;height:8px;background:#242932;border-radius:4px;overflow:hidden;margin:4px 0 6px}
+#pbrsh .br u{display:block;height:100%;width:0;border-radius:4px;transition:width 1.2s cubic-bezier(.22,.61,.36,1) var(--bd,0ms)}
+#pbrsh p{margin:0;font-size:13px;line-height:1.45;color:#aab1bc}
+#pbrsh .trw{display:block;width:100%;text-align:left;color:inherit;font:inherit}
+#pbrsh .fl{display:block;margin:10px 0;font:700 12px var(--hd);letter-spacing:1.2px;text-transform:uppercase;color:#8b929c}
+#pbrsh input,#pbrsh select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font-size:16px;background:#15181d;color:#fff;border:1px solid #2b3038;border-radius:8px}
+#pbrsh .go2{display:block;width:100%;min-height:48px;margin:10px 0;border:0;border-radius:8px;background:#d6232b;color:#fff;font:800 15px var(--hd);letter-spacing:1.2px;text-transform:uppercase}
+#pbrsh .go2.alt{background:#232830}
+#pbrsh .two{display:flex;gap:8px}
+#pbrsh .mini2{margin-top:8px;background:#232830;color:#fff;border:0;border-radius:6px;padding:9px 12px;font:700 12px var(--hd);letter-spacing:1px;text-transform:uppercase}
+#pbrsh .lp{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #20242b;font-size:13px}
+#pbrsh .lp span{flex:1;color:#aab1bc}#pbrsh .lp i{color:#8b929c;width:60px;text-align:right}
+#pbrsh .tabs3.sub{position:static;padding:0}
 </style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><button class="hb" data-back aria-label="Back" hidden>&lsaquo;</button><button class="hb" data-home aria-label="Home" hidden>&#8962;</button><div class="tt" id="tbt">Personal <b>Best</b></div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="bb" role="navigation" aria-label="Track sections"><button data-bb="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/></svg>Garage</button><button data-bb="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-7 14-3 14-10a4 4 0 0 0-8 0"/><circle cx="5" cy="20" r="1.5"/></svg>Track Coach</button><button data-bb="recaps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2 4 2 4H5"/></svg>Recaps</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d5a"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#2ee27a"/></linearGradient>
@@ -412,8 +451,8 @@ html:not([data-th=light]) #tb::after{content:"";position:absolute;left:0;right:0
 var D_EMBED=__EMBED__;var D=__DATA__;
 var MAPS=__MAPS__;
 var ORDER=["COTA","Michigan","Darlington","Iowa","Dover","Texas","Las Vegas"];
-var SCHED=["Daytona","Las Vegas","Dover","Texas","Iowa","Darlington","Michigan","COTA","Bristol","The Rock","Indianapolis","Richmond","San Diego","Chicagoland","Charlotte","Atlanta","Kansas","Phoenix","Watkins Glen","Martinsville","Homestead"];
-var OFF=["Nashville","New Hampshire","North Wilkesboro","Pocono","Sonoma","Talladega","WWT Raceway"];
+var SCHED=["Daytona","Las Vegas","Dover","Texas","Iowa","Darlington","Michigan","COTA","Bristol","Indianapolis","Richmond","San Diego","Chicagoland","Charlotte","Atlanta","Kansas","Phoenix","Watkins Glen","Martinsville","Homestead"];
+var OFF=["The Rock","Nashville","New Hampshire","North Wilkesboro","Pocono","Sonoma","Talladega","WWT Raceway"];
 var RACED=9,HUB="https://bross2715.github.io/pace-point-standings/";
 var MAPKEY={"Atlanta":"EchoPark","Homestead":"Homestead-Miami"};
 var KIND={"COTA":"Road course","San Diego":"Street course","Sonoma":"Road course","Watkins Glen":"Road course"};
@@ -1159,7 +1198,8 @@ h+='<table class="stbl"><tr><th style="text-align:left">HUD time seen</th><th st
 R.stages.forEach(function(g){h+='<div class="lbl" style="margin-top:14px">'+esc(g.name)+'</div><div class="mut sm" style="margin:0 0 6px">'+esc(g.sum)+'</div><div class="plan">'+g.rows.map(function(r){return'<div><b>Lap '+esc(r[1])+' &middot; '+esc(r[2])+'</b>'+esc(r[3])+' <a href="'+vl(R.vod,r[0])+'" target="_blank" rel="noopener" style="color:var(--gold,#ffc76b)">Watch</a></div>'}).join('')+'</div>'});
 h+='<div class="lbl" style="margin-top:14px">Setup and pit notes</div><div class="plan">'+R.notes.map(function(x){return'<div>'+esc(x)+'</div>'}).join('')+'</div>';
 h+='<div class="lbl" style="margin-top:14px">Missing, we still need these<em>ask Grokbot or the race hub</em></div><div class="plan">'+R.missing.map(function(x){return'<div><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>'}).join('')+'</div></div>';return h}
-function crewBody(t){var L=D.laps.filter(function(x){return x.track===t.track&&x.series==="main"});
+function crewBody(t){return(crewTab==="fix"&&fixMode==="track"?"":focusCards(t))+crewTabBody(t)}
+function crewTabBody(t){var L=D.laps.filter(function(x){return x.track===t.track&&x.series==="main"});
 if(crewTab==="runs")return raceRecap(t)+runsTab(t);if(crewTab==="setup")return setupTab(t);if(crewTab==="track")return trackTab(t);if(crewTab==="fix")return fixTab(t);return timesTab(t,L)}
 function lastRaceCard(t){var r=t.last_race;if(!r)return'';return'<div class="card" style="margin:12px 0"><div class="lbl">'+esc(r.title)+'<em>'+esc(r.sub)+'</em></div><div class="res" style="margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:10px 24px">'+r.stats.map(function(x){return'<div><small style="display:block">'+esc(x[0])+'</small><b style="display:block">'+esc(x[1])+'</b></div>'}).join('')+'</div><div class="mut sm" style="margin:0 0 8px">'+esc(r.line)+'</div><div class="plan">'+r.fixes.map(function(f){return'<div><b>'+esc(f.turn)+'</b>'+esc(f.note)+(f.link?' <a href="'+esc(f.link)+'" target="_blank" rel="noopener" style="color:var(--gold,#ffc76b)">Watch</a>':'')+'</div>'}).join('')+'</div><div class="mut sm" style="margin-top:8px">'+esc(r.foot)+'</div><button data-ctab="runs" style="margin-top:10px;width:100%;min-height:44px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:10px;font-weight:700">Full race recap, times and what is missing</button></div>'}
 function renderCrew(name){var t=trk(name),tabs=[["setup","Crew"],["track","Track"],["fix","Coach"],["times","Times"],["runs","Runs"]];
@@ -1172,7 +1212,7 @@ if(m.sf)s+='<line x1="'+m.sf[0][0]+'" y1="'+m.sf[0][1]+'" x2="'+m.sf[1][0]+'" y2
 s+='</svg>';
 var lg=m.sec.map(function(q,i){return'<span class="sk"><i style="background:'+SECC[i]+'"></i>'+esc(q.n)+'</span>'}).join('');
 return'<div class="card" style="grid-column:span 12"><div class="lbl">Sectors<em>four sectors, draft trace</em></div><div style="max-width:620px;margin:4px auto 0">'+s+'</div><div>'+lg+'</div><div class="mut sm" style="margin-top:8px">Cars run counterclockwise, start/finish at the bottom. Traced from an aerial photo. Start/finish sits inside the frontstretch. Sector times fill in once the tracker rows are loaded.</div></div>'}
-var bview="fix",NEXTDATE="12/7";
+var bview="fix",NEXTDATE="12/21";
 function goView(n,v){var t=trk(n);if(t&&t.crew){crewTab={garage:"setup",fix:"fix",recaps:"runs",plan:"times",times:"times"}[v]||"setup"}else{bview=v==="times"?"recaps":v}openTrack(n)}
 function setBb(){var t=cur&&trk(cur),on=!!t;document.body.classList.toggle("hasbb",on);if(!on)return;var k=t.crew?({setup:"garage",fix:"fix",runs:"recaps",times:"plan"})[crewTab]:bview;Array.prototype.forEach.call(document.querySelectorAll("#bb button"),function(b){b.classList.toggle("on",b.getAttribute("data-bb")===k)})}
 var tcSub="learn",tcRun="all",tcSec=1,tcFix=-1,tcCv="T1",tcLv={you:1,best:1,pro:1,tg:1,top:1},tcPl=false,tcT=0,tcRate=.5,tcRaf=0;
@@ -1275,7 +1315,7 @@ var L=D.laps.filter(function(x){return x.track===name&&x.series==="main"}),O=D.l
 var S=D.setups.filter(function(x){return x.track===name});
 var first=L.length?L[0].lap:null,pb=t.pb;
 var solo=soloLaps(L).map(function(l){return l.lap}),hot=solo.length?Math.min.apply(null,solo):null,bs=best(S,t);
-var h=bar(name)+(bview==="plan"?planHead(name,t):trackHead(name,t,''))+'<div class="bento">';
+var h=bar(name)+(bview==="plan"?planHead(name,t):trackHead(name,t,''))+'<div class="bento">'+(bview==="plan"?'':'<div style="grid-column:1/-1">'+focusCards(t)+'</div>');
 if(bview==="garage"){
 h+=controllerCard(t)+'<div class="card" style="grid-column:span 12"><div class="lbl">Setup log<em>lap time and handling</em></div>'+setupLog(S,t)+'</div>'+carCard(t)+readCard(t)+compareCard(t)}
 else if(bview==="plan"){
@@ -1428,9 +1468,8 @@ function renderHome(){cur=null;var wn=workName(),wt=trk(wn),nx=SCHED[RACED],P=pb
 var st=no&&no<=RACED?'Raced':no===RACED+1?'Next race':'Working on';
 var h='<section class="mh"><div class="ck"></div><div class="t1"><span>Working on &middot; Race '+(no||'-')+'</span><span class="mpl '+(wt&&wt.active?'g':'k')+'">'+(wt&&wt.active?'ACTIVE':st.toUpperCase())+'</span></div><div class="t2"><b>'+esc(wn)+'</b><div class="mm">'+mapSvg2(wn,false)+'</div></div><div class="tri"></div>'+(q?'<div class="res2"><div>Qualified<b>P'+q.qual+'</b></div><div>Finished<b>P'+q.fin+'</b></div><div>Field<b>'+q.field+'</b></div></div>':'')+'<button class="gob" '+(wt&&!wt.crew?'data-go="plan|'+esc(wn)+'"':'data-open="'+esc(wn)+'"')+'>Open '+esc(wn)+'</button></section>';
 var v=P?verd(P.tot):null;
-h+='<div class="mg"><div class="mp y"><div class="ml"><span>PBR</span></div>'+(P?'<div class="mpb">'+pbrRing(P.tot,v[1])+'<div><div class="mb" style="font-size:20px;color:'+v[1]+'">'+v[0]+'</div><div class="ms">'+esc(P.names.join(', '))+'</div></div></div>':'<div class="mb" style="font-size:20px">No rated run</div>')+'</div><button class="mp b" data-go="plan|'+esc(nx)+'"><div class="ml"><span>Next race</span></div><div class="mb">'+esc(nx)+'</div><div class="ms">Round '+(RACED+1)+' &middot; '+NEXTDATE+'</div></button></div>';
-if(wt&&wt.key_issue)h+='<div class="mp r" style="margin-top:10px;padding:12px 14px"><div class="ml" style="color:#ff4d4d"><span>Fix this first</span></div><p>'+esc(firstSent(wt.key_issue))+'</p></div>';
-if(wt&&wt.next_obj)h+='<div class="mp y" style="margin-top:10px;padding:12px 14px"><div class="ml" style="color:var(--gold)"><span>Next run</span></div><p>'+esc(firstSent(wt.next_obj))+'</p></div>';
+h=recentCard()+'<div class="mg"><button class="mp y" data-pbr aria-label="Open your driver profile and PBR ratings"><div class="ml"><span>PBR &middot; driver rating</span></div>'+(P?'<div class="mpb">'+pbrRing(P.tot,v[1])+'<div><div class="mb" style="font-size:20px;color:'+v[1]+'">'+v[0]+'</div><div class="ms"><b style="color:var(--gold)">Why '+P.tot+'? &rsaquo;</b></div></div></div>':'<div class="mb" style="font-size:20px">No rated run</div>')+'</button><button class="mp b" data-go="plan|'+esc(nx)+'"><div class="ml"><span>Next race</span></div><div class="mb">'+esc(nx)+'</div><div class="ms">Round '+(RACED+1)+' &middot; '+NEXTDATE+'</div></button>'
++qtile("g","Garage",nx,'data-go="garage|'+esc(nx)+'"',"Setups and car")+qtile("r","Track Coach",nx,'data-go="fix|'+esc(nx)+'"',"Lines, sectors, corners")+'</div><button class="mp b wide" data-dset><div class="ml"><span>Driver settings</span></div><div class="mb" style="font-size:22px">Controller &amp; wheel &rsaquo;</div><div class="ms">DualSense by track &middot; G923 baseline</div></button>';
 h+='<div class="msec" id="tracks">Raced &middot; '+RACED+' of '+SCHED.length+'</div>'+SCHED.slice(0,RACED).map(mrow).join('')+'<div class="msec">Up next</div>'+SCHED.slice(RACED).map(mrow).join('');
 h+='<div class="mut sm" style="margin:22px 2px 0">Schedule and results from the <a href="'+HUB+'" style="color:var(--cy)">league race hub</a>.'+(D.updated?' Data updated '+esc(D.updated)+'.':'')+'</div>';
 document.getElementById("main").innerHTML=h;kickoff()}
@@ -1484,4 +1523,82 @@ return'<div class="mp y" style="margin:10px 0"><div class="mpb">'+pbrRing(S.tot,
 function driverCard(t){var S=trackPbr(t);if(!S)return'<div class="card"><div class="lbl">PBR<em>Personal Best Rating</em></div><div class="mut sm">Nothing to rate yet.</div></div>';var v=verd(S.tot),R=S.R,P=pbrTrack(t),L=P&&P.last;
 function row(n,v){if(v==null)return'';var c=verd(v)[1];return'<div><span>'+n+'</span><i><u style="width:'+v+'%;background:'+c+'"></u></i><b>'+v+'</b></div>'}
 return'<div class="card"><div class="lbl">PBR breakdown<em>'+esc(t.track)+'</em></div><div class="drv"><div class="sub3" style="width:100%">'+row("Finish",R&&R.fin)+row("Race pace",R&&R.pace)+row("Qualifying",R&&R.ql)+row("Clean laps",R&&R.cl!=null?R.cl:(L?L.K:null))+'</div></div><div class="mut sm" style="margin-top:8px">Personal Best Rating is overall driving. Races count 60: finish against the field, race pace against the fastest lap in the field, qualifying, and clean laps where known. Practice counts 40: last 3 practice runs on best, typical and clean laps, or your best lap against the goal when run stats are not loaded.</div></div>'}
+
+/* ---- focus notes inside the track; PBR driver profile sheet ---- */
+function focusCards(t){if(!t)return'';var h='';
+function one(cls,col,label,txt){var f=firstSent(txt),r=String(txt).slice(f.length).trim();return'<div class="mp '+cls+'" style="margin-top:10px;padding:12px 14px"><div class="ml" style="color:'+col+'"><span>'+label+'</span></div><p>'+esc(f)+'</p>'+(r?'<details><summary>More</summary><p>'+esc(r)+'</p></details>':'')+'</div>'}
+if(t.key_issue)h+=one('r','#ff4d4d','Fix this first',t.key_issue);if(t.next_obj)h+=one('y','var(--gold)','Next run',t.next_obj);return h}
+function pbrParts(){var keys=[["fin","Finish","Where you finished against the size of the field. Race, 40% of the race score."],["pace","Race pace","Your best race lap against the fastest in the field. 25% of the race score."],["ql","Qualifying","Your start spot against the size of the field. 15% of the race score."],["cl","Clean laps","How many timed laps stayed clean, where it was counted. 20% of the race score."],["pr","Practice","Your practice runs, or your best practice lap against the goal. 40% of a track's PBR."]],acc={},tr=[];
+keys.forEach(function(k){acc[k[0]]=[]});
+D.tracks.forEach(function(t){var S=trackPbr(t);if(!S)return;var R=S.R,P=pbrTrack(t),L=P&&P.last;tr.push({n:t.track,tot:S.tot,basis:S.basis});
+var v={fin:R&&R.fin,pace:R&&R.pace,ql:R&&R.ql,cl:R&&R.cl!=null?R.cl:(L?L.K:null),pr:S.P&&S.P.tot};
+for(var k in v)if(v[k]!=null&&!isNaN(v[k]))acc[k].push({n:t.track,v:Math.round(v[k])})});
+var A=keys.map(function(k){var a=acc[k[0]];if(!a.length)return{name:k[1],why:k[2],v:null};var s=a.slice().sort(function(x,y){return x.v-y.v});return{name:k[1],why:k[2],v:Math.round(a.reduce(function(m,x){return m+x.v},0)/a.length),n:a.length,lo:s[0],hi:s[s.length-1]}});
+tr.sort(function(x,y){return x.tot-y.tot});return{att:A,tracks:tr}}
+var PBRTAB="rating";
+function pbrSheet(tab){PBRTAB=tab||"rating";var el=document.getElementById("pbrsh");if(!el){el=document.createElement("div");el.id="pbrsh";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Driver profile");document.body.appendChild(el);document.body.style.overflow="hidden";
+el.innerHTML='<div class="pn"><div class="hd"><img alt="" src="'+avSrc()+'"><div><b>Southpaw</b><small>CCR &middot; Driver profile</small></div><span class="plate21">21</span><button type="button" class="x" data-pbx aria-label="Close">&times;</button></div><div class="ck3"></div><div class="tabs3"></div><div class="bd"></div></div>';el.querySelector("[data-pbx]").focus()}
+var X=pbrParts(),P=pbrAll(),v=P?verd(P.tot):["NOT RATED","var(--mut)"];
+el.querySelector(".tabs3").innerHTML=[["rating","Rating"],["tracks","Tracks"],["how","How it works"]].map(function(x){return'<button type="button" data-pbt="'+x[0]+'" class="'+(PBRTAB===x[0]?"on":"")+'" aria-pressed="'+(PBRTAB===x[0])+'">'+x[1]+'</button>'}).join("");
+var h="",i=0,d=function(){return' style="--d:'+(i++*90)+'ms"'};
+function bar(val){var c=verd(val)[1];return'<i class="br"><u data-w="'+val+'" style="background:'+c+';--bd:'+(150+i*90)+'ms"></u></i>'}
+if(PBRTAB==="rating"){
+var rated=X.att.filter(function(a){return a.v!=null}),weak=rated.slice().sort(function(a,b){return a.v-b.v})[0],best=rated.slice().sort(function(a,b){return b.v-a.v})[0];
+h+='<div class="in"'+d()+'><div class="big"><b data-count="'+(P?P.tot:0)+'" style="color:'+v[1]+'">0</b><div><span style="color:'+v[1]+'">'+v[0]+'</span><p>Personal Best Rating, out of 100<br>Average of '+X.tracks.length+' rated tracks</p></div></div></div>';
+if(weak&&best)h+='<div class="in att3"'+d()+'><p>Holding you back: <b style="color:#fff">'+weak.name+' ('+weak.v+')</b>. Your strength: <b style="color:#fff">'+best.name+' ('+best.v+')</b>.</p></div>';
+X.att.forEach(function(a){h+='<div class="in att3"'+d()+'><div class="t"><span>'+a.name+'</span><b style="color:'+(a.v==null?"#8b929c":verd(a.v)[1])+'">'+(a.v==null?"&ndash;":a.v)+'</b></div>'+(a.v==null?'':bar(a.v))+'<p>'+a.why+(a.v==null?' Nothing counted yet.':' Low: '+esc(a.lo.n)+' '+a.lo.v+'. High: '+esc(a.hi.n)+' '+a.hi.v+'.'+(a.n<X.tracks.length?' Only '+a.n+' of '+X.tracks.length+' tracks.':''))+'</p></div>'})}
+else if(PBRTAB==="tracks"){h+='<p class="in"'+d()+'>Lowest first. Tap a track to open it.</p>';
+X.tracks.forEach(function(t){h+='<button type="button" class="in att3 trw" data-pbgo="'+esc(t.n)+'"'+d()+'><div class="t"><span>'+esc(t.n)+'</span><b style="color:'+verd(t.tot)[1]+'">'+t.tot+'</b></div>'+bar(t.tot)+'<p>'+(t.basis==="both"?"Race and practice":t.basis==="race only"?"Race only":"Practice only")+'</p></button>'})}
+else{h+=[["Where the number comes from","Each track gets a score. A race counts 60% and practice counts 40%. If a track has only one of them, that one is the whole score. Your PBR is the average of all rated tracks."],["Race score","Finish 40%, race pace 25%, qualifying 15%, clean laps 20%. A missing part is left out and the others are reweighted."],["Practice score","Your last 3 practice runs on best lap, typical lap and clean laps. With no run stats, it is your best lap against the goal: every 1% off costs 10 points."],["What the words mean","90 and up is Perfect. 80 to 89 is Good. 65 to 79 is Work. Under 65 is Fix."],["What it cannot see yet","At-fault wrecks, restarts and pit stops are not scored on their own. A new scoring system that adds them is drafted, not switched on."]].map(function(x){return'<div class="in att3"'+d()+'><div class="t"><span>'+x[0]+'</span></div><p>'+x[1]+'</p></div>'}).join("")}
+el.querySelector(".bd").innerHTML=h;
+var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+setTimeout(function(){el.querySelectorAll("[data-w]").forEach(function(u){u.style.width=u.dataset.w+"%"})},30);
+var c=el.querySelector("[data-count]");if(c){var to=+c.dataset.count,t0=null;if(still)c.textContent=to;else{var step=function(n){if(!c.isConnected)return;if(t0==null)t0=n;var k=Math.min(1,(n-t0)/1100);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}}
+function pbrClose(){var el=document.getElementById("pbrsh");if(el){el.remove();document.body.style.overflow=""}}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;if(t.closest("[data-pbr]")){pbrSheet();return}if(t.id==="pbrsh"||t.closest("[data-pbx]")){pbrClose();return}var b=t.closest("[data-pbt]");if(b){pbrSheet(b.dataset.pbt);return}var g=t.closest("[data-pbgo]");if(g){pbrClose();openTrack(g.dataset.pbgo)}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")pbrClose()});
+
+/* ---- Recent test, new session, driver settings ---- */
+function qtile(c,title,track,attr,sub){return'<button class="mp '+c+'" '+attr+'><div class="ml"><span>'+title+'</span></div><div class="mb" style="font-size:21px">'+esc(track)+' &rsaquo;</div><div class="ms">'+sub+'</div></button>'}
+function lapSec(v){var m=/^(?:(\d{1,2}):)?(\d{1,3}(?:\.\d{1,3})?)$/.exec(v);return m?(+(m[1]||0))*60+(+m[2]):null}
+function sesList(){try{return JSON.parse(localStorage.getItem("cc_sessions"))||[]}catch(x){return[]}}
+function sesSave(a){try{localStorage.setItem("cc_sessions",JSON.stringify(a));return true}catch(x){return false}}
+function lapStats(S){var c=S.laps.filter(function(l){return l.ok}).map(function(l){return l.t}).sort(function(a,b){return a-b});var n=c.length;return{n:S.laps.length,nc:n,best:n?c[0]:null,med:n?(n%2?c[(n-1)/2]:(c[n/2-1]+c[n/2])/2):null}}
+function recentInfo(){var w=workName(),t=trk(w),R=t?((t.crew&&t.crew.runs)||t.pruns||[]):[];return{n:w,t:t,runs:R.slice(-3).reverse()}}
+function recentCard(){var X=recentInfo(),mine=sesList()[0],n=mine?mine.track:X.n,best,med,sub;
+if(mine){var m=lapStats(mine);best=m.best;med=m.med;sub=m.nc+' of '+m.n+' clean'}else{var r=X.runs[0];best=r&&(typeof r.best==="number"?r.best:pbrSec(r.best));med=r&&r.pace&&r.pace.cm;sub=r&&r.pace?r.pace.nc+' of '+r.pace.na+' clean':'No runs yet'}
+function c(a,b){return'<div>'+a+'<b>'+b+'</b></div>'}
+return'<section class="mh"><div class="ck"></div><div class="t1"><span>Recent test</span><span class="mpl k">'+(mine?esc(mine.date):'LAST LOGGED')+'</span></div><div class="t2"><b'+(n.length>8?' style="font-size:38px"':'')+'>'+esc(n)+'</b><div class="mm">'+mapSvg2(n,false)+'</div></div><div class="tri"></div><div class="res2">'+c("Best",best?f3(best):"&ndash;")+c("Median",med?f3(med):"&ndash;")+c("Laps",sub)+'</div><button class="gob" data-recent>Recap &middot; New session</button></section>'}
+function sheetOpen(label,title,small,tabs){pbrClose();var el=document.createElement("div");el.id="pbrsh";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",label);el.innerHTML='<div class="pn"><div class="hd"><div><b>'+title+'</b><small>'+small+'</small></div><button type="button" class="x" style="margin-left:auto" data-pbx aria-label="Close">&times;</button></div><div class="ck3"></div><div class="tabs3">'+tabs+'</div><div class="bd"></div></div>';document.body.appendChild(el);document.body.style.overflow="hidden";return el.querySelector(".bd")}
+function tabBtns(attr,list,on){return list.map(function(x){return'<button type="button" '+attr+'="'+esc(x[0])+'" class="'+(on===x[0]?"on":"")+'">'+esc(x[1])+'</button>'}).join("")}
+var SESI=null,SESMSG="";
+function recentSheet(tab){var bd=sheetOpen("Recent test","Recent test","Recap and new session",tabBtns("data-rt",[["recap","Recap"],["new",SESI===null?"New session":"Live session"]],tab)),h="",i=0,d=function(){return' style="--d:'+(i++*80)+'ms"'};
+if(tab==="new"){var L=sesList();
+if(SESI!==null&&L[SESI]){var S=L[SESI],m=lapStats(S);h+='<div class="att3"><div class="t"><span>'+esc(S.track)+' &middot; '+esc(S.kind)+'</span><b>'+m.n+' laps</b></div><p>'+(S.goal?'Working on: '+esc(S.goal)+'. ':'')+'Best '+(m.best?f3(m.best):'&ndash;')+', median '+(m.med?f3(m.med):'&ndash;')+', clean '+m.nc+'.</p></div><label class="fl">Lap time<input id="sl" inputmode="decimal" placeholder="49.85 or 1:40.3" autocomplete="off"></label><div class="two"><button type="button" class="go2" data-lap="1">+ Clean lap</button><button type="button" class="go2 alt" data-lap="0">+ Wreck / spin</button></div><p id="sm" aria-live="polite">'+SESMSG+'</p>'+S.laps.slice(-5).reverse().map(function(l,k){return'<div class="lp"><span>Lap '+(S.laps.length-k)+'</span><b>'+f3(l.t)+'</b><i>'+(l.ok?'clean':'incident')+'</i></div>'}).join('')+'<div class="two"><button type="button" class="go2 alt" data-undo>Undo lap</button><button type="button" class="go2" data-fin>Finish session</button></div>'}
+else h+='<label class="fl">Track<select id="st">'+SCHED.map(function(n){return'<option'+(n===SCHED[RACED]?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></label><label class="fl">Type<select id="sk"><option>Practice</option><option>Race</option></select></label><label class="fl">What are you working on?<input id="sg" maxlength="80" placeholder="Turn 1 entry, long run pace..."></label><button type="button" class="go2" data-start>Begin session</button><p>Saved on this phone only. Nothing is sent anywhere until you copy it.</p>'}
+else{sesList().forEach(function(S,k){var m=lapStats(S);h+='<div class="in att3"'+d()+'><div class="t"><span>'+esc(S.track)+' &middot; '+esc(S.kind)+'</span><b>'+(m.best?f3(m.best):'&ndash;')+'</b></div><p>'+esc(S.date)+'. '+m.nc+' of '+m.n+' laps clean, median '+(m.med?f3(m.med):'&ndash;')+'.'+(S.goal?' Focus: '+esc(S.goal)+'.':'')+'</p><button type="button" class="mini2" data-copy="'+k+'">Copy for crew chief</button></div>'});
+var X=recentInfo(),q=X.t&&X.t.league;
+h+='<p class="in"'+d()+'>'+esc(X.n)+', latest first.</p>';
+if(q&&q.fin)h+='<div class="in att3"'+d()+'><div class="t"><span>League race</span><b>P'+q.fin+'</b></div><p>Started P'+q.qual+' of '+q.field+'.'+(q.lap?' Best lap '+f3(q.lap)+(q.lap_rank?', '+q.lap_rank+' of '+q.lap_of+' on lap speed':'')+'.':'')+'</p></div>';
+X.runs.forEach(function(r){var p=r.pace||{};h+='<div class="in att3"'+d()+'><div class="t"><span>'+esc(r.name||("Test "+r.id))+'</span><b>'+(typeof r.best==="number"?f3(r.best):esc(r.best||"-"))+'</b></div><p>'+(p.na?p.nc+' of '+p.na+' laps clean, clean median '+f3(p.cm)+'.':esc(r.clean?'Clean median '+r.clean:''))+'</p></div>'});
+if(!X.runs.length)h+='<div class="att3"><p>No runs logged for this track.</p></div>'}
+bd.innerHTML=h}
+var WHEEL=[["Car Handling Config","Steering Wheel"],["Wheel Max Rotation","270°"],["Steering Range","100"],["Force Feedback Preset","Low Torque"],["Driving Forces Strength","95"],["Driving Forces Balance","75"],["Collision","50"],["Overdrive","0"],["Friction Strength","100"],["Spring Strength","0"],["Spring Dead Band","5"]];
+function rows(a){return a.map(function(r){return'<div class="lp"><span>'+esc(r[0])+'</span><b>'+esc(String(r[1]).replace(/\s*\(.*$/,''))+'</b></div>'}).join('')}
+function dsetSheet(tab,trackN){var bd=sheetOpen("Driver settings","Driver settings","Controller and wheel",tabBtns("data-ds",[["pad","Controller"],["wheel","Wheel"]],tab)),h="";
+if(tab==="pad"){var T=D.tracks.filter(function(t){return t.controller}),cur2=T.filter(function(t){return t.track===trackN})[0]||T.filter(function(t){return t.track===workName()})[0]||T[0];
+h=cur2?'<div class="tabs3 sub">'+tabBtns("data-dt",T.map(function(t){return[t.track,t.track]}),cur2.track)+'</div><p>'+esc(cur2.controller.device)+'</p>'+rows(cur2.controller.rows):'<p>No controller settings saved.</p>'}
+else h='<div class="att3"><div class="t"><span>Logitech G923</span><b style="color:var(--gold);font-size:14px">NOT TESTED</b></div><p>Starting point adapted from G29 / G920 testing on PC. Not yet checked on your PS5 wheel.</p></div>'+rows(WHEEL);
+bd.innerHTML=h}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;var x;
+if(t.closest("[data-recent]")){recentSheet(SESI===null?"recap":"new");return}
+if(x=t.closest("[data-rt]")){SESMSG="";recentSheet(x.dataset.rt);return}
+if(t.closest("[data-dset]")){dsetSheet("pad");return}
+if(x=t.closest("[data-ds]")){dsetSheet(x.dataset.ds);return}
+if(x=t.closest("[data-dt]")){dsetSheet("pad",x.dataset.dt);return}
+if(t.closest("[data-start]")){var L=sesList();L.unshift({track:document.getElementById("st").value,kind:document.getElementById("sk").value,goal:document.getElementById("sg").value.trim(),date:new Date().toLocaleDateString("en-US",{month:"numeric",day:"numeric"}),laps:[]});SESMSG=sesSave(L)?"":"This browser will not save sessions.";SESI=0;recentSheet("new");return}
+if(x=t.closest("[data-lap]")){var L2=sesList(),v=lapSec(document.getElementById("sl").value.trim());if(!v||v<5||v>600){document.getElementById("sm").textContent="Type a lap time first, like 49.85.";return}L2[SESI].laps.push({t:v,ok:x.dataset.lap==="1"});sesSave(L2);SESMSG="Lap added.";recentSheet("new");return}
+if(t.closest("[data-undo]")){var L3=sesList();L3[SESI].laps.pop();sesSave(L3);SESMSG="";recentSheet("new");return}
+if(t.closest("[data-fin]")){var L4=sesList();if(!L4[SESI].laps.length){L4.splice(SESI,1);sesSave(L4)}SESI=null;recentSheet("recap");renderHome();return}
+if(x=t.closest("[data-copy]")){var S=sesList()[+x.dataset.copy],txt=S.track+" "+S.kind+" "+S.date+(S.goal?" | focus: "+S.goal:"")+"\n"+S.laps.map(function(l,i){return(i+1)+". "+f3(l.t)+(l.ok?"":" (incident)")}).join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){x.textContent="Copied"},function(){x.textContent="Copy blocked here"})}});
 </script></body></html>
