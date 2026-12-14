@@ -736,8 +736,9 @@ function coT(k,s){var t=CO.D.lines[k].t,n=t.length,u=s*n,i=Math.min(n-1,Math.flo
 function coXY(i,o){var D=CO.D,n=D.n;i=((i%n)+n)%n;var j=(i+1)%n,h=(i+n-1)%n,tx=D.c[0][j]-D.c[0][h],ty=D.c[1][j]-D.c[1][h],l=Math.hypot(tx,ty);return[D.c[0][i]+ty/l*o,-(D.c[1][i]-tx/l*o)]}
 function coAt(k,s){var n=CO.D.n,L=CO.D.lines[k].o,u=(((s%1)+1)%1)*n,i=Math.floor(u),w=u-i,a=coXY(i,L[i%n]),b=coXY(i+1,L[(i+1)%n]);return[a[0]+(b[0]-a[0])*w,a[1]+(b[1]-a[1])*w]}
 function coD(f,a,b){var d='',i,q;for(i=a;i<=b;i++){q=coXY(i,f(((i%CO.D.n)+CO.D.n)%CO.D.n));d+=(d?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}return d}
+function coArt(){var t=D.tracks.filter(function(x){return x.track==='COTA'})[0],a=t&&t.corners&&t.corners.art||'',i=a.indexOf('<g id="asphalt"');return i<0?'':a.slice(0,i)}
 function coDraw2dBase(svg){var D=CO.D,n=D.n,h=function(k){return D.w[k]/2},P=function(d,c,w,x){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"'+(x||'')+'/>'};
-var g='<path d="'+coD(h,0,n)+'Z'+coD(function(k){return -h(k)},0,n)+'Z" fill="#383e46" fill-rule="evenodd"/>';
+var g='<g transform="matrix(1.00061 0 0 1.00061 465.18 -288.08)">'+coArt()+'</g><path d="'+coD(h,0,n)+'Z'+coD(function(k){return -h(k)},0,n)+'Z" fill="#383e46" fill-rule="evenodd"/>';
 D.turns.forEach(function(t){var ap=Math.round(t.apex*n),s=t.dir.charAt(0)==='L'?-1:1;[[s,ap-14,ap+14],[-s,ap+12,ap+44]].forEach(function(c){var d=coD(function(k){return c[0]*(h(k)+.8)},c[1],c[2]);g+=P(d,'#f2f2f2',1.6)+P(d,'#cc1f1a',1.6,' stroke-dasharray="4 4"')})});
 g+=P(coD(h,0,n),'#fff',.35)+P(coD(function(k){return -h(k)},0,n),'#fff',.35);
 ['you','pro','tg'].forEach(function(k){if(!CO.show[k])return;var L=D.lines[k].o,f=function(i){return L[i]};
@@ -766,7 +767,7 @@ if(CO.ready&&(sig!==sent||CO.snap||CO.play)){if(f)f.contentWindow.postMessage({c
 requestAnimationFrame(tick)}
 requestAnimationFrame(tick)}
 window.addEventListener('message',function(e){var d=e.data,f=document.querySelector('#cotac iframe');if(!d||!d.cota||!f||e.source!==f.contentWindow)return;
-if(d.cota==='load')f.contentWindow.postMessage({cota:'init',data:CO.D},'*');else if(d.cota==='ready'){CO.ready=true;CO.snap=true}else if(d.cota==='zoom'&&d.k>0&&isFinite(d.k))coZoom(d.k);else if(d.cota==='fail'){CO.mode='2d';coPaint()}});
+if(d.cota==='load')f.contentWindow.postMessage({cota:'init',data:Object.assign({art:coArt()},CO.D)},'*');else if(d.cota==='ready'){CO.ready=true;CO.snap=true}else if(d.cota==='zoom'&&d.k>0&&isFinite(d.k))coZoom(d.k);else if(d.cota==='fail'){CO.mode='2d';coPaint()}});
 document.addEventListener('click',function(e){var b=e.target.closest('#cotac button');if(!b)return;var d=b.dataset;
 if(b.hasAttribute('data-coplay')){CO.play=!CO.play;b.textContent=CO.play?'Pause':'Play'}
 else if(d.cos){CO.spd=+d.cos;b.parentNode.querySelectorAll('[data-cos]').forEach(function(x){x.classList.toggle('on',x===b)})}
