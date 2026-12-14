@@ -46,17 +46,11 @@ select{appearance:auto;border:1px solid #b8bdae;border-radius:5px;background:#fa
 .upload:focus-within{outline:2px solid #9f623e}
 #replayError{color:#963b26}
 button:disabled{opacity:.5;cursor:default}
-/* Bare mode: track, car, one play button. */
 html,body{height:100%;overflow:hidden;background:#e3ebdf}
-main{padding:0;max-width:none;height:100%;display:flex;flex-direction:column}
-main>header,main>.bar,footer{display:none!important}
-#frame{flex:1;min-height:0;height:auto!important;border:0;border-radius:0}
-.replayPanel{margin:0;padding:8px 2px 2px;border:0;background:transparent}
-.replayPanel>:not(.actions){display:none!important}
-.actions{margin:0;flex-wrap:nowrap}
-.actions>:not(#play):not(#replayReadout){display:none!important}
-#play{font-size:15px;min-width:96px;padding:10px 14px}
-#replayReadout{font-size:15px}
+main{padding:0;max-width:none;height:100%}
+main>header,main>.bar,main>section,footer,#labels,#poster,#mapPane{display:none!important}
+#frame{height:100%!important;border:0;border-radius:0}
+canvas{touch-action:pan-y;cursor:default}
 </style>
 <main>
 <header><div><h1>Indianapolis Motor Speedway</h1><p>Track replay · NASCAR Cup oval</p></div></header>
@@ -199,22 +193,6 @@ function reset(key){
   draw();
 }
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-let verts=null,portrait=null;
-function fitTrack(){
-  followCar=false;
-  const ar=cvs.clientWidth/Math.max(1,cvs.clientHeight);
-  if(!verts||!ar)return;
-  portrait=ar<1;
-  const angle=portrait?0:-Math.PI/2, elev=portrait?1.05:.78;
-  const f=[-Math.cos(angle)*Math.cos(elev),-Math.sin(angle)*Math.cos(elev),-Math.sin(elev)];
-  const right=unit(cross(f,[0,0,1])), up=cross(right,f), t=views.oval.target;
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
-  for(let i=0;i<verts.length;i+=9){
-    const d=[verts[i]-t[0],verts[i+1]-t[1],verts[i+2]-t[2]], x=dot(d,right), y=dot(d,up);
-    if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;
-  }
-  camera={t:add(t,add(mul(right,(x0+x1)/2),mul(up,(y0+y1)/2))),angle,elev,r:2400,ortho:Math.max(x1-x0,(y1-y0)*ar)*1.04,vertical:false,zoom:1};
-}
 function rotate(dx,dy){
   if(followCar)reset('oval');
   camera.angle-=dx*.006;
@@ -354,7 +332,7 @@ function markerFrame(track,sample){
 }
 const checked=Object.fromEntries(roleKeys.map(k=>[k,true]));
 let data,loopReplay=false,progress=0,playing=false,lastTick=null,mode='distance',mapOnly=false,focus='preferred',runningFrame=0;
-let refreshScene=()=>{},wasPlaying=false;
+let refreshScene=()=>{};
 const svgNS='http://www.w3.org/2000/svg';
 const svgEl=name=>document.createElementNS(svgNS,name);
 const drawMap={};
@@ -449,7 +427,6 @@ function renderReplay(){
  if(!data)return;
  replayEls.play.textContent=playing?'Pause':'Play';
  replayEls.scrub.value=Math.round(progress*10000);
- if(verts&&playing!==wasPlaying){wasPlaying=playing;if(playing){reset('follow')}else{fitTrack()}}
  const cars=visibleCars();
  for(const k of roleKeys){
   const car=cars.find(c=>c.role===k);
@@ -464,10 +441,8 @@ function renderReplay(){
  const selected=cars.find(x=>x.role===focus);
  const s=selected?.sample.s??(mode==='distance'?progress:null);
  let sector=s==null?'':replayAsset.sectors.find(g=>g.ranges.some(([a,b])=>modulo(s)>=a&&modulo(s)<b))?.id??'';
- const now=timedDuration*progress;
- const read=PRO.tracks[0].samples.filter(v=>v.mph!=null&&v.t<=now+1e-6).at(-1);
- replayEls.replayReadout.textContent=now.toFixed(1)+' s'+(progress>0&&read?' · '+read.mph+' mph':'');
- parent.postMessage({indyStation:progress>0&&selected?selected.sample.s:null},'*');
+ replayEls.replayReadout.textContent=(mode==='time'?(timedDuration*progress).toFixed(2)+' s':Math.round(progress*100)+'%')+
+    (sector?' · '+sector:'')+(selected?.sample.mph!=null?' · '+selected.sample.mph+' mph observed':'');
  if(!mapOnly)draw(cars);
 }
 function tick(now){
@@ -506,7 +481,7 @@ replayEls.loadReplay.onchange=async e=>{
  e.target.value='';
 };
 document.getElementById('demoReplay').onclick=()=>selectReplay(exampleReplay(),true);
-window.crewChiefReplay=Object.freeze({setReplay:selectReplay,setView:view=>setView(view==='2d'),seek:value=>{
+window.unusedReplay=Object.freeze({setReplay:selectReplay,setView:view=>setView(view==='2d'),seek:value=>{
  if(!Number.isFinite(value))throw Error('Progress must be a number.');
  progress=clamp(value,0,1);renderReplay();
 }});
@@ -573,7 +548,7 @@ async function start(){
  }
  const venueBuffer=buffer(venue),carBuffer=buffer(car);
  let lineBuffers={};
- refreshScene=()=>{
+ const unused=()=>{
   for(const it of Object.values(lineBuffers))gl.deleteBuffer(it.b);
   lineBuffers={};
   for(const tr of data.tracks){
@@ -581,7 +556,7 @@ async function start(){
    function v(point,j){
     const p=surfacePoint(point.s,point.lane);
     const outer=atlasFrame(point.s).outer;
-    return [p[0]+outer[0]*j*.8,p[1]+outer[1]*j*.8,p[2]+.17,0,0,1,...color];
+    return [p[0]+outer[0]*j*.48,p[1]+outer[1]*j*.48,p[2]+.17,0,0,1,...color];
    }
    for(let i=1;i<path.length;i++){
     const a=path[i-1],b=path[i];
@@ -600,63 +575,71 @@ async function start(){
   gl.drawArrays(gl.TRIANGLES,0,obj.count);
  };
  gl.enable(gl.DEPTH_TEST);gl.clearColor(.89,.92,.86,1);
- draw=(cars=visibleCars())=>{
-  if(mapOnly||!cvs.clientWidth)return;
+ const PRO=[[0.0,0.82],[0.0177,0.833],[0.0391,0.849],[0.04,0.85],[0.0608,0.866],[0.079,0.88],[0.0819,0.827],[0.103,0.45],[0.1037,0.44],[0.1246,0.135],[0.127,0.1],[0.1456,0.22],[0.158,0.3],[0.1664,0.444],[0.187,0.799],[0.19,0.85],[0.203,0.85],[0.2076,0.833],[0.2283,0.756],[0.23,0.75],[0.2491,0.631],[0.27,0.5],[0.2701,0.499],[0.29,0.3],[0.31,0.1],[0.3108,0.119],[0.33,0.6],[0.331,0.617],[0.347,0.88],[0.3513,0.874],[0.37,0.85],[0.3717,0.85],[0.3919,0.85],[0.41,0.85],[0.4125,0.85],[0.4337,0.85],[0.4535,0.85],[0.46,0.85],[0.4746,0.85],[0.4957,0.85],[0.5169,0.85],[0.52,0.85],[0.5383,0.85],[0.5597,0.85],[0.573,0.85],[0.5811,0.714],[0.6,0.4],[0.6025,0.37],[0.6241,0.115],[0.627,0.08],[0.6447,0.171],[0.66,0.25],[0.6654,0.359],[0.6857,0.764],[0.69,0.85],[0.704,0.88],[0.7066,0.867],[0.72,0.8],[0.727,0.73],[0.7482,0.518],[0.76,0.4],[0.7688,0.334],[0.7894,0.179],[0.8,0.1],[0.8099,0.323],[0.82,0.55],[0.83,0.75],[0.835,0.85],[0.8504,0.869],[0.86,0.88],[0.8713,0.875],[0.8916,0.866],[0.9125,0.858],[0.93,0.85],[0.9334,0.85],[0.9547,0.85],[0.965,0.85],[0.9755,0.841],[0.9967,0.823],[1.0,0.82]], TG=[[0,0.85,"f"],[0.04,0.87,"f"],[0.079,0.88,"f"],[0.103,0.45,"f"],[0.127,0.04,"f"],[0.158,0.3,"f"],[0.19,0.86,"f"],[0.203,0.87,"f"],[0.23,0.8,"f"],[0.27,0.45,"f"],[0.31,0.04,"f"],[0.33,0.55,"f"],[0.347,0.87,"f"],[0.37,0.88,"f"],[0.46,0.88,"f"],[0.52,0.88,"f"],[0.573,0.88,"f"],[0.6,0.45,"f"],[0.627,0.04,"f"],[0.66,0.3,"f"],[0.69,0.86,"f"],[0.704,0.87,"f"],[0.72,0.82,"f"],[0.76,0.42,"f"],[0.8,0.04,"f"],[0.82,0.5,"f"],[0.835,0.86,"f"],[0.86,0.88,"f"],[0.93,0.88,"f"],[0.965,0.87,"f"],[1.0,0.85,"f"]];
+ const PRO_IN=["f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f","f"];
+ const PEDAL={b:'#ef4444',c:'#facc15',p:'#a3e635',f:'#22c55e',u:'#8391a3'};
+ function ribbon(samples,colorOf,half,z){
+  const path=pathStations({samples:samples.map(v=>({s:v[0],lane:v[1]}))}), arr=[];
+  let k=0;
+  function v(point,j,color){
+   const p=surfacePoint(point.s,point.lane), o=atlasFrame(point.s).outer;
+   return [p[0]+o[0]*j*half,p[1]+o[1]*j*half,p[2]+z,0,0,1,...color];
+  }
+  for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i];
+   while(k<samples.length-2&&samples[k+1][0]<=a.s)k++;
+   const c=hex(colorOf(k));
+   arr.push(...v(a,1,c),...v(a,-1,c),...v(b,-1,c),...v(a,1,c),...v(b,-1,c),...v(b,1,c));
+  }
+  return buffer(new Float32Array(arr));
+ }
+ const tgLine=ribbon(TG,()=>'#3b9bff',1.15,.12), proLine=ribbon(PRO,k=>PEDAL[PRO_IN[k]]||PEDAL.u,.45,.2);
+ let state={s:0,lane:PRO[0][1],show:{pro:1,tg:1},zoom:1}, heading=null, last=0;
+ function paint(snap){
+  if(!cvs.clientWidth)return;
   const dpi=Math.min(2,window.devicePixelRatio||1);
   const w=Math.max(1,Math.round(cvs.clientWidth*dpi)),h=Math.max(1,Math.round(cvs.clientHeight*dpi));
   if(cvs.width!==w||cvs.height!==h){cvs.width=w;cvs.height=h}
-  const {t,angle,elev,r,ortho,vertical,zoom}=camera, ar=w/h;
-  const ce=Math.cos(elev),se=Math.sin(elev);
-  const dir=[Math.cos(angle)*ce,Math.sin(angle)*ce,se];
-  let eye=add(t,mul(dir,ortho?r:r/zoom)),look=t,orthoMode=ortho;
-  const active=cars.find(c=>c.role===focus)||cars[0];
-  if(followCar&&active){
-   const {p,f,left}=active.frame;
-   eye=add(p,add(add(mul(f,-32/zoom),mul(left,-9/zoom)),[0,0,15/zoom]));
-   look=add(p,add(mul(f,12),[0,0,1]));
-   orthoMode=0;
-  }
+  const ar=w/h, zoom=state.zoom, st=state.s;
+  const frameNow=markerFrame({samples:[{s:0,lane:state.lane,t:null},{s:1,lane:state.lane,t:null}]},{s:st,lane:state.lane});
+  const p=frameNow.p;
+  // Heading comes from the road, eased like the COTA follow view.
+  const d=atlasFrame(st+.012).d, want=Math.atan2(d[1],d[0]), now=performance.now();
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(heading==null||snap)heading=want;
+  else heading+=Math.atan2(Math.sin(want-heading),Math.cos(want-heading))*Math.min(1,dt*5);
+  const fwd=[Math.cos(heading),Math.sin(heading),0];
+  const eye=add(p,add(mul(fwd,-34/zoom),[0,0,21/zoom]));
+  const look=add(p,add(mul(fwd,13/zoom),[0,0,1]));
   const forward=unit(sub(look,eye)),right=unit(cross(forward,[0,0,1])),up=cross(right,forward);
-  const fit=orthoMode?(vertical?[2*zoom/(ar*ortho),2*zoom/ortho]:[2*zoom/ortho,2*ar*zoom/ortho]):[1.65,1.65*ar];
+  const k=ar<1?1.55:2.1/ar;
   gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform3fv(un.Eye,eye);gl.uniform3fv(un.Right,right);gl.uniform3fv(un.Up,up);gl.uniform3fv(un.Forward,forward);
-  gl.uniform2fv(un.Fit,fit);gl.uniform1f(un.Ortho,orthoMode);
+  gl.uniform2fv(un.Fit,[k,k*ar]);gl.uniform1f(un.Ortho,0);
   render(venueBuffer);
-  for(const [k,buf] of Object.entries(lineBuffers))if(checked[k])render(buf,undefined,undefined,1,undefined,1);
-  for(const c of cars){
-   const {p,f,left,up}=c.frame;
-   render(carBuffer,add(p,[0,0,.075]),[...f,...left,...up],orthoMode>500?7:1,hex(roles[c.role].color));
-  }
-  labelLayer.replaceChildren();
-  if(showLabels&&!followCar){
-   for(const [name,p] of landmarkList){
-    const d=sub(p,eye), depth=dot(d,forward), div=orthoMode?1:depth;
-    const x=dot(d,right)*fit[0]/div,y=dot(d,up)*fit[1]/div;
-    if(depth<1||Math.abs(x)>.92||Math.abs(y)>.88)continue;
-    const label=document.createElement('span');label.className='pin';label.textContent=name;
-    label.style.left=(50+50*x)+'%';label.style.top=(50-50*y)+'%';labelLayer.append(label);
-   }
-  }
- };
- verts=venue;
- refreshScene();
- new ResizeObserver(()=>{if(!followCar&&(cvs.clientWidth<cvs.clientHeight)!==portrait)fitTrack();renderReplay()}).observe(cvs);
- fitTrack();
+  if(state.show.tg)render(tgLine,undefined,undefined,1,undefined,1);
+  if(state.show.pro)render(proLine,undefined,undefined,1,undefined,1);
+  const {f,left,up:u}=frameNow;
+  render(carBuffer,add(frameNow.p,[0,0,.075]),[...f,...left,...u],Math.max(1.15,.55/zoom),hex(state.show.pro?'#f4f6fa':'#3b9bff'));
+ }
+ addEventListener('message',e=>{
+  if(e.source!==parent||!e.data||e.data.indy!=='frame')return;
+  state=e.data;paint(state.snap);
+ });
+ const two=new Map();
+ const gap=()=>{const [a,b]=[...two.values()];return Math.max(10,Math.hypot(a[0]-b[0],a[1]-b[1]))};
+ let was=0;
+ cvs.onpointerdown=e=>{two.set(e.pointerId,[e.clientX,e.clientY]);if(two.size===2)was=gap()};
+ cvs.onpointermove=e=>{if(!two.has(e.pointerId))return;two.set(e.pointerId,[e.clientX,e.clientY]);
+  if(two.size===2){const g=gap();parent.postMessage({indy:'zoom',k:g/was},'*');was=g}};
+ cvs.onpointerup=cvs.onpointercancel=e=>two.delete(e.pointerId);
+ cvs.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();parent.postMessage({indy:'zoom',k:Math.exp(-e.deltaY*.01)},'*')},{passive:false});
+ cvs.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+ new ResizeObserver(()=>paint(true)).observe(cvs);
  cvs.dataset.ready='true';
- document.querySelector('#poster').hidden=true;
- renderReplay();
+ paint(true);
+ parent.postMessage({indy:'ready'},'*');
 }
-reset('oval');
-const PRO={"trackId":"INDY","evidence":"mixed","label":"Pro Line","tracks":[{"role":"pro","samples":[{"s":0.0,"lane":0.82,"t":0.0},{"s":0.0177,"lane":0.833,"t":0.834,"mph":196},{"s":0.0391,"lane":0.849,"t":1.835,"mph":197},{"s":0.04,"lane":0.85,"t":1.878},{"s":0.0608,"lane":0.866,"t":2.853,"mph":197},{"s":0.079,"lane":0.88,"t":3.7},{"s":0.0819,"lane":0.827,"t":3.837,"mph":198},{"s":0.103,"lane":0.45,"t":4.822},{"s":0.1037,"lane":0.44,"t":4.855,"mph":196},{"s":0.1246,"lane":0.135,"t":5.839,"mph":195},{"s":0.127,"lane":0.1,"t":5.954},{"s":0.1456,"lane":0.22,"t":6.84,"mph":192},{"s":0.158,"lane":0.3,"t":7.436},{"s":0.1664,"lane":0.444,"t":7.841,"mph":191},{"s":0.187,"lane":0.799,"t":8.842,"mph":189},{"s":0.19,"lane":0.85,"t":8.986},{"s":0.203,"lane":0.85,"t":9.619},{"s":0.2076,"lane":0.833,"t":9.843,"mph":190},{"s":0.2283,"lane":0.756,"t":10.844,"mph":191},{"s":0.23,"lane":0.75,"t":10.925},{"s":0.2491,"lane":0.631,"t":11.845,"mph":191},{"s":0.27,"lane":0.5,"t":12.858},{"s":0.2701,"lane":0.499,"t":12.863,"mph":190},{"s":0.29,"lane":0.3,"t":13.831,"mph":189},{"s":0.31,"lane":0.1,"t":14.81},{"s":0.3108,"lane":0.119,"t":14.848,"mph":187},{"s":0.33,"lane":0.6,"t":15.798},{"s":0.331,"lane":0.617,"t":15.849,"mph":186},{"s":0.347,"lane":0.88,"t":16.639},{"s":0.3513,"lane":0.874,"t":16.85,"mph":187},{"s":0.37,"lane":0.85,"t":17.77},{"s":0.3717,"lane":0.85,"t":17.851,"mph":188},{"s":0.3919,"lane":0.85,"t":18.836,"mph":190},{"s":0.41,"lane":0.85,"t":19.714},{"s":0.4125,"lane":0.85,"t":19.837,"mph":191},{"s":0.4337,"lane":0.85,"t":20.854,"mph":192},{"s":0.4535,"lane":0.85,"t":21.805,"mph":193},{"s":0.46,"lane":0.85,"t":22.113},{"s":0.4746,"lane":0.85,"t":22.806,"mph":194},{"s":0.4957,"lane":0.85,"t":23.807,"mph":195},{"s":0.5169,"lane":0.85,"t":24.808,"mph":196},{"s":0.52,"lane":0.85,"t":24.952},{"s":0.5383,"lane":0.85,"t":25.809,"mph":197},{"s":0.5597,"lane":0.85,"t":26.81,"mph":197},{"s":0.573,"lane":0.85,"t":27.432},{"s":0.5811,"lane":0.714,"t":27.811,"mph":198},{"s":0.6,"lane":0.4,"t":28.693},{"s":0.6025,"lane":0.37,"t":28.812,"mph":196},{"s":0.6241,"lane":0.115,"t":29.83,"mph":194},{"s":0.627,"lane":0.08,"t":29.969},{"s":0.6447,"lane":0.171,"t":30.814,"mph":192},{"s":0.66,"lane":0.25,"t":31.552},{"s":0.6654,"lane":0.359,"t":31.815,"mph":190},{"s":0.6857,"lane":0.764,"t":32.8,"mph":189},{"s":0.69,"lane":0.85,"t":33.01},{"s":0.704,"lane":0.88,"t":33.691},{"s":0.7066,"lane":0.867,"t":33.817,"mph":190},{"s":0.72,"lane":0.8,"t":34.465},{"s":0.727,"lane":0.73,"t":34.802,"mph":192},{"s":0.7482,"lane":0.518,"t":35.819,"mph":191},{"s":0.76,"lane":0.4,"t":36.391},{"s":0.7688,"lane":0.334,"t":36.82,"mph":190},{"s":0.7894,"lane":0.179,"t":37.821,"mph":189},{"s":0.8,"lane":0.1,"t":38.337},{"s":0.8099,"lane":0.323,"t":38.822,"mph":188},{"s":0.82,"lane":0.55,"t":39.317},{"s":0.83,"lane":0.75,"t":39.807,"mph":188},{"s":0.835,"lane":0.85,"t":40.052},{"s":0.8504,"lane":0.869,"t":40.808,"mph":188},{"s":0.86,"lane":0.88,"t":41.276},{"s":0.8713,"lane":0.875,"t":41.825,"mph":190},{"s":0.8916,"lane":0.866,"t":42.81,"mph":191},{"s":0.9125,"lane":0.858,"t":43.811,"mph":192},{"s":0.93,"lane":0.85,"t":44.651},{"s":0.9334,"lane":0.85,"t":44.812,"mph":193},{"s":0.9547,"lane":0.85,"t":45.829,"mph":194},{"s":0.965,"lane":0.85,"t":46.317},{"s":0.9755,"lane":0.841,"t":46.814,"mph":195},{"s":0.9967,"lane":0.823,"t":47.815,"mph":196},{"s":1.0,"lane":0.82,"t":47.968}]}]};
-focus='pro';
-selectReplay(PRO);
-setMode('time');
-start().catch(e=>{
- document.getElementById('mode3D').disabled=true;
- setView(true);
- document.querySelector('#poster').hidden=true;
- help.textContent='3D is unavailable here. Playback remains active in 2D.';
- console.error(e);
-});
+start().catch(e=>{console.error(e);parent.postMessage({indy:'fail'},'*')});
 </script>
 </html>
