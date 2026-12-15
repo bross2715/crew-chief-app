@@ -472,6 +472,7 @@ button.mp{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
 .rstage{border-top:1px solid var(--line);padding:9px 0}.rstage summary{font:800 15px var(--hd);text-transform:uppercase;cursor:pointer}.rstage summary span{display:block;font:400 12px/1.4 var(--body,inherit);text-transform:none;color:var(--mut)}
 .rstage a{display:flex;gap:10px;align-items:center;padding:9px 0;color:inherit;text-decoration:none;font-size:13px}.rstage a b{width:44px;font:800 15px var(--hd)}.rstage a span{flex:1}.rstage a i{font-style:normal;color:#2d8cff;font-weight:700}
 .rstage summary span{font:400 12px/1.4 var(--body,inherit);font-family:inherit;text-transform:none;letter-spacing:0}.rstage summary{list-style:none}.rstage summary::-webkit-details-marker{display:none}.rstage summary::after{content:"+";float:right;color:#2d8cff;font-weight:800}.rstage[open] summary::after{content:"\2212"}
+#bri .fcb button.on,#bri .cmc{color:inherit}
 </style></head><body><div id="tb"><button class="hb" data-menu aria-label="Menu">&#9776;</button><button class="hb" data-back aria-label="Back" hidden>&lsaquo;</button><button class="hb" data-home aria-label="Home" hidden>&#8962;</button><div class="tt" id="tbt">Personal <b>Best</b></div><button class="thb" data-theme aria-label="Day or night mode">&#9788;</button></div><div id="bb" role="navigation" aria-label="Track sections"><button data-bb="garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/></svg>Garage</button><button data-bb="fix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-7 14-3 14-10a4 4 0 0 0-8 0"/><circle cx="5" cy="20" r="1.5"/></svg>Track Coach</button><button data-bb="recaps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h13l-2 4 2 4H5"/></svg>Recaps</button></div><div id="scr" data-menu></div><div id="dr"></div><div id="sb"><button data-step="-1" aria-label="Previous">&lsaquo;</button><div class="sl" id="sbl"></div><button data-step="1" aria-label="Next">&rsaquo;</button></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4d5a"/><stop offset=".5" stop-color="#ffc83d"/><stop offset="1" stop-color="#2ee27a"/></linearGradient>
@@ -1657,14 +1658,18 @@ else h+='<div class="card tch-still"><div class="lbl">Full track<em>map only</em
 return h+'</div></div>'}
 function tchPaint(scroll){var el=document.getElementById("tch");if(!el)return;el.innerHTML=tchInner();if(scroll){var m=document.getElementById("tcmap");if(m)m.scrollIntoView({block:"start"})}}
 var BRIC={you:"#e8a400",best:"#8b5cf6",pro:"#22c55e",tg:"#3b9bff"},BRIN={you:"Typical",best:"Best",pro:"Pro",tg:"Target"};
-var BRIK=["you","best","tg","pro"],BRM={mode:null,D:null,busy:0,err:0,show:{you:1,best:1,tg:1,pro:1},follow:"you",zoom:1,ready:0,snap:1,wait:0,ix:null,mp:null},BRI=null,briRaf=0;
+var BRIK=["you","best","tg","pro"],BRM={spd:1,mode:null,D:null,busy:0,err:0,show:{you:1,best:1,tg:1,pro:1},follow:"you",zoom:1,ready:0,snap:1,wait:0,ix:null,mp:null},BRI=null,briRaf=0;
 function briFrame(){var f=document.querySelector("#bri iframe");return f?f.contentWindow:null}
 function briLoad(){if(BRM.D||BRM.busy||BRM.err)return;BRM.busy=1;fetch("bristol/bristol_lap.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){BRM.D=j;briIndex()}).catch(function(){BRM.err=1;BRM.mode="2d"}).then(function(){BRM.busy=0;if(document.getElementById("bri"))briPaint()})}
-function briNear(x,y){var D=BRM.D,i,b=0,bd=1e18;for(i=0;i<D.n;i++){var dx=D.ca[0][i]-x,dy=D.ca[1][i]-y,q=dx*dx+dy*dy;if(q<bd){bd=q;b=i}}return b}
-function briIndex(){var F=MAPS.Bristol.fl,N=BRM.D.n;BRM.ix={};BRM.mp={};BRIK.forEach(function(q){var R=F.dots[q],X=[],pv=null,off=0,tmp=[],i,j;
-R.forEach(function(d,n){var k=briNear(d[1],d[2]);if(n===0&&k>N*.75)off=-N;var u=k+off;if(pv!==null&&u<pv-N/2){off+=N;u+=N}if(pv!==null&&u<pv)u=pv;X.push(u);pv=u;if(d[3])tmp[((Math.round(u)%N)+N)%N]=d[3]});
-BRM.ix[q]=X;var mp=[];for(i=0;i<N;i++){var v=0;for(j=0;j<=N/2&&!v;j++)v=tmp[(i+j)%N]||tmp[(i-j+N)%N]||0;mp.push(v)}BRM.mp[q]=mp})}
-function briS(q,e){var R=MAPS.Bristol.fl.dots[q],X=BRM.ix[q],N=BRM.D.n,n=R.length,i,v=X[n-1];if(e<R[n-1][0])for(i=1;i<n;i++)if(e<=R[i][0]){var u=(e-R[i-1][0])/(R[i][0]-R[i-1][0]||1);v=X[i-1]+(X[i]-X[i-1])*u;break}return(((v%N)+N)%N)/N}
+function briNear(x,y){var D=BRM.D,N=D.n,i,b=0,bd=1e18,bt=0;for(i=0;i<N;i++){var ax=D.ca[0][i],ay=D.ca[1][i],j=(i+1)%N,dx=D.ca[0][j]-ax,dy=D.ca[1][j]-ay,L=dx*dx+dy*dy||1e-9,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/L)),ex=ax+dx*t-x,ey=ay+dy*t-y,q=ex*ex+ey*ey;if(q<bd){bd=q;b=i;bt=t}}return b+bt}
+function briGauss(a,sig){var n=a.length,r=Math.ceil(sig*3),w=[],sw=0,i,j,o=[];for(j=-r;j<=r;j++){var g=Math.exp(-j*j/(2*sig*sig));w.push(g);sw+=g}
+for(i=0;i<n;i++){var v=0;for(j=-r;j<=r;j++){var k=i+j,x=k<0?2*a[0]-a[Math.min(n-1,-k)]:k>=n?2*a[n-1]-a[Math.max(0,2*(n-1)-k)]:a[k];v+=x*w[j+r]}o.push(v/sw)}return o}
+function briIndex(){var F=MAPS.Bristol.fl,N=BRM.D.n;BRM.ix={};BRM.mp={};BRM.dt=.02;BRIK.forEach(function(q){var R=F.dots[q],X=[],T=[],pv=null,off=0,tmp=[],i,j;
+R.forEach(function(d,n){var k=briNear(d[1],d[2]);if(n===0&&k>N*.75)off=-N;var u=k+off;if(pv!==null&&u<pv-N/2){off+=N;u+=N}if(pv!==null&&u<pv)u=pv;X.push(u);T.push(d[0]);pv=u;if(d[3])tmp[((Math.round(u)%N)+N)%N]=d[3]});
+var end=T[T.length-1],M=Math.round(end/BRM.dt)+1,U=[],c=1;for(i=0;i<M;i++){var e=i*BRM.dt;while(c<T.length-1&&T[c]<e)c++;var a=T[c-1],b=T[c],f=b>a?Math.max(0,Math.min(1,(e-a)/(b-a))):0;U.push(X[c-1]+(X[c]-X[c-1])*f)}
+U=briGauss(U,Math.round(.3/BRM.dt));for(i=1;i<U.length;i++)if(U[i]<U[i-1])U[i]=U[i-1];BRM.ix[q]=U;
+var mp=[];for(i=0;i<N;i++){var v=0;for(j=0;j<=N/2&&!v;j++)v=tmp[(i+j)%N]||tmp[(i-j+N)%N]||0;mp.push(v)}BRM.mp[q]=briGauss(mp,4).map(Math.round)})}
+function briS(q,e){var U=BRM.ix[q],N=BRM.D.n,f=Math.max(0,e)/BRM.dt,i=Math.min(U.length-2,Math.floor(f)),u=Math.min(1,f-i),v=U[i]+(U[i+1]-U[i])*u;return(((v%N)+N)%N)/N}
 function briCard(sec){var m=MAPS.Bristol,F=m&&m.fl;if(!F)return'';var keys=BRIK,pro=F.dots.pro,c=trk("Bristol").tc,win={},vb="0 0 1280 640";
 if(BRM.mode===null){BRM.mode=indyCan3d()?"3d":"2d"}if(BRM.mode==="3d")briLoad();
 
@@ -1685,14 +1690,14 @@ return'<div class="ibr">'+md("2d","2D")+md("3d","3D")+'</div><div class="lvt" ro
 +'<div style="position:relative">'+(is3?'<iframe class="cmap" title="Bristol follow view" sandbox="allow-scripts" src="bristol/viewer.html" style="'+box+'"></iframe>':'<svg id="brisv" class="cmap" viewBox="'+BRI.vb+'" style="border:0;height:300px;width:100%;display:block;border-radius:12px;background:#5d7e42" role="img" aria-label="Bristol lines"></svg>')
 +'<div id="brhud" aria-live="off" style="position:absolute;left:8px;bottom:8px;background:rgba(9,13,19,.86);color:#fff;border-radius:10px;padding:8px 10px;pointer-events:none;min-width:150px;font-variant-numeric:tabular-nums"></div></div>'
 +(is3?'<div class="lvt" role="group" aria-label="Camera follows"><span class="mut sm">Follow</span>'+BRIK.map(fw).join('')+'</div>':'')
-+'<div class="fcb"><button type="button" data-brip>'+(TCH.bp?"Pause":"Play")+'</button>'+(is3?'<button type="button" data-brz="1.3" aria-label="Zoom in">+</button><button type="button" data-brz="0.77" aria-label="Zoom out">&minus;</button>':'')+'</div>'
++'<div class="fcb"><button type="button" data-brip>'+(TCH.bp?"Pause":"Play")+'</button>'+[.5,1,2,4].map(function(k){return'<button type="button" data-brs="'+k+'" class="'+(BRM.spd===k?'on':'')+'">'+k+'x</button>'}).join('')+(is3?'<button type="button" data-brz="1.3" aria-label="Zoom in">+</button><button type="button" data-brz="0.77" aria-label="Zoom out">&minus;</button>':'')+'<span class="cmc" id="brc">0:00.0</span></div><input type="range" id="br-r" min="0" max="1000" value="0" aria-label="Scrub through the lap" style="width:100%">'
 +'<p class="mut sm">Typical is your average lap ('+f3(L.you)+'). Best is your fastest ('+f3(L.best)+'). Pro is a '+f3(L.pro)+' lap. Target is a plan for '+f3(L.tg)+' that nobody has driven. Speeds are read from video, so they are close, not exact.</p>'}
 function briPaint(){var el=document.getElementById("bri");if(!el||!BRI)return;BRM.ready=0;BRM.snap=1;el.innerHTML=briInner();briRun()}
 function briRun(){var el=document.getElementById("bri");if(!el||!BRI)return;var F=MAPS.Bristol.fl,W=BRI.win,sv=document.getElementById("brisv"),f=document.querySelector("#bri iframe"),hud=document.getElementById("brhud");
 if(sv){var vw=+sv.getAttribute("viewBox").split(" ")[2],u=vw/340;var h='<image href="'+F.img+'" x="0" y="0" width="1280" height="640"/>';BRI.keys.forEach(function(q){h+='<polyline id="brl_'+q+'" points="'+F.dots[q].map(function(d){return d[1].toFixed(1)+","+d[2].toFixed(1)}).join(" ")+'" fill="none" stroke="'+BRIC[q]+'" stroke-width="'+(u*2.2)+'" opacity=".8"/>'});
 BRI.keys.forEach(function(q){h+='<circle id="brd_'+q+'" r="'+(u*5.5)+'" fill="'+BRIC[q]+'" stroke="#0b1118" stroke-width="'+(u*1.5)+'"/>'});sv.innerHTML=h}
 var dur=Math.max.apply(null,BRI.keys.map(function(q){return W[q][1]-W[q][0]})),last=0,me=BRI,sent="",hk="";cancelAnimationFrame(briRaf);TCH.bt=0;
-function tick(now){if(!el.isConnected||BRI!==me)return;var dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(TCH.bp){TCH.bt+=dt*.6;if(TCH.bt>dur+.6){TCH.bt=0;BRM.snap=1}}
+function tick(now){if(!el.isConnected||BRI!==me)return;var dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(TCH.bp){TCH.bt+=dt*BRM.spd;if(TCH.bt>dur+.6){TCH.bt=0;BRM.snap=1}}var rg=document.getElementById('br-r'),tc=document.getElementById('brc');if(rg&&TCH.bp)rg.value=Math.round(Math.min(1,TCH.bt/dur)*1000);if(tc)tc.textContent=fmtT(Math.min(TCH.bt,dur));
 var pos={},cars={},N=BRM.D?BRM.D.n:0;BRI.keys.forEach(function(q){var e=Math.min(W[q][1],W[q][0]+TCH.bt);pos[q]=tcDotAt(F.dots[q],e);if(BRM.ix)cars[q]=briS(q,e)});
 if(sv)BRI.keys.forEach(function(q){var d=pos[q],c=document.getElementById("brd_"+q),l=document.getElementById("brl_"+q);if(d&&c){c.setAttribute("cx",d[1]);c.setAttribute("cy",d[2]);c.style.display=BRM.show[q]?"":"none"}if(l)l.style.display=BRM.show[q]?"":"none"});
 if(hud){var fo=BRM.follow,ref=fo==="pro"?"best":"pro",mine=pos[fo]?pos[fo][3]:0,rf=0;if(BRM.mp&&cars[fo]!=null){var ii=Math.floor(cars[fo]*N)%N;mine=BRM.mp[fo][ii]||mine;rf=BRM.mp[ref][ii]||0}
@@ -1702,10 +1707,12 @@ briRaf=requestAnimationFrame(tick)}
 briRaf=requestAnimationFrame(tick)}
 window.addEventListener("message",function(e){var d=e.data,f=briFrame();if(!d||!d.bri||!f||e.source!==f)return;
 if(d.bri==="load")f.postMessage({bri:"init",data:BRM.D},"*");else if(d.bri==="ready"){BRM.ready=1;BRM.snap=1}else if(d.bri==="zoom"&&d.k>0&&isFinite(d.k))BRM.zoom=Math.max(.6,Math.min(4,BRM.zoom*d.k));else if(d.bri==="fail"){BRM.mode="2d";briPaint()}});
+document.addEventListener("input",function(e){var r=e.target;if(r&&r.id==='br-r'&&BRI){var dur=Math.max.apply(null,BRI.keys.map(function(q){return BRI.win[q][1]-BRI.win[q][0]}));TCH.bp=false;TCH.bt=r.value/1000*dur;BRM.snap=1;var pb=document.querySelector('#bri [data-brip]');if(pb)pb.textContent='Play'}});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#bri button");if(!b)return;var d=b.dataset;
 if(d.brm){BRM.mode=d.brm;if(d.brm==="3d")briLoad();briPaint()}
 else if(d.brl){BRM.show[d.brl]=BRM.show[d.brl]?0:1;b.classList.toggle("on",!!BRM.show[d.brl]);b.setAttribute("aria-pressed",!!BRM.show[d.brl])}
 else if(d.brf){BRM.follow=d.brf;BRM.show[d.brf]=1;BRM.snap=1;b.parentNode.querySelectorAll("[data-brf]").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll('#bri [data-brl="'+d.brf+'"]').forEach(function(x){x.classList.add("on");x.setAttribute("aria-pressed","true")})}
+else if(d.brs){BRM.spd=+d.brs;b.parentNode.querySelectorAll('[data-brs]').forEach(function(x){x.classList.toggle('on',x===b)})}
 else if(d.brz){BRM.zoom=Math.max(.6,Math.min(4,BRM.zoom*+d.brz))}});
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||!t.closest("#tch"))return;var x;
 if(x=t.closest("[data-tct]")){TCH.sel=x.dataset.tct;TCH.mode="turn";CO.T=0;CO.play=true;ITR.play=true;tchPaint(true);return}

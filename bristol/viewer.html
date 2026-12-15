@@ -30,7 +30,7 @@ g.setTransform(tc.width/WW,0,0,tc.height/HH,-W0*tc.width/WW,(Y0+HH)*tc.height/HH
 var tx=gl.createTexture();gl.bindTexture(3553,tx);gl.pixelStorei(37440,0);gl.texImage2D(3553,0,6408,6408,5121,tc);gl.generateMipmap(3553);gl.texParameteri(3553,10241,9987);
 var an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(3553,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
 var gr=[];for(b=0;b<ny;b++)for(a=0;a<nx;a++){var q4=[H[b][a],H[b][a+1],H[b+1][a+1],H[b+1][a]];[0,1,2,0,2,3].forEach(function(i){var p=q4[i];gr.push(p[0],p[1],p[2],(p[0]-W0)/WW,(Y0+HH-p[1])/HH,0,0,0,0)})}ground=buf(gr);
-strip(o,0,N,function(k){return -half(k)},half,0,function(k){return k%8<4?[.6,.6,.58]:[.62,.62,.6]});
+strip(o,0,N,function(k){return -half(k)},half,0,function(k){return k%8<4?[.43,.44,.46]:[.45,.46,.48]});
 strip(o,0,N,function(k){return -half(k)},function(k){return -half(k)+.35},.03,K([.93,.93,.93]));
 strip(o,0,N,function(k){return half(k)-.35},half,.03,K([.93,.93,.93]));
 D.turns.forEach(function(t){var ap=Math.round(t.apex*N),s=t.dir.charAt(0)==='L'?-1:1,red=function(k){return Math.floor(k/2)%2?[.8,.12,.1]:[.95,.95,.95]};
@@ -38,7 +38,7 @@ D.turns.forEach(function(t){var ap=Math.round(t.apex*N),s=t.dir.charAt(0)==='L'?
 strip(o,0,2,function(k){return -half(k)},half,.05,K([1,1,1]));
 var pe=function(i,off,dz){var a=at(i),h=D.w[((i%N)+N)%N]/2,b=D.bk?D.bk[((i%N)+N)%N]:0;return[a.x+a.nx*off,a.y+a.ny*off,a.z+h*b+dz]};
 for(i=0;i<N;i++){var h0=half(i),h1=half((i+1)%N);quad(o,pe(i,h0,0),pe(i+1,h1,0),pe(i+1,h1,3),pe(i,h0,3),[.8,.8,.82]);
-for(var tr=0;tr<3;tr++){var c2=(Math.floor(i/3)+tr)%2?[.33,.38,.52]:[.42,.47,.62],o0=5+11*tr,o1=5+11*(tr+1);quad(o,pe(i,h0+o0,3+11*tr),pe(i+1,h1+o0,3+11*tr),pe(i+1,h1+o1,3+11*(tr+1)),pe(i,h0+o1,3+11*(tr+1)),c2)}}
+for(var tr=0;tr<3;tr++){var c2=(Math.floor(i/3)+tr)%2?[.36,.4,.5]:[.4,.44,.55],o0=5+11*tr,o1=5+11*(tr+1);quad(o,pe(i,h0+o0,3+11*tr),pe(i+1,h1+o0,3+11*tr),pe(i+1,h1+o1,3+11*(tr+1)),pe(i,h0+o1,3+11*(tr+1)),c2)}}
 
 scene=buf(o);
 var COL={you:[.91,.64,0],best:[.55,.36,.96],tg:[.23,.61,1],pro:[.13,.77,.37]};
