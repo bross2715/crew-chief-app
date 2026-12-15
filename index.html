@@ -603,7 +603,7 @@ function ctDraw(force){
  if(document.activeElement!==rg2)rg2.value=Math.round(st.p*1000);
  Array.prototype.forEach.call(el.querySelectorAll('.ctch'),function(b,i){b.classList.toggle('on',i===st.sector);b.classList.toggle('live',i===sec&&i!==st.sector);b.setAttribute('aria-pressed',i===st.sector)});
  var rows='';CC.roles.forEach(function(r){var q=poses[r.id];if(CC.st.vis[r.id]===0)return;
-  rows+='<div class="cth"><i style="background:'+CT_COL[r.role]+'"></i><b>'+esc(r.label)+'</b><span>'+(q.visible?(q.t!=null?'≈ '+ctFmt(q.t):'')+(q.mph!=null?' · ≈ '+Math.round(q.mph)+' mph':''):'no data here')+'</span></div>'});
+  rows+='<div class="cth"><i style="background:'+CT_COL[r.role]+'"></i><b>'+esc(r.label)+'</b><span>'+(q.visible?(q.t!=null?(r.est?'≈ ':'')+ctFmt(q.t):'')+(q.mph!=null?' · '+(r.est?'≈ ':'')+Math.round(q.mph)+' mph':''):'no data here')+'</span></div>'});
  var gap='',m=ctRole('mine'),pr=ctRole('preferred');
  if(m&&pr&&m.timed&&pr.timed&&CC.st.vis.mine!==0&&CC.st.vis.preferred!==0){var qm=poses.mine,qp=poses.preferred;
   if(st.mode==='dist'&&qm.t!=null&&qp.t!=null){var d=qm.t-qp.t;gap='Time to the Target Line at this spot: <b class="'+(d>.05?'r':'g')+'">'+(d>=0?'+':'-')+Math.abs(d).toFixed(2)+' s</b> ≈'}
