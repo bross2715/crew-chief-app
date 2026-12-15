@@ -8,7 +8,7 @@ Run from the repo root: python3 source/build.py
 """
 import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-tpl = (root / "source" / "template.html").read_text()
+tpl = (root / "source" / "template.html").read_text().replace("__COTA__", (root / "source" / "cota_card.js").read_text())
 data = (root / "data.json").read_text()
 maps = (root / "maps.json").read_text()
 json.loads(data); json.loads(maps)  # fail loudly on bad JSON
