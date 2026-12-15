@@ -102,7 +102,7 @@ function cotaCard(t){
  +'<input type="range" id="ctscrub" min="0" max="1000" value="0" aria-label="Replay position" style="width:100%">'
  +'<div class="fcb ctf"><button data-ctm="time" class="on">Lap time</button><button data-ctm="dist">Distance</button>'
  +'<select id="ctfocus" aria-label="Car focus"></select><button data-ctfollow id="ctfollow" hidden aria-pressed="false">Follow car</button></div>'
- +'<div class="fcb ctf ct3only" id="ctpre" hidden><button data-ctcam="overhead">Overhead</button><button data-ctcam="turn1">Turn 1</button><button data-ctcam="t6">6A-6B</button><button data-ctcam="tower">Tower</button><button data-ctcam="pit">Pit straight</button></div>'
+ +'<div class="fcb ctf ct3only" id="ctpre" hidden><button data-ctcam="overhead">Overhead</button><button data-ctcam="turn1">Turn 1</button><button data-ctcam="t6">6A-6B</button><button data-ctcam="tower">Tower</button><button data-ctcam="pit">Pit straight</button><button data-ctcam="stands">Grandstands</button><button data-ctstands id="ctstands" class="on" aria-pressed="true">Stand labels</button></div>'
  +'<div class="cthud" id="cthud"></div>'
  +'<details class="more ctimp"><summary>Load a replay (Pro Line or a proposed line)</summary><div class="sub" style="margin:8px 0">A file here is added as its own line. The built in My Line and Target Line are never replaced. A Proposed Line shows in gold and is named after its file. A partial Pro Line only shows where it has data.</div><input type="file" id="ctfile" accept=".json,application/json" aria-label="Load replay JSON"><div id="ctimsg" class="sub" role="status"></div></details>'
  +'<div class="sub ctfoot">Lines are visual guides registered to the model road edges. Clocks and speeds marked &asymp; are estimated from video. A line cannot prove a cut or a penalty. Elevation is +133 ft at Turn 1 above start/finish, other heights are estimated.</div>'
@@ -179,6 +179,7 @@ function ctWire(){
   if(b=e.target.closest('[data-ctl]')){var id=b.getAttribute('data-ctl');CC.st.vis[id]=CC.st.vis[id]===0?1:0;var on=CC.st.vis[id]!==0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(CTX.gl)CTX.gl.showLine(id,on);ctDraw(true);return}
   if(b=e.target.closest('[data-ctsec]')){var i=+b.getAttribute('data-ctsec');ctSelectSector(CC.st.sector===i?null:i);return}
   if(b=e.target.closest('[data-ctfollow]')){CC.st.follow=!CC.st.follow;ctApplyFollow();return}
+  if(b=e.target.closest('[data-ctstands]')){CC.st.stands=CC.st.stands===false;var on=CC.st.stands!==false;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(CTX.gl)CTX.gl.setStands(on);return}
   if(b=e.target.closest('[data-ctcam]')){CC.st.follow=false;ctApplyFollow(true);if(CTX.gl)CTX.gl.view(b.getAttribute('data-ctcam'));return}
  });
  el.querySelector('#ctfocus').addEventListener('change',function(){CC.st.focus=this.value;if(CC.st.follow)ctApplyFollow();ctDraw(true)});
@@ -215,7 +216,7 @@ function ctStart3D(){
   if(!window.CotaGL||!CotaGL.webglOk()){fail('no WebGL on this device');return}
   var gl;try{gl=CotaGL.mount({canvas:CTX.cv,geo:CC.geo,base:'',preserve:/[?&]ctshot=1/.test(location.search)})}catch(e){fail('WebGL could not start');return}
   var n=ctNoteEl();gl.load().then(function(){if(!document.body.contains(CTX.el)){gl.dispose();return}
-   CTX.gl=gl;CC.glState='ready';CC.gl=gl;ctMsg('');if(n)n.textContent='';ctPush3DLines();gl.setSector(CC.st.sector);gl.onUserOrbit=function(){CC.st.follow=false;ctApplyFollow(true)};ctApplyView();ctApplyFollow(true);ctDraw(true)},
+   CTX.gl=gl;CC.glState='ready';CC.gl=gl;ctMsg('');if(n)n.textContent='';ctPush3DLines();gl.setSector(CC.st.sector);gl.setStands(CC.st.stands!==false);gl.onUserOrbit=function(){CC.st.follow=false;ctApplyFollow(true)};ctApplyView();ctApplyFollow(true);ctDraw(true)},
    function(e){try{gl.dispose()}catch(x){}fail('the venue model did not load')});};
  ctMsg('Loading 3D model (about 11 MB, saved after the first time)...');
  if(window.CotaGL){go();return}
