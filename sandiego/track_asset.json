@@ -1,0 +1,60 @@
+{
+  "schema_version": 2,
+  "source_track_id": "SAN_DIEGO_NAVAL",
+  "name": "San Diego Naval Course",
+  "layout": "NASCAR San Diego Naval Base Coronado street course",
+  "lap_miles": 3.4,
+  "files": {
+    "viewer": "San_Diego_3D_Viewer.html",
+    "model": "San_Diego_Naval_Course.glb",
+    "poster": "San_Diego_Model_Preview.jpg",
+    "overlay_manifest": "overlay_manifest.json",
+    "marker": "markers/Gen4_Car_Marker.glb",
+    "marker_spec": "markers/marker.json",
+    "replay_example": "replay-format-example.json",
+    "replay_geometry": "San_Diego_Replay_Geometry.json",
+    "replay_demo": "San_Diego_Replay_Demo.json"
+  },
+  "camera_presets": [
+    "follow",
+    "oval",
+    "top",
+    "front",
+    "turns",
+    "hangars",
+    "harbor",
+    "board",
+    "stands"
+  ],
+  "atlas_to_gltf": {
+    "method": "station_lane",
+    "world_to_gltf_order": [
+      "x",
+      "z",
+      "-y"
+    ]
+  },
+  "flag_stand": {
+    "station": 0,
+    "location": "Outside wall by start/finish",
+    "estimated": true
+  },
+  "replay": {
+    "modes": [
+      "distance",
+      "elapsed_time"
+    ],
+    "default_evidence": "illustrative",
+    "role_ids": [
+      "mine",
+      "pro",
+      "preferred"
+    ],
+    "shared_2d_3d_playhead": true,
+    "same_origin_methods": [
+      "setReplay",
+      "setView",
+      "seek"
+    ]
+  }
+}

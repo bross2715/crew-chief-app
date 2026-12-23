@@ -401,7 +401,7 @@ html:not([data-th=light]) #tb::after{content:"";position:absolute;left:0;right:0
 .ibr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ib{font:inherit;font-size:13px;font-weight:600;min-width:48px;padding:9px 12px;border-radius:8px;border:1px solid rgba(128,140,155,.45);background:transparent;color:inherit;cursor:pointer}
 .ib.on{background:#ffc676;border-color:#ffc676;color:#111110}
-#cotac .fcb{flex-wrap:wrap}#cotac .fcb button.on,#cotac .cmc{color:inherit}#itr .fcb,#rtr .fcb{flex-wrap:wrap}#itr .fcb button.on,#itr .cmc,#rtr .fcb button.on,#rtr .cmc{color:inherit}
+#cotac .fcb{flex-wrap:wrap}#cotac .fcb button.on,#cotac .cmc,#sdc .fcb button.on,#sdc .cmc{color:inherit}#itr .fcb,#rtr .fcb{flex-wrap:wrap}#itr .fcb button.on,#itr .cmc,#rtr .fcb button.on,#rtr .cmc{color:inherit}
 .ltc{grid-column:span 12}.ltwrap{overflow-x:auto;margin:6px 0}.lt{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}.lt th,.lt td{padding:5px 3px;text-align:right;border-bottom:1px solid rgba(127,127,127,.25)}.lt thead th{font-size:11px;opacity:.7}.lt small{display:block;font-size:10px;opacity:.7;font-weight:500}.lt th:first-child{width:26%;text-align:left;position:sticky;left:0;background:var(--c1);font-weight:600}.lt th i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;border:1px solid rgba(127,127,127,.6)}.lt .ltw{color:#16a34a;font-weight:800}.lt .ltp{opacity:.65}.lt .ltn{text-align:left;opacity:.6}
 </style><style id="prof-card">
 button.mp .mpb svg text{fill:var(--txt)!important}
@@ -949,10 +949,90 @@ else if(d.col){CO.show[d.col]=CO.show[d.col]?0:1;coPaint()}else if(d.com){CO.mod
 (function(){var was=0,g=function(t){return Math.max(10,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY))};
 document.addEventListener('touchstart',function(e){if(e.touches.length===2&&e.target.closest('#co2d'))was=g(e.touches)},{passive:true});
 document.addEventListener('touchmove',function(e){if(e.touches.length!==2||!e.target.closest('#co2d'))return;e.preventDefault();var v=g(e.touches);if(was)coZoom(v/was);was=v},{passive:false})})();
+/* San Diego: same Track Coach as COTA, estimated lines only. Data in sandiego/lap.json (source/sandiego.py). */
+var SD={D:null,busy:false,err:false,mode:null,T:0,play:true,spd:1,zoom:1,follow:'best',show:{avg:1,best:1,tg:1,ped:1},ready:false,snap:true};
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)SD.play=false;
+var SDC={avg:'#bf73ff',best:'#1ad9f2',tg:'#3b9bff'},SDN={avg:'Starter (est.)',best:'Pro (est.)',tg:'Target (est.)'},SDK=['avg','best','tg'],SDPN={b:'BRAKE',c:'LIFT',p:'PART GAS',f:'FULL GAS'},SDP={b:'#ef4444',c:'#facc15',p:'#a3e635',f:'#22c55e'};
+function sdLoad(){if(SD.D||SD.busy)return;SD.busy=true;fetch('sandiego/lap.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){SD.D=j}).catch(function(){SD.err=true}).then(function(){SD.busy=false;sdPaint()})}
+function sdCard(){return '<div class="card trc" id="sdc" style="grid-column:span 12;margin-top:0">'+sdBody()+'</div>'}
+function sdPaint(){var el=document.getElementById('sdc');if(el){el.innerHTML=sdBody()}}
+function sdBody(){if(!SD.mode)SD.mode=indyCan3d()?'3d':'2d';if(SD.err)return '<p class="mut sm">The San Diego map did not load. Reload the page to try again.</p>';
+if(!SD.D){setTimeout(sdLoad,0);return '<p class="mut sm">Loading San Diego...</p>'}
+SD.ready=false;SD.snap=true;setTimeout(sdRun,0);
+var md=function(k,n){return '<button type="button" class="ib'+(SD.mode===k?' on':'')+'" data-com="'+k+'" aria-pressed="'+(SD.mode===k)+'">'+n+'</button>'};
+var lv=function(k){return '<button type="button" data-col="'+k+'" aria-pressed="'+!!SD.show[k]+'" class="'+(SD.show[k]?'on':'')+'"><i style="background:'+SDC[k]+'"></i>'+SDN[k]+'</button>'};
+var sp=function(k){return '<button type="button" data-cos="'+k+'" class="'+(SD.spd===k?'on':'')+'">'+k+'x</button>'};
+var fw=function(k){return '<button type="button" data-cof="'+k+'" class="'+(SD.follow===k?'on':'')+'"><i style="background:'+SDC[k]+'"></i>'+SDN[k]+'</button>'};
+var box='border:0;height:calc(100dvh - 450px);min-height:300px;width:100%;display:block;border-radius:12px';
+return '<div class="ibr">'+md('2d','2D')+md('3d','3D')+'</div><div class="lvt" role="group" aria-label="Show or hide lines">'+lv('avg')+lv('best')+lv('tg')+'<button type="button" data-col="ped" aria-pressed="'+!!SD.show.ped+'" class="'+(SD.show.ped?'on':'')+'">Pedal colors</button></div>'
++(SD.show.ped?'<div class="pleg"><span>Target line shows the pedals:</span><i style="background:#ef4444"></i>brake<i style="background:#facc15"></i>lift<i style="background:#a3e635"></i>part gas<i style="background:#22c55e"></i>full gas</div>':'')
++'<div style="position:relative">'+(SD.mode==='3d'?'<iframe class="cmap" title="San Diego follow view" sandbox="allow-scripts" src="sandiego/viewer.html" style="'+box+'"></iframe>':'<svg id="sd2d" class="cmap" role="img" aria-label="San Diego follow view" style="'+box+';background:#56733a"></svg>')+'<div id="cohud" aria-live="off" style="position:absolute;left:8px;bottom:8px;background:rgba(9,13,19,.86);color:#fff;border-radius:10px;padding:8px 10px;pointer-events:none;min-width:150px;font-variant-numeric:tabular-nums"></div><div id="coped" style="position:absolute;right:8px;bottom:8px;border-radius:10px;padding:8px 10px;pointer-events:none;text-align:center;min-width:92px;color:#0b1118"></div></div>'
++'<div class="lvt" role="group" aria-label="Camera follows"><span class="mut sm">Follow</span>'+fw('avg')+fw('best')+fw('tg')+'</div>'
++'<div class="trh"><b id="cot">-</b><span class="d" id="cod"></span><span class="pill" id="cop"></span></div><div class="trs" id="cos"></div><div class="trq" id="coq" style="min-height:52px;display:block"></div>'
++'<div class="fcb"><button type="button" id="cob" data-coplay>'+(SD.play?'Pause':'Play')+'</button>'+sp(0.5)+sp(1)+sp(2)+sp(4)+'<button type="button" data-coz="1.3" aria-label="Zoom in">+</button><button type="button" data-coz="0.77" aria-label="Zoom out">&minus;</button><span class="cmc" id="coc">0:00.0</span></div>'
++'<input type="range" id="co-r" min="0" max="1000" value="0" aria-label="Scrub through the lap" style="width:100%">'
++(SD.win?'':sdSectors())
++'<p class="mut sm">Estimates, not telemetry: no San Diego laps yet. Pro is scaled to the real 2026 Cup pole (2:14.788). Target 2:18 and Starter 2:22 are easier steps. Course and scenery are a visual estimate.</p>'}
+function sdSectors(){var h='<div style="margin-top:10px"><table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums"><caption style="text-align:left;font-weight:800;padding-bottom:4px">Estimated speed by sector (mph)</caption><tr><th style="text-align:left">Sector</th><th>Starter</th><th>Pro</th><th style="color:#3b9bff">Target</th><th>Gap</th></tr>';
+SD.D.sectors.forEach(function(q){var d=q.best.s-q.tg.s;h+='<tr data-cosec="'+q.id+'" style="text-align:center;border-top:1px solid rgba(128,128,128,.25);cursor:pointer"><td style="text-align:left;padding:7px 0"><b>'+q.id+'</b> <span style="opacity:.7">'+esc(q.name)+'</span></td><td>'+q.avg.mph+'</td><td>'+q.best.mph+'</td><td><b>'+q.tg.mph+'</b></td><td style="white-space:nowrap">'+(d>=0?'+':'−')+Math.abs(d).toFixed(2)+' s</td></tr>'});
+return h+'</table><p class="mut sm">Gap is Pro against Target, in seconds. All estimates. Tap a sector to jump to it.</p></div>'}
+function sdS(k,T){var t=SD.D.lines[k].t,n=t.length,lap=SD.D.lines[k].lap;if(T>=lap)return .99999;var lo=0,hi=n;while(hi-lo>1){var m=(lo+hi)>>1;if(t[m]<=T)lo=m;else hi=m}var a=t[lo],b=lo+1<n?t[lo+1]:lap;return(lo+Math.max(0,Math.min(1,(T-a)/(b-a||1))))/n}
+function sdT(k,s){var t=SD.D.lines[k].t,n=t.length,u=s*n,i=Math.min(n-1,Math.floor(u)),b=i+1<n?t[i+1]:SD.D.lines[k].lap;return t[i]+(b-t[i])*(u-i)}
+function sdXY(i,o){var D=SD.D,n=D.n;i=((i%n)+n)%n;var j=(i+1)%n,h=(i+n-1)%n,tx=D.c[0][j]-D.c[0][h],ty=D.c[1][j]-D.c[1][h],l=Math.hypot(tx,ty);return[D.c[0][i]+ty/l*o,-(D.c[1][i]-tx/l*o)]}
+function sdAt(k,s){var n=SD.D.n,L=SD.D.lines[k].o,u=(((s%1)+1)%1)*n,i=Math.floor(u),w=u-i,a=sdXY(i,L[i%n]),b=sdXY(i+1,L[(i+1)%n]);return[a[0]+(b[0]-a[0])*w,a[1]+(b[1]-a[1])*w]}
+function sdD(f,a,b){var d='',i,q;for(i=a;i<=b;i++){q=sdXY(i,f(((i%SD.D.n)+SD.D.n)%SD.D.n));d+=(d?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}return d}
+function sdArt(){return SD.D&&SD.D.art||''}
+function sdDraw2dBase(svg){var D=SD.D,n=D.n,h=function(k){return D.w[k]/2},P=function(d,c,w,x){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"'+(x||'')+'/>'};
+var g='<g>'+sdArt()+'</g><path d="'+sdD(h,0,n)+'Z'+sdD(function(k){return -h(k)},0,n)+'Z" fill="#383e46" fill-rule="evenodd"/>';
+D.turns.forEach(function(t){var ap=Math.round(t.apex*n),s=t.dir.charAt(0)==='L'?-1:1;[[s,ap-14,ap+14],[-s,ap+12,ap+44]].forEach(function(c){var d=sdD(function(k){return c[0]*(h(k)+.8)},c[1],c[2]);g+=P(d,'#f2f2f2',1.6)+P(d,'#cc1f1a',1.6,' stroke-dasharray="4 4"')})});
+g+=P(sdD(h,0,n),'#fff',.35)+P(sdD(function(k){return -h(k)},0,n),'#fff',.35);
+['avg','best','tg'].forEach(function(k){if(!SD.show[k])return;var L=D.lines[k].o,f=function(i){return L[i]};
+if(k==='tg'&&SD.show.ped){var p=D.lines.tg.ped,a=0,i;for(i=1;i<=n;i++)if(i===n||p[i]!==p[a]){g+=P(sdD(f,a,i),SDP[p[a]],1.3);a=i}}else g+=P(sdD(f,0,n),SDC[k],.55)});
+var a=sdXY(0,-h(0)),b=sdXY(0,h(0));g+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#fff" stroke-width="1.5"/>';
+SDK.forEach(function(k){g+='<g data-car="'+k+'"><rect x="-2.5" y="-1.15" width="5" height="2.3" rx=".8" fill="'+SDC[k]+'" stroke="#0b1118" stroke-width=".3"/><path d="M.5 -.85L1.3 -.7V.7L.5 .85Z" fill="#0b1118"/><rect x="-1.7" y="-.75" width=".7" height="1.5" fill="#0b1118"/></g>'});
+svg.innerHTML='<g id="sd2w">'+g+'</g>'}
+var sdRot=null,sdLast=0;
+function sdDraw2d(cars,snap){var svg=document.getElementById('sd2d');if(!svg)return;if(!svg.firstChild)sdDraw2dBase(svg);
+var W=svg.clientWidth||360,H=svg.clientHeight||400,ww=75/SD.zoom,hh=ww*H/W,s=cars[SD.follow],c=sdAt(SD.follow,s),a=sdAt(SD.follow,s-.002),b=sdAt(SD.follow,s+.007),want=-90-Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,now=performance.now(),dt=Math.min(.1,(now-sdLast)/1000);sdLast=now;
+if(sdRot==null||snap)sdRot=want;else sdRot+=(((want-sdRot+540)%360)-180)*Math.min(1,dt*5);
+svg.setAttribute('viewBox','0 0 '+ww.toFixed(1)+' '+hh.toFixed(1));
+document.getElementById('sd2w').setAttribute('transform','translate('+ww/2+' '+hh*.68+') rotate('+sdRot.toFixed(2)+') translate('+(-c[0])+' '+(-c[1])+')');
+SDK.forEach(function(k){var e=svg.querySelector('[data-car="'+k+'"]'),p=sdAt(k,cars[k]),q=sdAt(k,cars[k]+.0015);e.style.display=SD.show[k]||k===SD.follow?'':'none';e.style.opacity=k===SD.follow?1:.6;e.setAttribute('transform','translate('+p[0].toFixed(2)+' '+p[1].toFixed(2)+') rotate('+(Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI).toFixed(1)+')')})}
+function sdZoom(k){SD.zoom=Math.max(.15,Math.min(2.5,SD.zoom*k));SD.snap=true}
+function sdRun(){var el=document.getElementById('sdc'),r=el&&el.querySelector('#co-r');if(!r||r.dataset.on)return;r.dataset.on=1;var lt=0,hold=0,sent='',key='',mx=Math.max(SD.D.lines.avg.lap,SD.D.lines.best.lap),$=function(i){return el.querySelector('#'+i)};
+r.addEventListener('input',function(){SD.play=false;hold=0;SD.snap=true;SD.T=r.value/1000*(SD.win?(SD.winDur||mx):mx);$('cob').textContent='Play'});
+function tick(now){if(!document.body.contains(r))return;var f=el.querySelector('iframe'),dt=lt?Math.min(.1,(now-lt)/1000):0;lt=now;if(!f)SD.ready=true;
+var W=null;if(SD.win){var tw=SD.D.turns.filter(function(x){return x.t===SD.win})[0];if(tw){var wa=Math.max(0,tw.a-.012),wb=Math.min(.999,tw.b+.01);W={a:wa,dur:Math.max.apply(null,SDK.map(function(k){return sdT(k,wb)-sdT(k,wa)}))}}}var lim=W?W.dur:mx;SD.winDur=lim;
+if(SD.play&&SD.ready){if(SD.T>=lim){hold+=dt;if(hold>1.5){SD.T=0;hold=0;SD.snap=true}}else SD.T=Math.min(lim,SD.T+dt*SD.spd)}
+var at=function(k){return sdS(k,W?sdT(k,W.a)+SD.T:SD.T)},cars={avg:at('avg'),best:at('best'),tg:at('tg')},s=cars[SD.follow];r.value=Math.round(SD.T/lim*1000);$('coc').textContent=fmtT(SD.T);
+var U=null,cur=false,q,T=SD.D.turns;for(q=0;q<T.length;q++)if(s>=T[q].a&&s<T[q].b){U=T[q];cur=true;break}if(!U){for(q=0;q<T.length;q++)if(T[q].a>s){U=T[q];break}if(!U)U=T[0]}
+var D_=SD.D,i=Math.floor(s*D_.n)%D_.n,me=SD.follow==='tg'?'best':SD.follow,im=Math.floor((SD.follow==='tg'?s:cars[me])*D_.n)%D_.n,mine=Math.round(D_.lines[me].mph[im]),tgm=Math.round(D_.lines.tg.mph[im]),diff=mine-tgm;
+var dist=cur?0:Math.round(((U.a-s+1)%1)*D_.L/10)*10,sec=D_.sectors[0];for(q=0;q<D_.sectors.length;q++)if(s>=D_.sectors[q].a&&s<D_.sectors[q].b)sec=D_.sectors[q];
+var pd=D_.lines.tg.ped,p=pd.charAt(i),nb=-1;if(p!=='b')for(q=1;q<150;q++)if(pd.charAt((i+q)%D_.n)==='b'){nb=Math.round(q*D_.L/D_.n/10)*10;break}
+var k=U.t+'|'+dist+'|'+mine+'|'+tgm+'|'+p+'|'+nb+'|'+sec.id+'|'+me;if(k!==key){key=k;$('cot').textContent=U.t;$('cod').textContent=(cur?'in it now':'next, in '+dist+' m')+' · '+(U.dir.charAt(0)==='L'?'left':'right');$('cop').textContent=sec.id;$('cos').innerHTML='Slowest point (est.): starter <b>'+U.avg+'</b> · pro <b>'+U.best+'</b> · target <b>'+U.tg+'</b> mph';$('coq').textContent=U.cue;
+$('cohud').innerHTML='<div style="font-size:11px;opacity:.75">'+sec.id+' · mph</div><div style="display:flex;gap:12px;align-items:flex-end"><div><div style="font-size:30px;font-weight:800;line-height:1;color:'+SDC[me]+'">'+mine+'</div><div style="font-size:10px">'+(me==='avg'?'STARTER EST.':'PRO EST.')+'</div></div><div><div style="font-size:30px;font-weight:800;line-height:1;color:#7cc0ff">'+tgm+'</div><div style="font-size:10px">TARGET EST.</div></div></div><div style="font-size:12px;font-weight:700;color:'+(diff<-2?'#ff8a8a':'#7ee2a0')+'">'+(diff>=0?'+':'−')+Math.abs(diff)+' to target</div>';
+var pe=$('coped');pe.style.background=SDP[p];pe.innerHTML='<div style="font-size:19px;font-weight:900;line-height:1.1">'+SDPN[p]+'</div><div style="font-size:11px;font-weight:700">'+(nb>0?'brake in '+nb+' m':'target pedal')+'</div>';
+el.querySelectorAll('[data-cosec]').forEach(function(tr){tr.style.background=tr.dataset.cosec===sec.id?'rgba(59,155,255,.18)':''})}
+var sig=JSON.stringify([cars,SD.follow,SD.show,SD.zoom]);
+if(SD.ready&&(sig!==sent||SD.snap||SD.play)){if(f)f.contentWindow.postMessage({cota:'frame',cars:cars,follow:SD.follow,show:SD.show,zoom:SD.zoom,snap:SD.snap},'*');else sdDraw2d(cars,SD.snap);sent=sig;SD.snap=false}
+requestAnimationFrame(tick)}
+requestAnimationFrame(tick)}
+window.addEventListener('message',function(e){var d=e.data,f=document.querySelector('#sdc iframe');if(!d||!d.cota||!f||e.source!==f.contentWindow)return;
+if(d.cota==='load')f.contentWindow.postMessage({cota:'init',data:Object.assign({art:sdArt()},SD.D)},'*');else if(d.cota==='ready'){SD.ready=true;SD.snap=true}else if(d.cota==='zoom'&&d.k>0&&isFinite(d.k))sdZoom(d.k);else if(d.cota==='fail'){SD.mode='2d';sdPaint()}});
+document.addEventListener('click',function(e){var tr=e.target.closest('#sdc [data-cosec]');if(tr){var q=SD.D.sectors.filter(function(x){return x.id===tr.dataset.cosec})[0],rg=document.getElementById('co-r'),me=SD.follow;rg.value=Math.ceil(sdT(me,q.a)/Math.max(SD.D.lines.avg.lap,SD.D.lines.best.lap)*1000);rg.dispatchEvent(new Event('input'));document.querySelector('#sdc .cmap').scrollIntoView({block:'center'});return}
+var b=e.target.closest('#sdc button');if(!b)return;var d=b.dataset;
+if(b.hasAttribute('data-coplay')){SD.play=!SD.play;b.textContent=SD.play?'Pause':'Play'}
+else if(d.cos){SD.spd=+d.cos;b.parentNode.querySelectorAll('[data-cos]').forEach(function(x){x.classList.toggle('on',x===b)})}
+else if(d.coz)sdZoom(+d.coz);
+else if(d.cof){SD.follow=d.cof;SD.snap=true;b.parentNode.querySelectorAll('[data-cof]').forEach(function(x){x.classList.toggle('on',x===b)})}
+else if(d.col){SD.show[d.col]=SD.show[d.col]?0:1;sdPaint()}else if(d.com){SD.mode=d.com;sdPaint()}});
+(function(){var was=0,g=function(t){return Math.max(10,Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY))};
+document.addEventListener('touchstart',function(e){if(e.touches.length===2&&e.target.closest('#sd2d'))was=g(e.touches)},{passive:true});
+document.addEventListener('touchmove',function(e){if(e.touches.length!==2||!e.target.closest('#sd2d'))return;e.preventDefault();var v=g(e.touches);if(was)sdZoom(v/was);was=v},{passive:false})})();
 function renderOther(n){var no=raceNo(n),extra='';
 if(n==="COTA")extra='<p>Road course, race '+no+'. No practice data yet.</p>';
 var h=bar(n)+hero(n,extra);
-h+='<div class="bento">'+(bview==="garage"?'<div style="grid-column:1/-1">'+garageHtml(n)+'</div>':bview==="recaps"?'<div style="grid-column:1/-1">'+rcpHtml(n)+'</div>':tchHtml(n))+'</div>';
+h+='<div class="bento">'+(bview==="garage"?'<div style="grid-column:1/-1">'+garageHtml(n)+'</div>':bview==="recaps"?'<div style="grid-column:1/-1">'+rcpHtml(n)+'</div>':n==="San Diego"?sdCard():tchHtml(n))+'</div>';
 document.getElementById("main").innerHTML=h}
 
 var crewTab="setup";

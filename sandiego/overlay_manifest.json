@@ -1,0 +1,350 @@
+{
+  "schema_version": 2,
+  "track_id": "SAN_DIEGO_NAVAL",
+  "layout": "NASCAR San Diego Naval Base Coronado street course",
+  "full_map": {
+    "svg": "svg/San_Diego_full.svg",
+    "png": "png/San_Diego_full.png",
+    "viewBox": [
+      110,
+      0,
+      1075,
+      593
+    ]
+  },
+  "start_finish": {
+    "station": 0,
+    "world": [
+      190.42704,
+      -435.9172,
+      0.22
+    ]
+  },
+  "sectors": {
+    "S1": {
+      "svg": "svg/San_Diego_S1.svg",
+      "png": "png/San_Diego_S1.png",
+      "viewBox": [
+        716,
+        115,
+        469,
+        486
+      ],
+      "name": "Waterfront",
+      "station_ranges": [
+        [
+          0,
+          0.410547
+        ]
+      ]
+    },
+    "S2": {
+      "svg": "svg/San_Diego_S2.svg",
+      "png": "png/San_Diego_S2.png",
+      "viewBox": [
+        456,
+        10,
+        316,
+        174
+      ],
+      "name": "Coronado Chicane",
+      "station_ranges": [
+        [
+          0.410547,
+          0.612734
+        ]
+      ]
+    },
+    "S3": {
+      "svg": "svg/San_Diego_S3.svg",
+      "png": "png/San_Diego_S3.png",
+      "viewBox": [
+        224,
+        109,
+        307,
+        326
+      ],
+      "name": "Runway Road",
+      "station_ranges": [
+        [
+          0.612734,
+          0.841797
+        ]
+      ]
+    },
+    "S4": {
+      "svg": "svg/San_Diego_S4.svg",
+      "png": "png/San_Diego_S4.png",
+      "viewBox": [
+        417,
+        389,
+        447,
+        188
+      ],
+      "name": "Ellyson Return",
+      "station_ranges": [
+        [
+          0.841797,
+          1
+        ]
+      ]
+    }
+  },
+  "turns": {
+    "T1": {
+      "svg": "svg/San_Diego_T1.svg",
+      "png": "png/San_Diego_T1.png",
+      "viewBox": [
+        764,
+        397,
+        216,
+        166
+      ],
+      "station": 0.04859375,
+      "station_range": [
+        0,
+        0.094921875
+      ]
+    },
+    "T2": {
+      "svg": "svg/San_Diego_T2.svg",
+      "png": "png/San_Diego_T2.png",
+      "viewBox": [
+        970,
+        472,
+        216,
+        166
+      ],
+      "station": 0.14125000000000001,
+      "station_range": [
+        0.094921875,
+        0.171015625
+      ]
+    },
+    "T3": {
+      "svg": "svg/San_Diego_T3.svg",
+      "png": "png/San_Diego_T3.png",
+      "viewBox": [
+        1004,
+        337,
+        216,
+        166
+      ],
+      "station": 0.20078125,
+      "station_range": [
+        0.171015625,
+        0.22453125000000002
+      ]
+    },
+    "T4": {
+      "svg": "svg/San_Diego_T4.svg",
+      "png": "png/San_Diego_T4.png",
+      "viewBox": [
+        903,
+        295,
+        216,
+        166
+      ],
+      "station": 0.24828125,
+      "station_range": [
+        0.22453125000000002,
+        0.297734375
+      ]
+    },
+    "T5": {
+      "svg": "svg/San_Diego_T5.svg",
+      "png": "png/San_Diego_T5.png",
+      "viewBox": [
+        909,
+        63,
+        216,
+        166
+      ],
+      "station": 0.3471875,
+      "station_range": [
+        0.297734375,
+        0.410546875
+      ]
+    },
+    "T6": {
+      "svg": "svg/San_Diego_T6.svg",
+      "png": "png/San_Diego_T6.png",
+      "viewBox": [
+        615,
+        6,
+        216,
+        166
+      ],
+      "station": 0.47390625000000003,
+      "station_range": [
+        0.410546875,
+        0.48382812500000005
+      ]
+    },
+    "T7": {
+      "svg": "svg/San_Diego_T7.svg",
+      "png": "png/San_Diego_T7.png",
+      "viewBox": [
+        586,
+        -25,
+        216,
+        166
+      ],
+      "station": 0.49375,
+      "station_range": [
+        0.48382812500000005,
+        0.5290625
+      ]
+    },
+    "T8": {
+      "svg": "svg/San_Diego_T8.svg",
+      "png": "png/San_Diego_T8.png",
+      "viewBox": [
+        423,
+        -12,
+        216,
+        166
+      ],
+      "station": 0.564375,
+      "station_range": [
+        0.5290625,
+        0.575546875
+      ]
+    },
+    "T9": {
+      "svg": "svg/San_Diego_T9.svg",
+      "png": "png/San_Diego_T9.png",
+      "viewBox": [
+        436,
+        36,
+        216,
+        166
+      ],
+      "station": 0.5867187500000001,
+      "station_range": [
+        0.575546875,
+        0.597265625
+      ]
+    },
+    "T10": {
+      "svg": "svg/San_Diego_T10.svg",
+      "png": "png/San_Diego_T10.png",
+      "viewBox": [
+        392,
+        50,
+        216,
+        166
+      ],
+      "station": 0.6078125,
+      "station_range": [
+        0.597265625,
+        0.612734375
+      ]
+    },
+    "T11": {
+      "svg": "svg/San_Diego_T11.svg",
+      "png": "png/San_Diego_T11.png",
+      "viewBox": [
+        373,
+        64,
+        216,
+        166
+      ],
+      "station": 0.61765625,
+      "station_range": [
+        0.612734375,
+        0.662578125
+      ]
+    },
+    "T12": {
+      "svg": "svg/San_Diego_T12.svg",
+      "png": "png/San_Diego_T12.png",
+      "viewBox": [
+        167,
+        113,
+        216,
+        166
+      ],
+      "station": 0.7075,
+      "station_range": [
+        0.662578125,
+        0.739609375
+      ]
+    },
+    "T13": {
+      "svg": "svg/San_Diego_T13.svg",
+      "png": "png/San_Diego_T13.png",
+      "viewBox": [
+        204,
+        259,
+        216,
+        166
+      ],
+      "station": 0.77171875,
+      "station_range": [
+        0.739609375,
+        0.8031250000000001
+      ]
+    },
+    "T14": {
+      "svg": "svg/San_Diego_T14.svg",
+      "png": "png/San_Diego_T14.png",
+      "viewBox": [
+        343,
+        306,
+        216,
+        166
+      ],
+      "station": 0.8345312500000001,
+      "station_range": [
+        0.8031250000000001,
+        0.841796875
+      ]
+    },
+    "T15": {
+      "svg": "svg/San_Diego_T15.svg",
+      "png": "png/San_Diego_T15.png",
+      "viewBox": [
+        357,
+        336,
+        216,
+        166
+      ],
+      "station": 0.8490625,
+      "station_range": [
+        0.841796875,
+        0.9022656250000001
+      ]
+    },
+    "T16": {
+      "svg": "svg/San_Diego_T16.svg",
+      "png": "png/San_Diego_T16.png",
+      "viewBox": [
+        553,
+        462,
+        216,
+        166
+      ],
+      "station": 0.95546875,
+      "station_range": [
+        0.9022656250000001,
+        1
+      ]
+    }
+  },
+  "final_bus_stop": {
+    "stations": [
+      0.8909375,
+      0.89765625,
+      0.9120312500000001
+    ],
+    "svg": "svg/San_Diego_Final_Bus_Stop.svg",
+    "png": "png/San_Diego_Final_Bus_Stop.png",
+    "viewBox": [
+      466,
+      383,
+      230,
+      164
+    ]
+  }
+}
