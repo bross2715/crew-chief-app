@@ -115,7 +115,7 @@ summary::-webkit-details-marker{display:none}summary:after{content:"  +";color:v
 .hero2{position:relative;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#0c1219,#080b10);overflow:hidden;margin:0 0 12px;padding:16px 14px 16px}
 .hero2:before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(75% 85% at 62% 42%,#000,transparent);mask-image:radial-gradient(75% 85% at 62% 42%,#000,transparent);pointer-events:none}
 .hero2>*{position:relative}
-.tmodel{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}.hero2 .hmap{margin:2px -4px 8px}
+.tmodel{display:block;width:100%;height:auto;margin:4px 0}.hero2 .hmap{margin:2px -4px 8px}
 .hero2 .hmap svg{display:block;width:100%;max-height:300px;height:auto;filter:drop-shadow(0 0 14px rgba(95,208,255,.3))}
 .hero2 h1{font:800 italic clamp(44px,13vw,84px)/.88 var(--hd);text-transform:uppercase;letter-spacing:.5px}
 .hero2 .rn{font:700 15px var(--hd);letter-spacing:1.6px;color:var(--cy);text-transform:uppercase;margin-bottom:6px}
@@ -698,8 +698,8 @@ h+='<div class="sec"><b>Off the schedule</b><span>In the game, not in this seaso
 h+=coachCard();h+='<div class="mut sm" style="margin:22px 2px 0">Schedule and results from the <a href="'+HUB+'" style="color:var(--cy)">league race hub</a>. Maps traced from your PACE track sheet.'+(D.updated?' Data updated '+esc(D.updated)+'.':'')+'</div>';
 document.getElementById("main").innerHTML=h;kickoff()}
 /* 3D track renders, cut out to sit inside the dark hero cards */
-var MODEL={"Richmond":"richmond/model.webp"};
-function modelImg(n){return '<img class="tmodel" src="'+MODEL[n]+'" alt="3D model of '+n+'" width="760" height="430">'}
+var MODEL={"Richmond":"richmond/model.webp","Indianapolis":"indy/model.webp"};
+function modelImg(n){return '<img class="tmodel" src="'+MODEL[n]+'" alt="3D model of '+n+'">'}
 function headMap(n){return MODEL[n]?'</div>'+modelImg(n):'<div class="mm">'+mapSvg2(n,false)+'</div></div>'}
 function kickoff(){/* trace-in plays through CSS on .hmap.play */}
 /* Indianapolis: 2D Track Coach map with sectors, plus optional 3D view. Assets live in indy/. */
