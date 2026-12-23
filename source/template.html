@@ -401,7 +401,8 @@ html:not([data-th=light]) #tb::after{content:"";position:absolute;left:0;right:0
 .ibr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ib{font:inherit;font-size:13px;font-weight:600;min-width:48px;padding:9px 12px;border-radius:8px;border:1px solid rgba(128,140,155,.45);background:transparent;color:inherit;cursor:pointer}
 .ib.on{background:#ffc676;border-color:#ffc676;color:#111110}
-#cotac .fcb{flex-wrap:wrap}#cotac .fcb button.on,#cotac .cmc{color:inherit}#itr .fcb{flex-wrap:wrap}#itr .fcb button.on,#itr .cmc{color:inherit}
+#cotac .fcb{flex-wrap:wrap}#cotac .fcb button.on,#cotac .cmc{color:inherit}#itr .fcb,#rtr .fcb{flex-wrap:wrap}#itr .fcb button.on,#itr .cmc,#rtr .fcb button.on,#rtr .cmc{color:inherit}
+.ltc{grid-column:span 12}.ltwrap{overflow-x:auto;margin:6px 0}.lt{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}.lt th,.lt td{padding:5px 3px;text-align:right;border-bottom:1px solid rgba(127,127,127,.25)}.lt thead th{font-size:11px;opacity:.7}.lt small{display:block;font-size:10px;opacity:.7;font-weight:500}.lt th:first-child{width:26%;text-align:left;position:sticky;left:0;background:var(--c1);font-weight:600}.lt th i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;border:1px solid rgba(127,127,127,.6)}.lt .ltw{color:#16a34a;font-weight:800}.lt .ltp{opacity:.65}.lt .ltn{text-align:left;opacity:.6}
 </style><style id="prof-card">
 button.mp .mpb svg text{fill:var(--txt)!important}
 button.mp.wide{margin-top:10px;display:block}
@@ -701,6 +702,83 @@ document.getElementById("main").innerHTML=h;kickoff()}
 var MODEL={"Richmond":"richmond/model.webp","Indianapolis":"indy/model.webp"};
 function modelImg(n){return '<img class="tmodel" src="'+MODEL[n]+'" alt="3D model of '+n+'">'}
 function headMap(n){return MODEL[n]?'</div>'+modelImg(n):'<div class="mm">'+mapSvg2(n,false)+'</div></div>'}
+/* Richmond Track Coach: same layout as Indianapolis. Player in richmond/follow.html.
+   Lateral = car widths off the yellow line at six spots (tracks/richmond.md v0.2, Test 3). Pro is estimated. Everything between spots is filled in. */
+var RIC_S=[.18,.29,.40,.65,.77,.89];
+var RIC_W={pro:[2.5,1.75,2,.25,1.25,1.75],tg:[2,1.5,2,.25,1.25,2],me:[2,1.5,2,2.5,1.5,2]};
+var RIC_V=[[0,140],[.1,146],[.18,134],[.27,93],[.31,97],[.41,116],[.55,145],[.65,145],[.69,115],[.76,97],[.80,103],[.89,118],[.95,132]];
+function ricAt(K,s){var n=K.length,i=n-1,k;for(k=0;k<n;k++)if(K[k][0]<=s)i=k;var a=K[i],b=K[(i+1)%n],d=(b[0]-a[0]+1)%1||1,u=(s-a[0]+1)%1/d;u=u*u*(3-2*u);return a[1]+(b[1]-a[1])*u}
+function ricLane(k){var K=RIC_S.map(function(s,i){return[s,RIC_W[k][i]]}),a=[],i;for(i=0;i<600;i++)a.push(Math.round((ricAt(K,i/600)*2+1)/14.95*1e4)/1e4);return a}
+var RIC_L={tg:ricLane('tg'),pro:ricLane('pro'),me:ricLane('me')};
+var RIC_T=(function(){var t=[0],i;for(i=0;i<600;i++)t.push(t[i]+1207/600/(ricAt(RIC_V,(i+.5)/600)*.44704));var k=22.392/t[600];return t.map(function(x){return x*k})})();
+var RIC_TURNS=[["T1",[.16,.29],'Pro low <b>93</b> mph &nbsp;<span style="color:#8391a3">you 98</span>',"Brake straight and release early. About 2 car widths off the yellow line going in, 95 to 100 in the middle."],
+["T2",[.29,.42],'Pro climbs to <b>145</b> mph &nbsp;<span style="color:#8391a3">you dip 105 to 99</span>',"Priority 1. Gas as the banking opens, no second lift, let the car run up on exit."],
+["T3",[.62,.77],'Pro low <b>97</b> mph &nbsp;<span style="color:#8391a3">you 103</span>',"Priority 2. Get down to the yellow line before you brake. One short brake, then turn."],
+["T4",[.77,.91],'Pro off the turn <b>106+</b> mph &nbsp;<span style="color:#8391a3">you 107</span>',"Hold 107 or better off the turn."]];
+var RIC_N={tg:'#3b9bff',pro:'#22c55e',me:'#ffc83d'};
+var RTR={T:0,play:true,spd:1,zoom:1,mode:'3d',show:{tg:1,pro:1,me:1},ready:false,failed:false,snap:true,win:null};
+if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)RTR.play=false;
+function ricCard(){var m=function(k,n){return '<button type="button" class="ib'+(RTR.mode===k?' on':'')+'" data-ric-mode="'+k+'" aria-pressed="'+(RTR.mode===k)+'">'+n+'</button>'};
+var lv=function(k,n){return '<button type="button" data-rlv="'+k+'" aria-pressed="'+!!RTR.show[k]+'" class="'+(RTR.show[k]?'on':'')+'"><i style="background:'+RIC_N[k]+'"></i>'+n+'</button>'};
+var sp=function(k){return '<button type="button" data-rspd="'+k+'" class="'+(RTR.spd===k?'on':'')+'">'+k+'x</button>'};
+var h='<div class="lbl">Track Coach<em>Richmond</em></div><div class="ibr">'+m("2d","2D")+m("3d","3D")+'</div>';
+if(!indyCan3d()||RTR.failed)return h+modelImg("Richmond")+'<p class="mut sm">3D is not available in this browser. This is the still picture.</p>';
+RTR.ready=false;RTR.snap=true;setTimeout(ricRun,0);
+return h+'<div class="trc" id="rtr"><div class="lvt" role="group" aria-label="Show or hide lines">'+lv('tg','Target')+lv('pro','Pro (est.)')+lv('me','Your Test 3')+'</div>'
++'<div class="pleg"><em style="opacity:.7">Each car sits at the same spot on the lap. Lanes are estimated from video at the turns and filled in between. Target is proposed, not tested.</em></div>'
++'<iframe class="cmap" title="Richmond follow view" sandbox="allow-scripts" src="richmond/follow.html" style="border:0;height:calc(100dvh - 430px);min-height:300px"></iframe>'
++'<div class="trh"><b id="rtt">-</b><span class="d" id="rtd"></span><span class="pill">Pro lap 22.392</span></div><div class="trs" id="rts"></div><div class="trq" id="rtq" style="min-height:52px;display:block"></div>'
++'<div class="fcb"><button type="button" id="rtb" data-rplay>'+(RTR.play?'Pause':'Play')+'</button>'+sp(0.5)+sp(1)+sp(2)+sp(4)+'<button type="button" data-rzoom="1.3" aria-label="Zoom in">+</button><button type="button" data-rzoom="0.77" aria-label="Zoom out">&minus;</button><span class="cmc" id="rtc">0:00.0</span></div>'
++'<input type="range" id="rtr-r" min="0" max="1000" value="0" aria-label="Scrub through the lap" style="width:100%">'
++'<p class="mut sm">Playback speed follows the Pro Line speedometer. Expect to lift in traffic.</p></div>'}
+function ricPaint(){var el=document.getElementById('ricc');if(el)el.innerHTML=ricCard()}
+function ricTime(s){var u=s*600,i=Math.min(599,Math.floor(u));return RIC_T[i]+(RIC_T[i+1]-RIC_T[i])*(u-i)}
+function ricRun(){var el=document.getElementById('rtr');if(!el||el.dataset.started)return;el.dataset.started=1;var f=el.querySelector('iframe'),mx=RIC_T[600],lt=0,hold=0,key='',sent='';
+var $=function(i){return el.querySelector('#'+i)},rg=$('rtr-r');
+rg.addEventListener('input',function(){RTR.play=false;hold=0;RTR.snap=true;RTR.T=rg.value/1000*mx;$('rtb').textContent='Play'});
+function tick(now){if(!document.body.contains(el))return;var dt=lt?Math.min(.1,(now-lt)/1000):0;lt=now;
+if(RTR.win){var w=RIC_TURNS.filter(function(x){return x[0]===RTR.win})[0],ia=ricTime(Math.max(0,w[1][0]-.03)),ib=ricTime(Math.min(1,w[1][1]+.02));if(RTR.T<ia||RTR.T>ib){RTR.T=ia;RTR.snap=true}else if(RTR.play&&RTR.ready)RTR.T+=dt*RTR.spd}
+else if(RTR.play&&RTR.ready){if(RTR.T>=mx){hold+=dt;if(hold>1.5){RTR.T=0;hold=0;RTR.snap=true}}else RTR.T=Math.min(mx,RTR.T+dt*RTR.spd)}
+var i=0;while(i<599&&RIC_T[i+1]<RTR.T)i++;var s=Math.min(1,(i+Math.max(0,Math.min(1,(RTR.T-RIC_T[i])/(RIC_T[i+1]-RIC_T[i]))))/600);
+rg.value=Math.round(RTR.T/mx*1000);$('rtc').textContent=fmtT(RTR.T);
+var cur=RIC_TURNS.filter(function(u){return s>=u[1][0]&&s<u[1][1]})[0],U=cur||RIC_TURNS.filter(function(u){return u[1][0]>s})[0]||RIC_TURNS[0];
+var dist=cur?0:Math.round(((U[1][0]-s+1)%1)*1207/10)*10,k=U[0]+'|'+dist;
+if(k!==key){key=k;$('rtt').textContent=U[0];$('rtd').textContent=(cur?'in it now':'next, in '+dist+' m')+' · left';$('rts').innerHTML=U[2];$('rtq').textContent=U[3]}
+var sig=JSON.stringify([s,RTR.show,RTR.zoom,RTR.mode]);
+if(RTR.ready&&(sig!==sent||RTR.snap)){var msg={ric:'frame',s:s,show:RTR.show,zoom:RTR.zoom,mode:RTR.mode,snap:RTR.snap};if(RTR.snap)msg.lines=RIC_L;f.contentWindow.postMessage(msg,'*');sent=sig;RTR.snap=false}
+requestAnimationFrame(tick)}
+requestAnimationFrame(tick)}
+function ricZoom(k){RTR.zoom=Math.max(.12,Math.min(2.2,RTR.zoom*k))}
+window.addEventListener('message',function(e){var d=e.data,f=document.querySelector('#rtr iframe');if(!d||!d.ric||!f||e.source!==f.contentWindow)return;
+if(d.ric==='ready'){RTR.ready=true;RTR.snap=true}else if(d.ric==='zoom'&&d.k>0&&isFinite(d.k))ricZoom(d.k);else if(d.ric==='fail'){RTR.failed=true;ricPaint()}});
+document.addEventListener('click',function(e){var m=e.target.closest('[data-ric-mode]');if(m){RTR.mode=m.getAttribute('data-ric-mode');RTR.snap=true;m.parentNode.querySelectorAll('[data-ric-mode]').forEach(function(b){b.classList.toggle('on',b===m);b.setAttribute('aria-pressed',b===m)});return}
+var el=e.target.closest('#rtr button');if(!el)return;
+if(el.hasAttribute('data-rplay')){RTR.play=!RTR.play;el.textContent=RTR.play?'Pause':'Play'}
+else if(el.dataset.rspd){RTR.spd=+el.dataset.rspd;el.parentNode.querySelectorAll('[data-rspd]').forEach(function(b){b.classList.toggle('on',b===el)})}
+else if(el.dataset.rzoom)ricZoom(+el.dataset.rzoom);
+else if(el.dataset.rlv){var k=el.dataset.rlv;RTR.show[k]=RTR.show[k]?0:1;el.classList.toggle('on',!!RTR.show[k]);el.setAttribute('aria-pressed',!!RTR.show[k])}});
+/* Line and lap times. Every number is a lap clock read, or a sector estimate labelled as one. */
+var LT={Indianapolis:{h:["T1 in","T1-T2","Back","T3-T4","Exit"],
+r:[["Pro Line","#22c55e",47.968,[4.04,12.07,11.94,12.06,7.85]],["Race, L75 (draft)","#e8e8e8",48.946,null],["Race, L13","#e8e8e8",49.163,null],["Race, traffic lap","",49.311,[4.32,12.05,12.62,12.45,7.87]],["Best solo, Test 5","#ffc83d",49.427,[4.29,12.39,12.19,12.56,8.00]],["Field ahead","#ff8a3d",null,null],["Test lane (high)","#c77dff",null,null]],
+w:["The Pro Line is 1.46 s faster than your best solo lap. The biggest piece is T3-T4, 0.50 s, then T1-T2, 0.32 s.","Low or high is not settled. Your low line beat the race leader by 0.125 s a lap on fresh tires (laps 13 to 15), then lost 0.655 s a lap on laps 16 to 24. The higher line has never been timed with you driving it.","To settle it: 5 clean laps low, then 5 clean laps high, same tires and setup."],
+n:"Sectors are estimates from the speed reading, about 0.15 s either way. Laps L13, L75, traffic and solo are from different runs. Field ahead and Test lane are lines on the map, not timed laps."},
+Richmond:{h:[],r:[["Pro Line","#22c55e",22.392,null],["Test 3 (Sheet A)","#ffc83d",23.190,null],["Test 1","",23.260,null],["Test 2","",23.494,null],["Target","#3b9bff",null,null]],
+w:["The Pro Line is 0.798 s faster than your best lap.","Which part of the lap loses the time is not measured yet: there are no sector splits for Richmond. The clearest speed gap is the backstretch, 134 mph for you against 145 on the Pro Line."],
+n:"Target is a line to practice, not a timed lap. Practice goal is 21.946."},
+Bristol:{h:["Front","T1-T2","Back","T3-T4"],
+r:[["Pro","#22c55e",15.157,[2.41,5.00,2.70,5.05]],["Your best","#8b5cf6",15.571,[2.47,5.00,2.80,5.30]],["Your typical","#e8a400",15.914,[2.56,5.30,2.80,5.25]],["Target (plan)","#3b9bff",15.364,[2.44,5.07,2.74,5.11],1]],
+w:["Pro is 0.414 s faster than your best lap. Most of it is T3-T4 (0.25 s) and the backstretch (0.10 s).","High or low: in Test 9, four top lane laps averaged 15.665 and three bottom laps 16.096. The top lane was also about 5 mph faster through T1-T2. That is only a few laps, so treat it as a lead, not proof."],
+n:"Sectors are estimates from video, about 0.1 s either way. Target is a plan nobody has driven."}};
+function ltCard(n){var d=LT[n];if(!d)return'';var C=d.h.length,best=[],i,j;
+var real=d.r.filter(function(r){return !r[4]});
+for(i=0;i<=C;i++){var v=real.map(function(r){return i===0?r[2]:(r[3]?r[3][i-1]:null)}).filter(function(x){return x!==null});best[i]=v.length?Math.min.apply(null,v):null}
+var fast=best[0];
+var cell=function(x,i,plan){if(x===null||x===undefined)return'<td>-</td>';var w=!plan&&x===best[i];return'<td'+(w?' class="ltw"':'')+'>'+x.toFixed(i?2:3)+'</td>'};
+var h='<div class="card ltc"><div class="lbl">Which line is faster<em>lap and sector times</em></div><div class="ltwrap"><table class="lt"><thead><tr><th>Line</th><th>Lap</th>'+d.h.map(function(x){return'<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>';
+d.r.forEach(function(r){h+='<tr'+(r[4]?' class="ltp"':'')+'><th scope="row">'+(r[1]?'<i style="background:'+r[1]+'"></i>':'')+r[0]+'</th>'+(r[2]===null?'<td class="ltn" colspan="'+(C+1)+'">not timed</td>':'<td'+(r[2]===fast&&!r[4]?' class="ltw"':'')+'>'+r[2].toFixed(3)+'<small>'+(r[2]===fast?'fastest':(r[2]<fast?'':'+')+(r[2]-fast).toFixed(3))+'</small></td>'+d.h.map(function(_,j){return cell(r[3]?r[3][j]:null,j+1,r[4])}).join(''))+'</tr>'});
+h+='</tbody></table></div>';
+d.w.forEach(function(t){h+='<p class="sm">'+t+'</p>'});
+return h+'<p class="mut sm">Green is the fastest in that column. '+d.n+'</p></div>'}
 function kickoff(){/* trace-in plays through CSS on .hmap.play */}
 /* Indianapolis: 2D Track Coach map with sectors, plus optional 3D view. Assets live in indy/. */
 var INDY={base:"indy/",mode:"2d",view:"full",man:null,err:false};
@@ -1662,22 +1740,23 @@ function tchData(n){var t=trk(n),C=t&&t.corners;
 if(n==="COTA"&&C&&t.crew){var G=C.geo||{};var S=cornerScores(t);return{kind:"cota",note:"Score: 100, minus 25 per second lost, minus 10 per spin or contact in your last 2 runs (max 20).",rows:S.map(function(x){var g=G[x.t]||(C.cg||{})[x.t]||{},r=C.rows.filter(function(q){return q.t===x.t})[0]||{},tl=Math.round(25*x.lost),sp=10*Math.min(2,x.sp);return{id:x.t,sc:x.sc,meta:(x.lost>.04?"-"+x.lost.toFixed(1)+" s a lap":"on target")+(x.sp?" · "+x.sp+" spin"+(x.sp>1?"s":""):""),short:x.fix,how:g.lap||g.cue||g.fix||r.tip||"",dnt:g.dnt&&g.dnt.length?g.dnt:'',why:(tl||sp)?"Points off: "+[tl?tl+" for time":"",sp?sp+" for spins":""].filter(Boolean).join(", ")+".":"No points off."}})}}
 if(n==="Bristol"&&t&&t.tc&&t.tc.all){var c=t.tc,nm=["S1","S2","S3","S4"];return{kind:"bri",note:"Sectors, not single corners. Score: 100, minus points for your typical time against the Pro Line, scaled to a 15 second lap. Spins are not counted here. Older test data.",rows:c.sectors.map(function(x,i){var lost=Math.max(0,c.all.sm[i]-x.pro),sc=Math.round(clamp(100-2500*lost/c.proLap)),f=c.fixes.filter(function(q){return q.s===i});return{id:x.name,i:i,sc:sc,meta:lost>.01?"-"+lost.toFixed(2)+" s a lap":"on target",short:cue(x.cue,112),how:x.cue+(f.length?" "+f.map(function(q){return q.t+": "+q.c}).join(" "):""),why:"Points off: "+(100-sc)+" for time."}})}}
 if(n==="Indianapolis"){var TS=t&&t.turn_stats,TR=TS&&TS.rows||[];return{kind:"indy",note:TS?"Score: 100, minus 4 points for every mph your typical corner low is under the reference lap's. Typical is half practice (median of "+TS.n+" clean laps) and half race (laps 13 and 75 of Round 10). Speed based, so it is a rough read until time lost per turn is logged. Not counted in your PBR yet.":"Not rated yet. These notes come from the reference lap, not from your driving. Scores start when your Indy laps are in.",rows:INDY_TURNS.map(function(u){var r=TR.filter(function(q){return q.t===u[0]})[0];if(!r)return{id:u[0],sc:null,meta:"slowest "+u[3]+" mph on the reference",short:cue(u[4],112),how:u[4]};var ty=r.race_low!=null?(r.low+r.race_low)/2:r.low,gap=Math.max(0,u[3]-ty),sc=Math.round(clamp(100-4*gap));return{id:u[0],sc:sc,meta:"typical low "+ty.toFixed(1)+" mph"+(r.race_low!=null?" (practice "+r.low+", race "+r.race_low+")":"")+", reference "+u[3]+(r.l2p!=null?" · lift to pickup "+r.l2p+" s":""),short:cue(u[4],112),how:u[4]+(r.cue?" "+r.cue:""),why:gap?"Points off: "+Math.round(4*gap)+" for "+gap.toFixed(0)+" mph of speed lost in the corner. Worst clean lap "+r.worst+" mph.":"No points off."}})}}
+if(n==="Richmond")return{kind:"ric",note:"Not scored yet. Notes come from your Test 3, your latest run and the Pro Line.",rows:[["T2","priority 1","Stay in the gas off the corner, no second lift."],["T3","priority 2","Down to the yellow line, one short brake."],["T1","hold what you have","Brake straight, release early."],["T4","exit","Hold 107 or better."]].map(function(r){var u=RIC_TURNS.filter(function(x){return x[0]===r[0]})[0];return{id:r[0],sc:null,meta:r[1],short:r[2],how:u[3]}})};
 var rows=[];if(t&&t.key_issue)rows.push({id:"Fix",sc:null,meta:"track note",short:firstSent(t.key_issue),how:t.key_issue});if(t&&t.next_obj)rows.push({id:"Next",sc:null,meta:"next run",short:firstSent(t.next_obj),how:t.next_obj});
 return{kind:"none",note:rows.length?"Turns are not rated here yet: no turn by turn lap data. These are your track notes.":"No laps logged here yet, so nothing is rated. Log a session and send the clip.",rows:rows}}
 function tchHtml(n){if(TCH.n!==n){TCH.n=n;TCH.mode="full";TCH.sel=null;TCH.all=false;TCH.bt=0}return'<div id="tch" style="grid-column:1/-1">'+tchInner()+'</div>'}
 function tchInner(){var n=TCH.n,X=tchData(n),turns=X.kind!=="none",rows=X.rows.slice();if(rows.length&&rows[0].sc!=null)rows.sort(function(a,b){return a.sc-b.sc});
 if(!TCH.sel&&rows[0])TCH.sel=rows[0].id;var sel=rows.filter(function(r){return r.id===TCH.sel})[0],turn=turns&&TCH.mode==="turn"&&sel;
 var rated=rows.filter(function(r){return r.sc!=null}),avg=rated.length?Math.round(rated.reduce(function(a,r){return a+r.sc},0)/rated.length):null;
-function badge(r){if(r.sc==null)return'<div class="tch-sc" style="color:var(--mut)">&ndash;<small>'+(turns?"NO LAPS":"NOTE")+'</small></div>';var v=verd(r.sc);return'<div class="tch-sc" style="color:'+v[1]+'">'+r.sc+'<small>'+v[0]+'</small></div>'}
+function badge(r){if(r.sc==null)return'<div class="tch-sc" style="color:var(--mut)">&ndash;<small>'+(turns&&X.kind!=="ric"?"NO LAPS":"NOTE")+'</small></div>';var v=verd(r.sc);return'<div class="tch-sc" style="color:'+v[1]+'">'+r.sc+'<small>'+v[0]+'</small></div>'}
 var show=TCH.all?rows:rows.slice(0,3);
 var h='<div class="card" style="margin:0 0 10px"><div class="lbl">Fix first<em>'+(avg!=null?"average "+avg:"not rated")+'</em></div>'+show.map(function(r){return'<button type="button" class="tch-row'+(turn&&r.id===TCH.sel?' on':'')+'" data-tct="'+esc(r.id)+'"'+(turns?'':' disabled')+'>'+badge(r)+'<div><h5>'+esc(r.id)+' <em>'+esc(r.meta)+'</em></h5><p>'+esc(r.short)+'</p></div></button>'}).join('')+(rows.length>3?'<button type="button" class="tch-row" data-tcall style="justify-content:center;font-weight:700">'+(TCH.all?"Show top 3":"Show all "+rows.length)+'</button>':'')+'<div class="mut sm" style="margin-top:8px">'+esc(X.note)+'</div></div>';
 h+='<div id="tcmap" style="scroll-margin-top:70px"><div class="tch-seg" role="group" aria-label="View"><button type="button" data-tcm="turn" class="'+(turn?'on':'')+'" aria-pressed="'+!!turn+'"'+(turns?'':' disabled')+'>Turn by turn</button><button type="button" data-tcm="full" class="'+(turn?'':'on')+'" aria-pressed="'+!turn+'">Full track</button></div>';
 if(turn){h+='<div class="tch-nav"><button type="button" data-tcstep="-1" aria-label="Previous turn">&lsaquo;</button><b>'+esc(sel.id)+(sel.sc!=null?' <span style="color:'+verd(sel.sc)[1]+'">'+sel.sc+'</span>':'')+'</b><button type="button" data-tcstep="1" aria-label="Next turn">&rsaquo;</button></div><p class="tch-how">'+esc(sel.how)+(sel.why?' <b>'+esc(sel.why)+'</b>':'')+(String(sel.dnt||'').trim()?'<i>Stay off: '+esc(sel.dnt)+'</i>':'')+'</p>'}
 h+='<div class="tch-map'+(turn?' tch-turn':'')+'">';
 if(X.kind==="cota"){CO.win=turn?sel.id:null;h+=coCard()}
-else if(X.kind==="indy"){ITR.win=turn?sel.id:null;if(!INDY.man){INDY.mode=indyCan3d()?"3d":"2d";indyLoad()}INDY.view="full";h+='<div class="card" id="indyc">'+indyCard()+'</div>'}
-else if(X.kind==="bri"){h+=briCard(turn?sel.i:null)}
-else if(n==="Richmond")h+='<div class="card"><div class="lbl">Track Coach<em>Richmond 2D and 3D</em></div><p class="mut sm">The moving cars are example lanes. They are not your line, a pro line or a target.</p><iframe id="richv" title="Richmond 2D and 3D replay" sandbox="allow-scripts" src="richmond/viewer.html" style="display:block;width:100%;height:calc(100dvh - 260px);min-height:520px;border:0;border-radius:12px"></iframe></div>';
+else if(X.kind==="indy"){ITR.win=turn?sel.id:null;if(!INDY.man){INDY.mode=indyCan3d()?"3d":"2d";indyLoad()}INDY.view="full";h+='<div class="card" id="indyc">'+indyCard()+'</div>'+ltCard("Indianapolis")}
+else if(X.kind==="bri"){h+=briCard(turn?sel.i:null)+ltCard("Bristol")}
+else if(X.kind==="ric"){RTR.win=turn?sel.id:null;h+='<div class="card" id="ricc">'+ricCard()+'</div>'+ltCard("Richmond")}
 else h+='<div class="card tch-still"><div class="lbl">Full track<em>map only</em></div>'+mapSvg2(n,true)+'</div>';
 return h+'</div></div>'}
 function tchPaint(scroll){var el=document.getElementById("tch");if(!el)return;el.innerHTML=tchInner();if(scroll){var m=document.getElementById("tcmap");if(m)m.scrollIntoView({block:"start"})}}
@@ -1739,8 +1818,8 @@ else if(d.brf){BRM.follow=d.brf;BRM.show[d.brf]=1;BRM.snap=1;b.parentNode.queryS
 else if(d.brs){BRM.spd=+d.brs;b.parentNode.querySelectorAll('[data-brs]').forEach(function(x){x.classList.toggle('on',x===b)})}
 else if(d.brz){BRM.zoom=Math.max(.6,Math.min(4,BRM.zoom*+d.brz))}});
 document.addEventListener("click",function(e){var t=e.target;if(!t.closest||!t.closest("#tch"))return;var x;
-if(x=t.closest("[data-tct]")){TCH.sel=x.dataset.tct;TCH.mode="turn";CO.T=0;CO.play=true;ITR.play=true;tchPaint(true);return}
-if(x=t.closest("[data-tcm]")){TCH.mode=x.dataset.tcm;CO.T=0;ITR.T=0;CO.snap=true;tchPaint();return}
+if(x=t.closest("[data-tct]")){TCH.sel=x.dataset.tct;TCH.mode="turn";CO.T=0;CO.play=true;ITR.play=true;RTR.play=true;tchPaint(true);return}
+if(x=t.closest("[data-tcm]")){TCH.mode=x.dataset.tcm;CO.T=0;ITR.T=0;RTR.T=0;CO.snap=true;tchPaint();return}
 if(t.closest("[data-tcall]")){TCH.all=!TCH.all;tchPaint();return}
 if(x=t.closest("[data-tcstep]")){var X=tchData(TCH.n),o=X.rows.map(function(r){return r.id}),i=o.indexOf(TCH.sel);TCH.sel=o[(i+ +x.dataset.tcstep+o.length)%o.length];CO.T=0;tchPaint();return}
 if(t.closest("[data-brip]")){TCH.bp=!TCH.bp;t.closest("[data-brip]").textContent=TCH.bp?"Pause":"Play"}});
