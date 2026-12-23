@@ -726,11 +726,20 @@ if(!indyCan3d()||RTR.failed)return h+modelImg("Richmond")+'<p class="mut sm">3D 
 RTR.ready=false;RTR.snap=true;setTimeout(ricRun,0);
 return h+'<div class="trc" id="rtr"><div class="lvt" role="group" aria-label="Show or hide lines">'+lv('tg','Target')+lv('pro','Pro (est.)')+lv('me','Your Test 3')+'</div>'
 +'<div class="pleg"><em style="opacity:.7">Each car sits at the same spot on the lap. Lanes are estimated from video at the turns and filled in between. Target is proposed, not tested.</em></div>'
-+'<iframe class="cmap" title="Richmond follow view" sandbox="allow-scripts" src="richmond/follow.html" style="border:0;height:calc(100dvh - 430px);min-height:300px"></iframe>'
++hudWrap('<iframe class="cmap" title="Richmond follow view" sandbox="allow-scripts" src="richmond/follow.html" style="border:0;width:100%;display:block;height:calc(100dvh - 430px);min-height:300px"></iframe>')
 +'<div class="trh"><b id="rtt">-</b><span class="d" id="rtd"></span><span class="pill">Pro lap 22.392</span></div><div class="trs" id="rts"></div><div class="trq" id="rtq" style="min-height:52px;display:block"></div>'
 +'<div class="fcb"><button type="button" id="rtb" data-rplay>'+(RTR.play?'Pause':'Play')+'</button>'+sp(0.5)+sp(1)+sp(2)+sp(4)+'<button type="button" data-rzoom="1.3" aria-label="Zoom in">+</button><button type="button" data-rzoom="0.77" aria-label="Zoom out">&minus;</button><span class="cmc" id="rtc">0:00.0</span></div>'
 +'<input type="range" id="rtr-r" min="0" max="1000" value="0" aria-label="Scrub through the lap" style="width:100%">'
 +'<p class="mut sm">Playback speed follows the Pro Line speedometer. Expect to lift in traffic.</p></div>'}
+/* Speed and pedal boxes, the same on every Track Coach. Pedals here are estimated from the speed trace, not read from a controller. */
+var HUDP={b:['BRAKE','#ef4444'],c:['LIFT','#facc15'],p:['PART GAS','#a3e635'],f:['FULL GAS','#22c55e']};
+function hudWrap(inner){return '<div style="position:relative">'+inner+'<div class="hsp" style="position:absolute;left:8px;bottom:8px;z-index:3;background:rgba(9,13,19,.86);color:#fff;border-radius:10px;padding:8px 10px;pointer-events:none;min-width:96px;font-variant-numeric:tabular-nums"></div><div class="hpd" style="position:absolute;right:8px;bottom:8px;z-index:3;color:#0b1118;border-radius:10px;padding:8px 10px;pointer-events:none;text-align:center;min-width:92px" hidden></div></div>'}
+function hudPedal(v,s,L){var a=function(x){var h=12/L,u=v((x+h)%1)*.44704,w=v((x-h+1)%1)*.44704;return(u*u-w*w)/48},top=0,i,q;for(i=0;i<100;i++)top=Math.max(top,v(i/100));
+var st=function(x){var d=a(x);return d<-2.5?'b':v(x)>top*.92?'f':d<-.6?'c':d>.6?'f':'p'},p=st(s),nb=-1;if(p!=='b')for(q=10;q<=600;q+=10)if(st((s+q/L)%1)==='b'){nb=q;break}return{p:p,nb:nb}}
+function hudSet(root,name,color,mph,v,s,L){if(!root)return;var a=root.querySelector('.hsp'),b=root.querySelector('.hpd');if(!a)return;
+var h='<div style="font-size:11px;opacity:.75">mph</div><div style="font-size:30px;font-weight:800;line-height:1;color:'+color+'">'+(mph?Math.round(mph):'-')+'</div><div style="font-size:10px;text-transform:uppercase">'+name+'</div>';if(a._h!==h){a._h=h;a.innerHTML=h}
+if(!v){b.hidden=true;return}var P=hudPedal(v,s,L),g='<div style="font-size:19px;font-weight:900;line-height:1.1">'+HUDP[P.p][0]+'</div><div style="font-size:11px;font-weight:700">'+(P.nb>0?'brake in '+P.nb+' m':'est. pedal')+'</div>';b.hidden=false;if(b._h!==g){b._h=g;b.style.background=HUDP[P.p][1];b.innerHTML=g}}
+function indyMph(s){var A=INDY_PRO.filter(function(r){return r[3]!=null}),n=A.length,i=n-1,k;for(k=0;k<n;k++)if(A[k][0]<=s)i=k;var a=A[i],b=A[(i+1)%n],d=(b[0]-a[0]+1)%1||1;return a[3]+(b[3]-a[3])*((s-a[0]+1)%1/d)}
 function ricPaint(){var el=document.getElementById('ricc');if(el)el.innerHTML=ricCard()}
 function ricTime(s){var u=s*600,i=Math.min(599,Math.floor(u));return RIC_T[i]+(RIC_T[i+1]-RIC_T[i])*(u-i)}
 function ricRun(){var el=document.getElementById('rtr');if(!el||el.dataset.started)return;el.dataset.started=1;var f=el.querySelector('iframe'),mx=RIC_T[600],lt=0,hold=0,key='',sent='';
@@ -740,7 +749,7 @@ function tick(now){if(!document.body.contains(el))return;var dt=lt?Math.min(.1,(
 if(RTR.win){var w=RIC_TURNS.filter(function(x){return x[0]===RTR.win})[0],ia=ricTime(Math.max(0,w[1][0]-.03)),ib=ricTime(Math.min(1,w[1][1]+.02));if(RTR.T<ia||RTR.T>ib){RTR.T=ia;RTR.snap=true}else if(RTR.play&&RTR.ready)RTR.T+=dt*RTR.spd}
 else if(RTR.play&&RTR.ready){if(RTR.T>=mx){hold+=dt;if(hold>1.5){RTR.T=0;hold=0;RTR.snap=true}}else RTR.T=Math.min(mx,RTR.T+dt*RTR.spd)}
 var i=0;while(i<599&&RIC_T[i+1]<RTR.T)i++;var s=Math.min(1,(i+Math.max(0,Math.min(1,(RTR.T-RIC_T[i])/(RIC_T[i+1]-RIC_T[i]))))/600);
-rg.value=Math.round(RTR.T/mx*1000);$('rtc').textContent=fmtT(RTR.T);
+rg.value=Math.round(RTR.T/mx*1000);$('rtc').textContent=fmtT(RTR.T);var rv=function(x){return ricAt(RIC_V,x)};hudSet(el,'Pro (est.)',RIC_N.pro,rv(s),rv,s,1207);
 var cur=RIC_TURNS.filter(function(u){return s>=u[1][0]&&s<u[1][1]})[0],U=cur||RIC_TURNS.filter(function(u){return u[1][0]>s})[0]||RIC_TURNS[0];
 var dist=cur?0:Math.round(((U[1][0]-s+1)%1)*1207/10)*10,k=U[0]+'|'+dist;
 if(k!==key){key=k;$('rtt').textContent=U[0];$('rtd').textContent=(cur?'in it now':'next, in '+dist+' m')+' · left';$('rts').innerHTML=U[2];$('rtq').textContent=U[3]}
@@ -828,7 +837,7 @@ var lv=function(k,n,c){return '<button type="button" data-ilv="'+k+'" aria-press
 var sp=function(k){return '<button type="button" data-ispd="'+k+'" class="'+(ITR.spd===k?'on':'')+'">'+k+'x</button>'};
 return '<div class="trc" id="itr"><div class="lvt" role="group" aria-label="Show or hide lines">'+lv('rc','Race line','#e8e8e8')+lv('fl','Field ahead','#ff8a3d')+lv('hi','Test lane','#c77dff')+'</div><div class="lvt" role="group" aria-label="Reference lines" style="margin-top:4px"><span class="mut sm" style="align-self:center;margin-right:4px">Also</span>'+lv('pro','Pro','#22c55e')+lv('tg','Target','#3b9bff')+lv('me','Practice line','#ffc83d')+'</div>'
 +'<div class="pleg"><i style="background:#e8e8e8"></i>Race line, laps 13 and 75<i style="background:#ff8a3d"></i>Field ahead, not a pro lap<i style="background:#c77dff"></i>Test lane, higher through T2 to T4<br><em style="opacity:.7">Each car sits at the same spot on the lap, so you see the lane difference side by side. Lanes are estimated from video.</em></div>'
-+(mode==='3d'?'<iframe class="cmap" title="Indianapolis follow view" sandbox="allow-scripts" src="'+v+'" style="border:0;height:calc(100dvh - 430px);min-height:300px"></iframe>':indy2d())
++hudWrap(mode==='3d'?'<iframe class="cmap" title="Indianapolis follow view" sandbox="allow-scripts" src="'+v+'" style="border:0;width:100%;display:block;height:calc(100dvh - 430px);min-height:300px"></iframe>':indy2d())
 +'<div class="trh"><b id="itt">-</b><span class="d" id="itd"></span><span class="pill">Pro lap 47.968</span></div><div class="trs" id="its"></div><div class="trq" id="itq" style="min-height:52px;display:block"></div>'
 +'<div class="fcb"><button type="button" id="itb" data-iplay>'+(ITR.play?'Pause':'Play')+'</button>'+sp(0.5)+sp(1)+sp(2)+sp(4)+'<button type="button" data-izoom="1.3" aria-label="Zoom in">+</button><button type="button" data-izoom="0.77" aria-label="Zoom out">&minus;</button><span class="cmc" id="itc">0:00.0</span></div>'
 +'<input type="range" id="itr-r" min="0" max="1000" value="0" aria-label="Scrub through the lap" style="width:100%">'
@@ -842,7 +851,7 @@ function tick(now){if(!document.body.contains(el))return;var flat=!f;if(flat&&IN
 if(ITR.win){var iw=INDY_TURNS.filter(function(x){return x[0]===ITR.win})[0];if(iw){var ia=indyAt(INDY_PRO,0,Math.max(0,iw[1][0]-.02))[2],ib=indyAt(INDY_PRO,0,iw[1][1]+.01)[2];if(ITR.T<ia||ITR.T>ib){ITR.T=ia;ITR.snap=true}else if(ITR.play&&ITR.ready)ITR.T+=dt*ITR.spd}}
 else if(ITR.play&&ITR.ready){if(ITR.T>=mx){hold+=dt;if(hold>1.5){ITR.T=0;hold=0;ITR.snap=true}}else ITR.T=Math.min(mx,ITR.T+dt*ITR.spd)}
 var at=indyAt(INDY_PRO,2,ITR.T),s=at[0],lane=ITR.show.pro?at[1]:indyAt(INDY_TG,0,s)[1];
-rg.value=Math.round(ITR.T/mx*1000);cc.textContent=fmtT(ITR.T);
+rg.value=Math.round(ITR.T/mx*1000);cc.textContent=fmtT(ITR.T);hudSet(el,'Pro','#22c55e',indyMph(s),indyMph,s,4023);
 var cur=null,nx=null,q;for(q=0;q<4;q++){var u=INDY_TURNS[q];if(s>=u[1][0]&&s<u[1][1]){cur=u;break}}
 if(!cur){for(q=0;q<4;q++)if(INDY_TURNS[q][1][0]>s){nx=INDY_TURNS[q];break}if(!nx)nx=INDY_TURNS[0]}
 var U=cur||nx,dist=cur?0:Math.round(((nx[1][0]-s+1)%1)*4023/10)*10,mph=null;for(q=0;q<INDY_PRO.length;q++){if(INDY_PRO[q][2]>ITR.T)break;if(INDY_PRO[q][3]!=null)mph=INDY_PRO[q][3]}
@@ -1871,7 +1880,7 @@ var fw=function(k){return'<button type="button" data-brf="'+k+'" class="'+(BRM.f
 var box='border:0;height:calc(100dvh - 450px);min-height:300px;width:100%;display:block;border-radius:12px';
 return'<div class="ibr">'+md("2d","2D")+md("3d","3D")+'</div><div class="lvt" role="group" aria-label="Show or hide lines">'+BRIK.map(lv).join('')+'</div>'
 +'<div style="position:relative">'+(is3?'<iframe class="cmap" title="Bristol follow view" sandbox="allow-scripts" src="bristol/viewer.html" style="'+box+'"></iframe>':'<svg id="brisv" class="cmap" viewBox="'+BRI.vb+'" style="border:0;height:300px;width:100%;display:block;border-radius:12px;background:#5d7e42" role="img" aria-label="Bristol lines"></svg>')
-+'<div id="brhud" aria-live="off" style="position:absolute;left:8px;bottom:8px;background:rgba(9,13,19,.86);color:#fff;border-radius:10px;padding:8px 10px;pointer-events:none;min-width:150px;font-variant-numeric:tabular-nums"></div></div>'
++'<div class="hpd" style="position:absolute;right:8px;bottom:8px;color:#0b1118;border-radius:10px;padding:8px 10px;pointer-events:none;text-align:center;min-width:92px" hidden></div><div class="hsp" hidden></div><div id="brhud" aria-live="off" style="position:absolute;left:8px;bottom:8px;background:rgba(9,13,19,.86);color:#fff;border-radius:10px;padding:8px 10px;pointer-events:none;min-width:150px;font-variant-numeric:tabular-nums"></div></div>'
 +(is3?'<div class="lvt" role="group" aria-label="Camera follows"><span class="mut sm">Follow</span>'+BRIK.map(fw).join('')+'</div>':'')
 +'<div class="fcb"><button type="button" data-brip>'+(TCH.bp?"Pause":"Play")+'</button>'+[.5,1,2,4].map(function(k){return'<button type="button" data-brs="'+k+'" class="'+(BRM.spd===k?'on':'')+'">'+k+'x</button>'}).join('')+(is3?'<button type="button" data-brz="1.3" aria-label="Zoom in">+</button><button type="button" data-brz="0.77" aria-label="Zoom out">&minus;</button>':'')+'<span class="cmc" id="brc">0:00.0</span></div><input type="range" id="br-r" min="0" max="1000" value="0" aria-label="Scrub through the lap" style="width:100%">'
 +'<p class="mut sm">Typical is your average lap ('+f3(L.you)+'). Best is your fastest ('+f3(L.best)+'). Pro is a '+f3(L.pro)+' lap. Target is a plan for '+f3(L.tg)+' that nobody has driven. Speeds are read from video, so they are close, not exact.</p>'}
@@ -1885,6 +1894,7 @@ var pos={},cars={},N=BRM.D?BRM.D.n:0;BRI.keys.forEach(function(q){var e=Math.min
 if(sv)BRI.keys.forEach(function(q){var d=pos[q],c=document.getElementById("brd_"+q),l=document.getElementById("brl_"+q);if(d&&c){c.setAttribute("cx",d[1]);c.setAttribute("cy",d[2]);c.style.display=BRM.show[q]?"":"none"}if(l)l.style.display=BRM.show[q]?"":"none"});
 if(hud){var fo=BRM.follow,ref=fo==="pro"?"best":"pro",mine=pos[fo]?pos[fo][3]:0,rf=0;if(BRM.mp&&cars[fo]!=null){var ii=Math.floor(cars[fo]*N)%N;mine=BRM.mp[fo][ii]||mine;rf=BRM.mp[ref][ii]||0}
 var k=fo+"|"+mine+"|"+rf;if(k!==hk){hk=k;var df=mine&&rf?mine-rf:null;hud.innerHTML='<div style="font-size:11px;opacity:.75">mph</div><div style="display:flex;gap:12px;align-items:flex-end"><div><div style="font-size:30px;font-weight:800;line-height:1;color:'+BRIC[fo]+'">'+(mine||"-")+'</div><div style="font-size:10px;text-transform:uppercase">'+BRIN[fo]+'</div></div><div><div style="font-size:30px;font-weight:800;line-height:1;color:'+BRIC[ref]+'">'+(rf||"-")+'</div><div style="font-size:10px;text-transform:uppercase">'+BRIN[ref]+'</div></div></div>'+(df==null?'':'<div style="font-size:12px;font-weight:700;color:'+(df<-2?'#ff8a8a':'#7ee2a0')+'">'+(df>=0?'+':'−')+Math.abs(df)+' to '+BRIN[ref].toLowerCase()+'</div>')}}
+if(BRM.mp&&cars[BRM.follow]!=null){var bm=BRM.mp[BRM.follow],bv=function(x){var c=Math.floor(x*N),z=0,j;for(j=-3;j<=3;j++)z+=bm[((c+j)%N+N)%N];return z/7};hudSet(el,'','',0,bv,cars[BRM.follow]%1,857.7)}
 if(f&&BRM.ready){var sig=JSON.stringify([cars,BRM.follow,BRM.show,BRM.zoom]);if(sig!==sent||BRM.snap||TCH.bp){f.contentWindow.postMessage({bri:"frame",cars:cars,follow:BRM.follow,show:BRM.show,zoom:BRM.zoom,snap:BRM.snap},"*");sent=sig;BRM.snap=0}}
 briRaf=requestAnimationFrame(tick)}
 briRaf=requestAnimationFrame(tick)}
