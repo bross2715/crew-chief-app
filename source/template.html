@@ -712,8 +712,8 @@ function ricLane(k){var K=RIC_S.map(function(s,i){return[s,RIC_W[k][i]]}),a=[],i
 var RIC_L={tg:ricLane('tg'),pro:ricLane('pro'),me:ricLane('me')};
 var RIC_T=(function(){var t=[0],i;for(i=0;i<600;i++)t.push(t[i]+1207/600/(ricAt(RIC_V,(i+.5)/600)*.44704));var k=22.392/t[600];return t.map(function(x){return x*k})})();
 var RIC_TURNS=[["T1",[.16,.29],'Pro low <b>93</b> mph &nbsp;<span style="color:#8391a3">you 98</span>',"Brake straight and release early. About 2 car widths off the yellow line going in, 95 to 100 in the middle."],
-["T2",[.29,.42],'Pro climbs to <b>145</b> mph &nbsp;<span style="color:#8391a3">you dip 106 to 99</span>',"Priority 1. Gas as the banking opens, no second lift, let the car run up on exit."],
-["T3",[.62,.77],'Pro low <b>97</b> mph &nbsp;<span style="color:#8391a3">you 103</span>',"Priority 2. Get down to the yellow line before you brake. One short brake, then turn."],
+["T2",[.29,.42],'Pro climbs to <b>145</b> mph &nbsp;<span style="color:#8391a3">you dip to 101, then 106</span>',"Priority 1. Gas as the banking opens, no second lift, let the car run up on exit."],
+["T3",[.62,.77],'Pro low <b>97</b> mph &nbsp;<span style="color:#8391a3">you 103</span>',"Priority 2. Get the last car width down to the yellow line before you brake. One short brake, then turn."],
 ["T4",[.77,.91],'Pro off the turn <b>106+</b> mph &nbsp;<span style="color:#8391a3">you 107</span>',"Hold 107 or better off the turn."]];
 var RIC_N={tg:'#3b9bff',pro:'#22c55e',me:'#ffc83d'};
 var RTR={T:0,play:true,spd:1,zoom:1,mode:'3d',show:{tg:1,pro:1,me:1},ready:false,failed:false,snap:true,win:null};
@@ -771,9 +771,9 @@ var LT={Indianapolis:{h:["T1 in","T1-T2","Back","T3-T4","Exit"],
 r:[["Pro Line","#22c55e",47.968,[4.04,12.07,11.94,12.06,7.85]],["Race, L75 (draft)","#e8e8e8",48.946,null],["Race, L13","#e8e8e8",49.163,null],["Race, traffic lap","",49.311,[4.32,12.05,12.62,12.45,7.87]],["Best solo, Test 5","#ffc83d",49.427,[4.29,12.39,12.19,12.56,8.00]],["Field ahead","#ff8a3d",null,null],["Test lane (high)","#c77dff",null,null]],
 w:["The Pro Line is 1.46 s faster than your best solo lap. The biggest piece is T3-T4, 0.50 s, then T1-T2, 0.32 s.","Low or high is not settled. Your low line beat the race leader by 0.125 s a lap on fresh tires (laps 13 to 15), then lost 0.655 s a lap on laps 16 to 24. The higher line has never been timed with you driving it.","To settle it: 5 clean laps low, then 5 clean laps high, same tires and setup."],
 n:"Sectors are estimates from the speed reading, about 0.15 s either way. Laps L13, L75, traffic and solo are from different runs. Field ahead and Test lane are lines on the map, not timed laps."},
-Richmond:{h:[],r:[["Pro Line","#22c55e",22.392,null],["Practice race, L39","",23.174,null],["Test 3 (Sheet A)","#ffc83d",23.190,null],["Test 4 (wedge 48.5)","",23.247,null],["Test 1","",23.260,null],["Test 2","",23.494,null],["Target","#3b9bff",null,null]],
-w:["The Pro Line is 0.782 s faster than your best lap.","Which part of the lap loses the time is not measured yet: the sector splits read from video swing by 2 seconds or more between similar laps, so they are not shown. The clearest speed gap is the backstretch, 135 mph for you against 145 on the Pro Line."],
-n:"Target is a line to practice, not a timed lap. Practice goal is 21.946."},
+Richmond:{h:["T1 in","T1-T2","Back","T3-T4","Exit"],r:[["Pro Line","#22c55e",22.392,null],["Dec 25 practice","",23.091,[3.88,5.97,4.42,4.71,4.11]],["Dec 25 race 1","",23.119,[3.90,6.02,4.40,4.68,4.12]],["Test 5 race","",23.174,null],["Test 3 (Sheet A)","#ffc83d",23.190,null],["Test 4","",23.247,null],["Test 1","",23.260,null],["Test 2","",23.494,null],["Target","#3b9bff",null,null]],
+w:["The Pro Line is 0.699 s faster than your best lap.","Your two best Dec 25 laps match within 0.05 s in every sector. There is no sector timing for the Pro Line, so where its 0.7 s comes from is not measured. The clearest speed gap is the backstretch, 135 mph for you against 145."],
+n:"Sectors are estimates from video using fixed landmarks. Target is a line to practice, not a timed lap. Practice goal is 21.946."},
 Bristol:{h:["Front","T1-T2","Back","T3-T4"],
 r:[["Pro","#22c55e",15.157,[2.41,5.00,2.70,5.05]],["Your best","#8b5cf6",15.571,[2.47,5.00,2.80,5.30]],["Your typical","#e8a400",15.914,[2.56,5.30,2.80,5.25]],["Target (plan)","#3b9bff",15.364,[2.44,5.07,2.74,5.11],1]],
 w:["Pro is 0.414 s faster than your best lap. Most of it is T3-T4 (0.25 s) and the backstretch (0.10 s).","High or low: in Test 9, four top lane laps averaged 15.665 and three bottom laps 16.096. The top lane was also about 5 mph faster through T1-T2. That is only a few laps, so treat it as a lead, not proof."],
