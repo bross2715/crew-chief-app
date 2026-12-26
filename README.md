@@ -23,3 +23,4 @@ This repo is public. Keep anything private out of `data.json`.
 
 ## Every upload (Brandon, Dec 26)
 Any new session data updates every number already in the app for that track (best lap, line table, turn notes, map labels, setups, recaps, Home, Garage, Recaps). Do not add a separate summary card for it. Say plainly when a map or line is still from an older run.
+After each import, check the PBR recalculated (driver, track, practice and race) and tell Brandon the before and after.
