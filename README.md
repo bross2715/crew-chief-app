@@ -22,4 +22,4 @@ Coaching notes, track files and Grokbot feedback live in the private repo `crew-
 This repo is public. Keep anything private out of `data.json`.
 
 ## Every upload (Brandon, Dec 26)
-Any new session data updates every number that track shows (best lap, line table, turn notes, setups, recaps) and the track's `upload` block in data.json: what changed against the session before, where he is good, where he is bad. Set top-level `latest` to that track. Say plainly when a map or line is still from an older run.
+Any new session data updates every number already in the app for that track (best lap, line table, turn notes, map labels, setups, recaps, Home, Garage, Recaps). Do not add a separate summary card for it. Say plainly when a map or line is still from an older run.
