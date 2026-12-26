@@ -778,6 +778,10 @@ Bristol:{h:["Front","T1-T2","Back","T3-T4"],
 r:[["Pro","#22c55e",15.157,[2.41,5.00,2.70,5.05]],["Your best","#8b5cf6",15.571,[2.47,5.00,2.80,5.30]],["Your typical","#e8a400",15.914,[2.56,5.30,2.80,5.25]],["Target (plan)","#3b9bff",15.364,[2.44,5.07,2.74,5.11],1]],
 w:["Pro is 0.414 s faster than your best lap. Most of it is T3-T4 (0.25 s) and the backstretch (0.10 s).","High or low: in Test 9, four top lane laps averaged 15.665 and three bottom laps 16.096. The top lane was also about 5 mph faster through T1-T2. That is only a few laps, so treat it as a lead, not proof."],
 n:"Sectors are estimates from video, about 0.1 s either way. Target is a plan nobody has driven."}};
+function upCard(n){var t=trk(n),u=t&&t.upload;if(!u)return'';
+var row=function(c){return'<tr><th scope="row">'+esc(c[0])+'</th><td>'+esc(c[1])+'</td><td style="color:'+(c[3]?'#1f9d55':'#d0353f')+';font-weight:700">'+esc(c[2])+' '+(c[3]?'&#10003;':'&#10007;')+'</td></tr>'};
+var list=function(cl,head,a){return'<h4 class="ph '+cl+'">'+head+'</h4><ul class="sm">'+a.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>'};
+return'<div class="card ltc upc" style="margin:0 0 12px;grid-column:1/-1"><div class="lbl">'+esc(u.title)+'<em>'+esc(u.sub)+'</em></div><div class="ltwrap"><table class="lt"><thead><tr><th>What changed</th><th>Before</th><th>Now</th></tr></thead><tbody>'+u.changed.map(row).join('')+'</tbody></table></div><div class="two">'+'<div>'+list('g',"Where you're good",u.good)+'</div><div>'+list('r',"Where you're bad",u.bad)+'</div></div></div>'}
 function ltCard(n){var d=LT[n];if(!d)return'';var C=d.h.length,best=[],i,j;
 var real=d.r.filter(function(r){return !r[4]});
 for(i=0;i<=C;i++){var v=real.map(function(r){return i===0?r[2]:(r[3]?r[3][i-1]:null)}).filter(function(x){return x!==null});best[i]=v.length?Math.min.apply(null,v):null}
@@ -1685,7 +1689,7 @@ function renderHome(){cur=null;var wn=workName(),wt=trk(wn),nx=SCHED[RACED],P=pb
 var st=no&&no<=RACED?'Raced':no===RACED+1?'Next race':'Working on';
 var h='<section class="mh"><div class="ck"></div><div class="t1"><span>Working on &middot; Race '+(no||'-')+'</span><span class="mpl '+(wt&&wt.active?'g':'k')+'">'+(wt&&wt.active?'ACTIVE':st.toUpperCase())+'</span></div><div class="t2"><b>'+esc(wn)+'</b>'+headMap(wn)+'<div class="tri"></div>'+(q?'<div class="res2"><div>Qualified<b>P'+q.qual+'</b></div><div>Finished<b>P'+q.fin+'</b></div><div>Field<b>'+q.field+'</b></div></div>':'')+'<button class="gob" '+(wt&&!wt.crew?'data-go="plan|'+esc(wn)+'"':'data-open="'+esc(wn)+'"')+'>Open '+esc(wn)+'</button></section>';
 var v=P?verd(P.tot):null;
-h=recentCard()+'<div class="mg"><button class="mp y" data-pbr aria-label="Open your driver profile and PBR ratings"><div class="ml"><span>PBR &middot; driver rating</span></div>'+(P?'<div class="mpb">'+pbrRing(P.tot,v[1])+'<div><div class="mb" style="font-size:20px;color:'+v[1]+'">'+v[0]+'</div><div class="ms"><b style="color:var(--gold)">Why '+P.tot+'? &rsaquo;</b></div></div></div>':'<div class="mb" style="font-size:20px">No rated run</div>')+'</button><button class="mp b" data-go="plan|'+esc(nx)+'"><div class="ml"><span>Next race</span></div><div class="mb">'+esc(nx)+'</div><div class="ms">Round '+(RACED+1)+' &middot; '+NEXTDATE+'</div></button>'
+h=upCard(D.latest)+recentCard()+'<div class="mg"><button class="mp y" data-pbr aria-label="Open your driver profile and PBR ratings"><div class="ml"><span>PBR &middot; driver rating</span></div>'+(P?'<div class="mpb">'+pbrRing(P.tot,v[1])+'<div><div class="mb" style="font-size:20px;color:'+v[1]+'">'+v[0]+'</div><div class="ms"><b style="color:var(--gold)">Why '+P.tot+'? &rsaquo;</b></div></div></div>':'<div class="mb" style="font-size:20px">No rated run</div>')+'</button><button class="mp b" data-go="plan|'+esc(nx)+'"><div class="ml"><span>Next race</span></div><div class="mb">'+esc(nx)+'</div><div class="ms">Round '+(RACED+1)+' &middot; '+NEXTDATE+'</div></button>'
 +qtile("g","Garage",nx,'data-go="garage|'+esc(nx)+'"',"Wheel, pad, setup")+qtile("r","Track Coach",nx,'data-go="fix|'+esc(nx)+'"',"Lines, sectors, corners")+'</div>';
 h+='<div class="msec" id="tracks">Raced &middot; '+RACED+' of '+SCHED.length+'</div>'+SCHED.slice(0,RACED).map(mrow).join('')+'<div class="msec">Up next</div>'+SCHED.slice(RACED).map(mrow).join('');
 h+='<div class="mut sm" style="margin:22px 2px 0">Schedule and results from the <a href="'+HUB+'" style="color:var(--cy)">league race hub</a>.'+(D.updated?' Data updated '+esc(D.updated)+'.':'')+'</div>';
@@ -1847,7 +1851,7 @@ h+='<div class="tch-map'+(turn?' tch-turn':'')+'">';
 if(X.kind==="cota"){CO.win=turn?sel.id:null;h+=coCard()}
 else if(X.kind==="indy"){ITR.win=turn?sel.id:null;if(!INDY.man){INDY.mode=indyCan3d()?"3d":"2d";indyLoad()}INDY.view="full";h+='<div class="card" id="indyc">'+indyCard()+'</div>'+ltCard("Indianapolis")}
 else if(X.kind==="bri"){h+=briCard(turn?sel.i:null)+ltCard("Bristol")}
-else if(X.kind==="ric"){RTR.win=turn?sel.id:null;h+='<div class="card" id="ricc">'+ricCard()+'</div>'+ltCard("Richmond")}
+else if(X.kind==="ric"){RTR.win=turn?sel.id:null;h+=upCard("Richmond")+'<div class="card" id="ricc">'+ricCard()+'</div>'+ltCard("Richmond")}
 else h+='<div class="card tch-still"><div class="lbl">Full track<em>map only</em></div>'+mapSvg2(n,true)+'</div>';
 return h+'</div></div>'}
 function tchPaint(scroll){var el=document.getElementById("tch");if(!el)return;el.innerHTML=tchInner();if(scroll){var m=document.getElementById("tcmap");if(m)m.scrollIntoView({block:"start"})}}

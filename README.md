@@ -20,3 +20,6 @@ No rebuild is needed for data changes.
 Never invent racing data. Tag laps verified, reported, recalled, approx or unknown. League race hub numbers are verified.
 Coaching notes, track files and Grokbot feedback live in the private repo `crew-chief-hq` and are not published here.
 This repo is public. Keep anything private out of `data.json`.
+
+## Every upload (Brandon, Dec 26)
+Any new session data updates every number that track shows (best lap, line table, turn notes, setups, recaps) and the track's `upload` block in data.json: what changed against the session before, where he is good, where he is bad. Set top-level `latest` to that track. Say plainly when a map or line is still from an older run.
