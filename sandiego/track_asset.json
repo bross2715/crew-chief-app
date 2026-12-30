@@ -1,5 +1,6 @@
 {
   "schema_version": 2,
+  "geometry_revision": 3,
   "source_track_id": "SAN_DIEGO_NAVAL",
   "name": "San Diego Naval Course",
   "layout": "NASCAR San Diego Naval Base Coronado street course",
@@ -23,6 +24,8 @@
     "turns",
     "hangars",
     "harbor",
+    "crest",
+    "pink",
     "board",
     "stands"
   ],

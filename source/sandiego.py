@@ -75,7 +75,7 @@ for key in ("avg", "best", "tg"):
         else: hi = mid
     v, t, lap = drive(o, hi)
     lines[key] = {"o": np.round(o, 2).tolist(), "t": np.round(t, 3).tolist(), "mph": np.round(v * 2.23694, 1).tolist(), "lap": round(lap, 3)}
-    if key == "tg": lines[key]["ped"] = pedals(v)
+    if key != "avg": lines[key]["ped"] = pedals(v)
 
 k_tg = curvature(np.array(lines["tg"]["o"]))[0]
 rng = {}
@@ -90,11 +90,11 @@ for name, info in man.items():
     near = k_tg[max(0, ap - 20):ap + 20]
     left = near[np.argmax(np.abs(near))] > 0
     low = {key: int(round(min(lines[key]["mph"][i0:i1]))) for key in lines}
-    ped = lines["tg"]["ped"]; bk = [i for i in range(i0, min(i1, ap + 5)) if ped[i] == "b"]
+    ped = lines["best"]["ped"]; bk = [i for i in range(i0, min(i1, ap + 5)) if ped[i] == "b"]
     if bk:
-        cue = "Estimate: brake about %d m before the apex, slow to about %d mph, then back to gas as the wheel opens." % (round((ap - bk[0]) * L / n / 10) * 10, low["tg"])
+        cue = "Estimate: brake about %d m before the apex, slow to about %d mph, then back to gas as the wheel opens." % (round((ap - bk[0]) * L / n / 10) * 10, low["best"])
     else:
-        cue = "Estimate: little or no braking. Carry about %d mph and keep it smooth." % low["tg"]
+        cue = "Estimate: little or no braking. Carry about %d mph and keep it smooth." % low["best"]
     turns.append({"t": name, "dir": "L" if left else "R", "a": a, "b": b, "apex": info["station"], **low, "cue": cue})
 
 secs = []

@@ -15,8 +15,8 @@
   "start_finish": {
     "station": 0,
     "world": [
-      190.42704,
-      -435.9172,
+      192.57089,
+      -455.79174,
       0.22
     ]
   },
@@ -28,13 +28,13 @@
         716,
         115,
         469,
-        486
+        510
       ],
       "name": "Waterfront",
       "station_ranges": [
         [
           0,
-          0.410547
+          0.410781
         ]
       ]
     },
@@ -42,16 +42,16 @@
       "svg": "svg/San_Diego_S2.svg",
       "png": "png/San_Diego_S2.png",
       "viewBox": [
-        456,
+        318,
         10,
-        316,
-        174
+        588,
+        181
       ],
       "name": "Coronado Chicane",
       "station_ranges": [
         [
-          0.410547,
-          0.612734
+          0.410781,
+          0.638672
         ]
       ]
     },
@@ -59,16 +59,16 @@
       "svg": "svg/San_Diego_S3.svg",
       "png": "png/San_Diego_S3.png",
       "viewBox": [
-        224,
-        109,
-        307,
-        326
+        191,
+        112,
+        414,
+        342
       ],
       "name": "Runway Road",
       "station_ranges": [
         [
-          0.612734,
-          0.841797
+          0.638672,
+          0.830391
         ]
       ]
     },
@@ -76,15 +76,15 @@
       "svg": "svg/San_Diego_S4.svg",
       "png": "png/San_Diego_S4.png",
       "viewBox": [
-        417,
-        389,
-        447,
-        188
+        398,
+        369,
+        554,
+        232
       ],
       "name": "Ellyson Return",
       "station_ranges": [
         [
-          0.841797,
+          0.830391,
           1
         ]
       ]
@@ -95,256 +95,282 @@
       "svg": "svg/San_Diego_T1.svg",
       "png": "png/San_Diego_T1.png",
       "viewBox": [
-        764,
-        397,
+        768,
+        394,
         216,
         166
       ],
-      "station": 0.04859375,
+      "station": 0.05390625,
       "station_range": [
         0,
-        0.094921875
+        0.096015625
       ]
     },
     "T2": {
       "svg": "svg/San_Diego_T2.svg",
       "png": "png/San_Diego_T2.png",
       "viewBox": [
-        970,
-        472,
+        950,
+        460,
         216,
         166
       ],
-      "station": 0.14125000000000001,
+      "station": 0.138125,
       "station_range": [
-        0.094921875,
-        0.171015625
+        0.096015625,
+        0.16484375
       ]
     },
     "T3": {
       "svg": "svg/San_Diego_T3.svg",
       "png": "png/San_Diego_T3.png",
       "viewBox": [
-        1004,
-        337,
+        998,
+        348,
         216,
         166
       ],
-      "station": 0.20078125,
+      "station": 0.1915625,
       "station_range": [
-        0.171015625,
-        0.22453125000000002
+        0.16484375,
+        0.21476562500000002
       ]
     },
     "T4": {
       "svg": "svg/San_Diego_T4.svg",
       "png": "png/San_Diego_T4.png",
       "viewBox": [
-        903,
-        295,
+        908,
+        304,
         216,
         166
       ],
-      "station": 0.24828125,
+      "station": 0.23796875,
       "station_range": [
-        0.22453125000000002,
-        0.297734375
+        0.21476562500000002,
+        0.2875
       ]
     },
     "T5": {
       "svg": "svg/San_Diego_T5.svg",
       "png": "png/San_Diego_T5.png",
       "viewBox": [
-        909,
-        63,
+        930,
+        81,
         216,
         166
       ],
-      "station": 0.3471875,
+      "station": 0.33703125,
       "station_range": [
-        0.297734375,
-        0.410546875
+        0.2875,
+        0.41078125
       ]
     },
     "T6": {
       "svg": "svg/San_Diego_T6.svg",
       "png": "png/San_Diego_T6.png",
       "viewBox": [
-        615,
-        6,
+        607,
+        -3,
         216,
         166
       ],
-      "station": 0.47390625000000003,
+      "station": 0.48453125,
       "station_range": [
-        0.410546875,
-        0.48382812500000005
+        0.41078125,
+        0.49429687499999997
       ]
     },
     "T7": {
       "svg": "svg/San_Diego_T7.svg",
       "png": "png/San_Diego_T7.png",
       "viewBox": [
-        586,
-        -25,
+        574,
+        -32,
         216,
         166
       ],
-      "station": 0.49375,
+      "station": 0.5040625,
       "station_range": [
-        0.48382812500000005,
-        0.5290625
+        0.49429687499999997,
+        0.540234375
       ]
     },
     "T8": {
       "svg": "svg/San_Diego_T8.svg",
       "png": "png/San_Diego_T8.png",
       "viewBox": [
-        423,
-        -12,
+        411,
+        -20,
         216,
         166
       ],
-      "station": 0.564375,
+      "station": 0.57640625,
       "station_range": [
-        0.5290625,
-        0.575546875
+        0.540234375,
+        0.589453125
       ]
     },
     "T9": {
       "svg": "svg/San_Diego_T9.svg",
       "png": "png/San_Diego_T9.png",
       "viewBox": [
-        436,
-        36,
+        420,
+        37,
         216,
         166
       ],
-      "station": 0.5867187500000001,
+      "station": 0.6025,
       "station_range": [
-        0.575546875,
-        0.597265625
+        0.589453125,
+        0.61796875
       ]
     },
     "T10": {
       "svg": "svg/San_Diego_T10.svg",
       "png": "png/San_Diego_T10.png",
       "viewBox": [
-        392,
-        50,
+        353,
+        54,
         216,
         166
       ],
-      "station": 0.6078125,
+      "station": 0.6334375,
       "station_range": [
-        0.597265625,
-        0.612734375
+        0.61796875,
+        0.638671875
       ]
     },
     "T11": {
       "svg": "svg/San_Diego_T11.svg",
       "png": "png/San_Diego_T11.png",
       "viewBox": [
-        373,
-        64,
+        336,
+        71,
         216,
         166
       ],
-      "station": 0.61765625,
+      "station": 0.64390625,
       "station_range": [
-        0.612734375,
-        0.662578125
+        0.638671875,
+        0.672578125
       ]
     },
     "T12": {
       "svg": "svg/San_Diego_T12.svg",
       "png": "png/San_Diego_T12.png",
       "viewBox": [
-        167,
-        113,
+        219,
+        118,
         216,
         166
       ],
-      "station": 0.7075,
+      "station": 0.70125,
       "station_range": [
-        0.662578125,
-        0.739609375
+        0.672578125,
+        0.7460156250000001
       ]
     },
     "T13": {
       "svg": "svg/San_Diego_T13.svg",
       "png": "png/San_Diego_T13.png",
       "viewBox": [
-        204,
-        259,
+        230,
+        280,
         216,
         166
       ],
-      "station": 0.77171875,
+      "station": 0.79078125,
       "station_range": [
-        0.739609375,
-        0.8031250000000001
+        0.7460156250000001,
+        0.807578125
       ]
     },
     "T14": {
       "svg": "svg/San_Diego_T14.svg",
       "png": "png/San_Diego_T14.png",
       "viewBox": [
-        343,
-        306,
+        303,
+        299,
         216,
         166
       ],
-      "station": 0.8345312500000001,
+      "station": 0.824375,
       "station_range": [
-        0.8031250000000001,
-        0.841796875
+        0.807578125,
+        0.8303906249999999
       ]
     },
     "T15": {
       "svg": "svg/San_Diego_T15.svg",
       "png": "png/San_Diego_T15.png",
       "viewBox": [
-        357,
-        336,
+        317,
+        323,
         216,
         166
       ],
-      "station": 0.8490625,
+      "station": 0.83640625,
       "station_range": [
-        0.841796875,
-        0.9022656250000001
+        0.8303906249999999,
+        0.90171875
       ]
     },
     "T16": {
       "svg": "svg/San_Diego_T16.svg",
       "png": "png/San_Diego_T16.png",
       "viewBox": [
-        553,
-        462,
+        577,
+        447,
         216,
         166
       ],
-      "station": 0.95546875,
+      "station": 0.96703125,
       "station_range": [
-        0.9022656250000001,
+        0.90171875,
         1
       ]
     }
   },
   "final_bus_stop": {
     "stations": [
-      0.8909375,
-      0.89765625,
-      0.9120312500000001
+      0.905625,
+      0.9115625,
+      0.9237500000000001
     ],
     "svg": "svg/San_Diego_Final_Bus_Stop.svg",
     "png": "png/San_Diego_Final_Bus_Stop.png",
     "viewBox": [
-      466,
-      383,
+      481,
+      394,
       230,
       164
     ]
+  },
+  "pink_zone_chicane": {
+    "svg": "svg/San_Diego_Pink_Zone_Chicane.svg",
+    "png": "png/San_Diego_Pink_Zone_Chicane.png",
+    "viewBox": [
+      207,
+      113,
+      276,
+      182
+    ],
+    "stations": [
+      0.6959375,
+      0.7009375,
+      0.7056250000000001
+    ]
+  },
+  "turn_1_crest": {
+    "svg": "svg/San_Diego_Turn_1_Crest.svg",
+    "png": "png/San_Diego_Turn_1_Crest.png",
+    "viewBox": [
+      846,
+      417,
+      258,
+      177
+    ],
+    "station": 0.08359375000000001
   }
 }
