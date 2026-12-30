@@ -76,6 +76,9 @@ def trace(smp):
     lane = np.interp(grid, ss, [q["lane"] for q in smp])
     lim = w / 2 - 1.0
     o = np.clip((lane - .5) * w, -lim, lim)
+    # the video starts and ends the lap in different spots; ease the last 150 m into the start, then take out tracking jitter
+    m = int(150 / (L / n)); r = np.linspace(0, 1, m); o[-m:] += (o[0] - o[-1]) * r * r * (3 - 2 * r)
+    o = np.clip(smooth(o, 6), -lim, lim)
     j = np.clip(np.searchsorted(ss, grid, "right"), 1, len(ss) - 1)
     gap = "".join("1" if tt[i] - tt[i - 1] > 1.5 else "0" for i in j)
     near = np.where(grid - ss[j - 1] < ss[j] - grid, j - 1, j)
@@ -133,7 +136,7 @@ def acc(i):
     off = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
     assert bv.get("byteStride") in (None, k * np.dtype(dtype).itemsize)
     return np.frombuffer(blob, dtype, a["count"] * k, off).reshape(-1, k)
-skip = ("Race lane", "Racing edge lines", "Street catch fence wires", "Display base", "Ellyson start finish stripe")
+skip = ("Event paddock haulers", "Race lane", "Racing edge lines", "Street catch fence wires", "Display base", "Ellyson start finish stripe")
 flat = ("Waterfront site", "San Diego Bay", "Airfield apron", "Runway backdrop", "Paddock apron", "Turn 9 hangar apron", "Pit access lane")
 pos, col, pal, art = [], [], [], {}
 for node in gl["nodes"]:
