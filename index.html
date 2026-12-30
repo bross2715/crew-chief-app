@@ -1848,6 +1848,7 @@ if(X.kind==="cota"){CO.win=turn?sel.id:null;h+=coCard()}
 else if(X.kind==="indy"){ITR.win=turn?sel.id:null;if(!INDY.man){INDY.mode=indyCan3d()?"3d":"2d";indyLoad()}INDY.view="full";h+='<div class="card" id="indyc">'+indyCard()+'</div>'+ltCard("Indianapolis")}
 else if(X.kind==="bri"){h+=briCard(turn?sel.i:null)+ltCard("Bristol")}
 else if(X.kind==="ric"){RTR.win=turn?sel.id:null;h+='<div class="card" id="ricc">'+ricCard()+'</div>'+ltCard("Richmond")}
+else if(n==="San Diego"){h+=sdCard()}
 else h+='<div class="card tch-still"><div class="lbl">Full track<em>map only</em></div>'+mapSvg2(n,true)+'</div>';
 return h+'</div></div>'}
 function tchPaint(scroll){var el=document.getElementById("tch");if(!el)return;el.innerHTML=tchInner();if(scroll){var m=document.getElementById("tcmap");if(m)m.scrollIntoView({block:"start"})}}
