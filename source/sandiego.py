@@ -1,6 +1,6 @@
 #!/usr/bin/env python3 -I
 """Build sandiego/lap.json and sandiego/viewer.html from the handoff model.
-No laps have been driven here: every line, speed and pedal is a computed ESTIMATE."""
+Lines are traced from video (positions approximate). Speeds are Brandon's HUD; pedals are Conti's HUD."""
 import base64, json, pathlib, struct
 import numpy as np
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -63,47 +63,65 @@ def pedals(v):
     a = smooth((np.roll(v, -2) ** 2 - np.roll(v, 2) ** 2) / (8 * L / n), 3)
     return "".join("b" if q < -3 else "c" if q < -.6 else "f" if q > .7 or v[i] > 70 else "p" for i, q in enumerate(a))
 
-# Pro estimate is scaled to the real 2026 Cup pole (2:14.788). Target and starter are easier steps.
-margins = {"best": 1.3, "tg": 1.7, "avg": 2.3}
-goal = {"best": 134.788, "tg": 138.0, "avg": 142.0}
+# Traced lines (Grok): avg = Brandon's 2:16.709, best = Team Conti 2:07.022. tg is hidden until a Target exists.
+# Grok timed both between landmarks at a constant rate, so positions are re-spaced with Brandon's speedometer.
+def load(f): return json.load(open(S / f))["samples"]
+mine, conti = load("san-diego-line-mine-216709.json"), load("san-diego-line-pro-conti.json")
+tm = np.array([q["t"] for q in mine]); sm = np.array([q["s"] for q in mine])
+seen = [(q["t"], q["mph"]) for q in mine if q["mph"] is not None]
+vm = np.interp(tm, *zip(*seen))
+dist = np.r_[0, np.cumsum((vm[1:] + vm[:-1]) / 2 * np.diff(tm))]; sn = dist / dist[-1]
+def trace(smp):
+    ss = np.interp([q["s"] for q in smp], sm, sn); tt = np.array([q["t"] for q in smp]); grid = np.arange(n) / n
+    lane = np.interp(grid, ss, [q["lane"] for q in smp])
+    lim = w / 2 - 1.0
+    o = np.clip((lane - .5) * w, -lim, lim)
+    j = np.clip(np.searchsorted(ss, grid, "right"), 1, len(ss) - 1)
+    gap = "".join("1" if tt[i] - tt[i - 1] > 1.5 else "0" for i in j)
+    near = np.where(grid - ss[j - 1] < ss[j] - grid, j - 1, j)
+    return {"o": np.round(o, 2).tolist(), "t": np.round(np.interp(grid, ss, tt), 3).tolist(), "lap": float(tt[-1]), "gap": gap}, near, grid, ss
 lines = {}
-for key in ("avg", "best", "tg"):
-    o = line(margins[key]); lo, hi = .3, 2.5
-    for _ in range(14):
-        mid = (lo + hi) / 2
-        if drive(o, mid)[2] > goal[key]: lo = mid
-        else: hi = mid
-    v, t, lap = drive(o, hi)
-    lines[key] = {"o": np.round(o, 2).tolist(), "t": np.round(t, 3).tolist(), "mph": np.round(v * 2.23694, 1).tolist(), "lap": round(lap, 3)}
-    if key != "avg": lines[key]["ped"] = pedals(v)
+lines["avg"], near, grid, ss = trace(mine)
+mv = np.interp(grid, ss, vm)
+lines["avg"]["mph"] = [-1 if lines["avg"]["gap"][i] == "1" else int(round(v)) for i, v in enumerate(mv)]
+lines["best"], near, grid, ss = trace(conti)
+lines["best"]["ped"] = "".join(conti[i]["pedal"] or "f" for i in near)
+lines["best"]["mph"] = [-1] * n
+lines["tg"] = dict(lines["best"])
 
-k_tg = curvature(np.array(lines["tg"]["o"]))[0]
-rng = {}
-man_path = S / "overlay_manifest.json"
-man = json.load(open(man_path))["turns"]
+tg_o = np.array(lines["best"]["o"])
+k_tg = curvature(line(1.7))[0]
+man = json.load(open(S / "overlay_manifest.json"))["turns"]
 turns = []
 for name, info in man.items():
     if not name.startswith("T"): continue
     a, b = info["station_range"]; b = b or 1.0
     i0, i1 = int(a * n), max(int(a * n) + 2, int(b * n))
     ap = int(info["station"] * n)
-    near = k_tg[max(0, ap - 20):ap + 20]
-    left = near[np.argmax(np.abs(near))] > 0
-    low = {key: int(round(min(lines[key]["mph"][i0:i1]))) for key in lines}
-    ped = lines["best"]["ped"]; bk = [i for i in range(i0, min(i1, ap + 5)) if ped[i] == "b"]
+    near_k = k_tg[max(0, ap - 20):ap + 20]
+    left = near_k[np.argmax(np.abs(near_k))] > 0
+    got = [q for q in lines["avg"]["mph"][i0:i1] if q > 0]
+    low = int(min(got)) if got else None
+    ped, gap = lines["best"]["ped"], lines["best"]["gap"]
+    bk = [i for i in range(max(0, ap - 75), min(n, ap + 10)) if ped[i] == "b" and gap[i] == "0"]
     if bk:
-        cue = "Estimate: brake about %d m before the apex, slow to about %d mph, then back to gas as the wheel opens." % (round((ap - bk[0]) * L / n / 10) * 10, low["best"])
+        first = bk[-1]
+        while ped[(first - 1) % n] == "b" and bk[-1] - first < 150: first -= 1
+        m = int(round((ap - first) * L / n / 10) * 10)
+        prev = [t for t in turns if (ap - m * n / L) < t["apex"] * n < ap]
+        cue = "Conti is still on the brake from %s here." % prev[-1]["t"] if prev else ("Conti is on the brake here, starting about %d m before the apex (position is approximate)." % m if m > 0 else "Conti brakes at the apex here.")
+    elif "1" in gap[max(0, ap - 40):ap + 10]:
+        cue = "Conti's video does not show the road here, so there is no call."
     else:
-        cue = "Estimate: little or no braking. Carry about %d mph and keep it smooth." % low["best"]
-    turns.append({"t": name, "dir": "L" if left else "R", "a": a, "b": b, "apex": info["station"], **low, "cue": cue})
+        cue = "Conti does not touch the brake here."
+    turns.append({"t": name, "dir": "L" if left else "R", "a": a, "b": b, "apex": info["station"], "avg": low, "cue": cue})
 
 secs = []
 for q in g["sectors"]:
     a, b = q["ranges"][0]; rec = {"id": q["id"], "name": q["name"], "a": a, "b": b}
-    for key in lines:
-        tt = np.r_[lines[key]["t"], lines[key]["lap"]]; ss = np.arange(n + 1) / n
-        dur = float(np.interp(b, ss, tt) - np.interp(a, ss, tt))
-        rec[key] = {"s": round(dur, 2), "mph": int(round((b - a) * L / dur * 2.23694))}
+    for key in ("avg", "best"):
+        tt = np.r_[lines[key]["t"], lines[key]["lap"]]; sg = np.arange(n + 1) / n
+        rec[key] = round(float(np.interp(b, sg, tt) - np.interp(a, sg, tt)), 2)
     secs.append(rec)
 
 # scenery from the model
@@ -151,8 +169,12 @@ var P=new Int16Array(bin(SC.p).buffer),CI=bin(SC.c);for(var t=0;t<CI.length;t++)
 """
 v = v[:i] + load + v[j:]
 sub("gl.uniform1f(uT,1);draw(ground,ID,1);", "")
+sub("avg:[.75,.45,1]", "avg:[1,.78,.24]")
+sub("function ribbon(key,half_,colf,dz){var L=D.lines[key].o,out=[];strip(out,0,N,function(k){return L[k]-half_},function(k){return L[k]+half_},dz,colf);", "function ribbon(key,half_,colf,dz){var G=D.lines[key==='ped'?'best':key].gap,L=D.lines[key==='ped'?'best':key].o,out=[];strip(out,0,N,function(k){return L[k]-half_},function(k){return L[k]+half_},dz,function(k){return G&&G.charAt(k)==='1'?null:colf(k)});")
+sub("ped:ribbon('tg',.55,function(k){return PED[D.lines.tg.ped.charAt(k)]||COL.tg},.15)", "ped:ribbon('ped',.3,function(k){return PED[D.lines.best.ped.charAt(k)]||COL.best},.12)")
+sub("draw(key==='tg'&&F.show.ped?lines.ped:lines[key],ID,1)", "draw(key==='best'&&F.show.ped?lines.ped:lines[key],ID,1)")
 v = v.replace("var CAR=", "var SC=" + json.dumps(scene, separators=(",", ":")) + ";\nvar CAR=", 1)
 (S / "viewer.html").write_text(v)
-print("length m", round(float(L)), "width", w.min().round(1), w.max().round(1), {k: lines[k]["lap"] for k in lines})
-print("top mph", {k: max(lines[k]["mph"]) for k in lines}, "min", {k: min(lines[k]["mph"]) for k in lines})
-print([(t["t"], t["dir"], t["tg"]) for t in turns]); print(len(P) // 3, "tris", (S / "viewer.html").stat().st_size, (S / "lap.json").stat().st_size)
+print({k: lines[k]["lap"] for k in lines}, "sectors", [(q["id"], q["avg"], q["best"], round(q["avg"] - q["best"], 2)) for q in secs])
+for t in turns: print(t["t"], t["dir"], t["avg"], t["cue"])
+print(len(P) // 3, "tris", (S / "viewer.html").stat().st_size, (S / "lap.json").stat().st_size)
