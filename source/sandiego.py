@@ -85,11 +85,25 @@ def trace(smp):
     return {"o": np.round(o, 2).tolist(), "t": np.round(np.interp(grid, ss, tt), 3).tolist(), "lap": float(tt[-1]), "gap": gap}, near, grid, ss
 lines = {}
 lines["avg"], near, grid, ss = trace(mine)
+# My Line across the stripe: re-read by eye from the VOD frames (metres right of centre, about +/- 1 m).
+# The car is hard left at the line, both finishing the lap and starting it.
+def at_stripe(line):
+    o = np.array(line["o"]); tt = np.array(line["t"]); rel = np.where(tt > line["lap"] / 2, tt - line["lap"], tt)
+    order = np.argsort(rel)
+    T = [-2.3, -1.5, -0.6, 0.0, 0.6, 2.1, 3.5]
+    O = [np.interp(T[0], rel[order], o[order]), -2.8, -3.5, -5.2, -5.2, -3.8, np.interp(T[-1], rel[order], o[order])]
+    m = (rel > T[0]) & (rel < T[-1]); o[m] = np.interp(rel[m], T, O)
+    o = smooth(o, 4); line["o"] = np.round(o, 2).tolist()
+at_stripe(lines["avg"])
 mv = np.interp(grid, ss, vm)
 lines["avg"]["mph"] = [-1 if lines["avg"]["gap"][i] == "1" else int(round(v)) for i, v in enumerate(mv)]
 lines["best"], near, grid, ss = trace(conti)
 lines["best"]["ped"] = "".join(conti[i]["pedal"] or "f" for i in near)
 lines["best"]["mph"] = [-1] * n
+# Conti's traced start and finish disagree by about 5 m and the video could not be re-checked, so his line is not drawn there.
+lines["best"]["nop"] = lines["best"]["gap"]
+k0, k1 = int(150 / (L / n)), int(60 / (L / n))
+g_ = list(lines["best"]["gap"]); g_[-k0:] = "1" * k0; g_[:k1] = "1" * k1; lines["best"]["gap"] = "".join(g_)
 lines["tg"] = dict(lines["best"])
 
 tg_o = np.array(lines["best"]["o"])
