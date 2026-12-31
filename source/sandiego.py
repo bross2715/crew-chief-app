@@ -66,9 +66,12 @@ def pedals(v):
 # Traced lines (Grok): avg = Brandon's 2:16.709, best = Team Conti 2:07.022. tg is hidden until a Target exists.
 # Grok timed both between landmarks at a constant rate, so positions are re-spaced with Brandon's speedometer.
 def load(f): return json.load(open(S / f))["samples"]
-mine, conti = load("san-diego-line-mine-216709.json"), load("san-diego-line-pro-conti.json")
-tm = np.array([q["t"] for q in mine]); sm = np.array([q["s"] for q in mine])
-seen = [(q["t"], q["mph"]) for q in mine if q["mph"] is not None]
+ref, conti = load("san-diego-line-mine-216709.json"), load("san-diego-line-pro-conti.json")  # ref: full speedometer lap, re-spaces every trace
+mine = load("san-diego-line-mine-215104.json")  # My Line: best lap
+for q in mine:  # trace misread 16-19 mph in 1st gear; video HUD shows 41-49 there
+    if q["mph"] is not None and q["mph"] < 30: q["mph"] = None
+tm = np.array([q["t"] for q in ref]); sm = np.array([q["s"] for q in ref])
+seen = [(q["t"], q["mph"]) for q in ref if q["mph"] is not None]
 vm = np.interp(tm, *zip(*seen))
 dist = np.r_[0, np.cumsum((vm[1:] + vm[:-1]) / 2 * np.diff(tm))]; sn = dist / dist[-1]
 def trace(smp):
@@ -90,12 +93,13 @@ lines["avg"], near, grid, ss = trace(mine)
 def at_stripe(line):
     o = np.array(line["o"]); tt = np.array(line["t"]); rel = np.where(tt > line["lap"] / 2, tt - line["lap"], tt)
     order = np.argsort(rel)
-    T = [-2.3, -1.5, -0.6, 0.0, 0.6, 2.1, 3.5]
-    O = [np.interp(T[0], rel[order], o[order]), -2.8, -3.5, -5.2, -5.2, -3.8, np.interp(T[-1], rel[order], o[order])]
+    T = [-2.3, -0.7, 0.0, 0.66, 1.36, 3.0]
+    O = [np.interp(T[0], rel[order], o[order]), -3.6, -4.2, -5.0, -4.2, np.interp(T[-1], rel[order], o[order])]
     m = (rel > T[0]) & (rel < T[-1]); o[m] = np.interp(rel[m], T, O)
     o = smooth(o, 4); line["o"] = np.round(o, 2).tolist()
 at_stripe(lines["avg"])
-mv = np.interp(grid, ss, vm)
+seen2 = [(np.interp(q["s"], sm, sn), q["mph"]) for q in mine if q["mph"] is not None]
+mv = np.interp(grid, *zip(*seen2))
 lines["avg"]["mph"] = [-1 if lines["avg"]["gap"][i] == "1" else int(round(v)) for i, v in enumerate(mv)]
 lines["best"], near, grid, ss = trace(conti)
 lines["best"]["ped"] = "".join(conti[i]["pedal"] or "f" for i in near)
